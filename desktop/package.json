@@ -19,7 +19,7 @@
     "appId": "uz.telegrum.desktop",
     "artifactName": "Telegrum-Setup-${version}.${ext}",
     "directories": { "output": "release" },
-    "files": ["*.cjs", "setup.html", "!makeIcons.cjs", "!*.test.cjs"],
+    "files": ["*.cjs", "setup.html", "credentials.json", "!makeIcons.cjs", "!*.test.cjs"],
     "extraResources": [
       { "from": "../dist", "to": "dist", "filter": ["**/*", "!**/*.map"] },
       { "from": "../LICENSE", "to": "LICENSE.txt" }

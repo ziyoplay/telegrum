@@ -16,9 +16,14 @@ const ALLOWED_PERMISSIONS = new Set([
   'media', 'notifications', 'fullscreen', 'clipboard-read', 'clipboard-sanitized-write', 'speaker-selection',
 ]);
 
+// Optional keys of whoever built the installer. The ones the user saved win over them.
+const builtInCredentials = readConfig(path.join(__dirname, 'credentials.json'));
+
 let config = readConfig(CONFIG_FILE);
 let mainWindow;
 let setupWindow;
+
+const getCredentials = () => (config.apiId ? config : builtInCredentials);
 
 const getIconPath = () => path.join(DIST, 'app-icons', `${config.appIcon}.png`);
 
@@ -94,10 +99,10 @@ app.on('web-contents-created', (_event, contents) => {
 });
 
 ipcMain.on('config', (event) => {
-  const { apiId, apiHash, appIcon } = config;
+  const { apiId, apiHash } = getCredentials();
   event.returnValue = event.senderFrame?.origin === ORIGIN
     ? {
-      apiId, apiHash, appIcon, appIcons: APP_ICONS,
+      apiId, apiHash, appIcon: config.appIcon, appIcons: APP_ICONS,
     } : undefined;
 });
 
@@ -175,7 +180,7 @@ if (app.requestSingleInstanceLock()) {
         app.quit();
       })
       .listen(PORT, 'localhost', () => {
-        if (config.apiId) openMainWindow();
+        if (getCredentials().apiId) openMainWindow();
         else openSetupWindow();
       });
   });

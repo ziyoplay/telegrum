@@ -19,3 +19,5 @@ npm run package   # Windows installer in desktop/release; on Linux needs 32-bit 
 ```
 
 The placeholder credentials are never used: the setup window saves the user's own to `%APPDATA%/telegrum/config.json`.
+To build an installer that skips the setup window, put your keys in the git-ignored `desktop/credentials.json`:
+`{"apiId": 123, "apiHash": "…"}`. Anyone with that installer can read them. Keys saved by the user win over them.
