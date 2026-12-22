@@ -1,6 +1,63 @@
 // Own designs of the app, built over the docked layout.
 // The one in use is a class of the root element, see `util/designs`.
 
+// The floating glass islands of the base layout, close to the window edges and with the chat over the whole free width
+@media (min-width: 601px) {
+  html.design-classic {
+    --design-gap: 0.1875rem;
+    --messages-container-width: 100%;
+    --middle-panel-inline-padding: var(--design-gap);
+    --middle-header-gap: var(--design-gap);
+    --composer-bottom-gap: var(--design-gap);
+    --right-column-padding: var(--design-gap);
+  }
+
+  html.design-classic body {
+    #FoldersSidebar,
+    #Main #LeftColumn {
+      margin: var(--design-gap);
+      margin-inline-end: 0;
+    }
+
+    #RightColumn-wrapper:not(.is-modal) #RightColumn {
+      top: var(--design-gap);
+      bottom: var(--design-gap);
+    }
+
+    #MiddleColumn .middle-column-footer {
+      --footer-side-inset: var(--design-gap);
+    }
+
+    .has-call-header :is(#FoldersSidebar, #LeftColumn) {
+      height: calc(100% - var(--call-header-height) - 2 * var(--design-gap));
+      margin-top: calc(var(--call-header-height) + var(--design-gap));
+    }
+  }
+}
+
+// Narrow windows slide the columns in over the chat
+@media (min-width: 601px) and (max-width: 925px) {
+  html.design-classic body {
+    #FoldersSidebar,
+    #Main #LeftColumn {
+      height: calc(var(--vh, 1vh) * 100 - 2 * var(--design-gap));
+    }
+
+    #Main #LeftColumn {
+      top: 0;
+      left: 0 !important;
+    }
+
+    #Main.folders-sidebar-visible.left-column-open #LeftColumn {
+      left: calc(var(--folders-sidebar-width) + var(--design-gap)) !important;
+    }
+
+    #Main.left-column-open #MiddleColumn {
+      transform: translate3d(calc(var(--folders-sidebar-width) + 26.5rem + 2 * var(--design-gap)), 0, 0);
+    }
+  }
+}
+
 // Every column is a separate rounded card on a tinted background
 @media (min-width: 926px) {
   html.design-cards {

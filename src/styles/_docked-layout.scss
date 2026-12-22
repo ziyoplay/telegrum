@@ -108,7 +108,8 @@
   // The chat fills the space left by the profile. It takes its final width at once and the profile slides over it,
   // as animating the width would lay the message list out on every frame.
   @media (min-width: 1276px) {
-    html:not(.design-classic) {
+    // In every design
+    html {
       #Main:not(.right-column-open) #MiddleColumn {
         --right-column-width: 0rem;
       }
