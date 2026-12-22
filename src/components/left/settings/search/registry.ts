@@ -322,6 +322,8 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   ).map(({ titleKey, requires }) => ({ screen: SettingsScreens.KeyboardShortcuts, titleKey, requires })),
 
   ...buildEntries(SettingsScreens.General, ['TextSize'], { keywordsKey: 'SettingsKeywordsTextSize' }),
+  ...buildEntries(SettingsScreens.General, ['SettingsAccentColor']),
+  ...buildEntries(SettingsScreens.General, window.telegrum ? ['SettingsAppIcon'] : []),
   ...buildEntries(SettingsScreens.General, ['ColorTheme'], { keywordsKey: 'SettingsKeywordsTheme' }),
   ...buildEntries(SettingsScreens.General, ['SettingsTimeFormat'], { keywordsKey: 'SettingsKeywordsTimeFormat' }),
   ...buildEntries(SettingsScreens.General, [

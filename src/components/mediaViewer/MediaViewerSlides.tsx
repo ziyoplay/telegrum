@@ -72,6 +72,8 @@ const CLICK_Y_THRESHOLD = 80;
 const HEADER_HEIGHT = 60;
 const MAX_ZOOM = 4;
 const MIN_ZOOM = 1;
+const WHEEL_SLIDE_INTERVAL = 250;
+const CONTROLS_SELECTOR = '.MediaViewerFooter, .ZoomControls, .VideoPlayerControls';
 let cancelAnimation: ReturnType<typeof animateNumber> | undefined;
 let cancelZoomAnimation: ReturnType<typeof animateNumber> | undefined;
 
@@ -111,6 +113,7 @@ const MediaViewerSlides = ({
   const swipeDirectionRef = useRef<SwipeDirection | undefined>(undefined);
   const initialContentRectRef = useRef<DOMRect | undefined>(undefined);
   const isReleasedRef = useRef(false);
+  const lastWheelTimeRef = useRef(0);
   const [isActive, setIsActive] = useState(true);
   const [getZoomChange] = useZoomChange();
   const prevZoomChangeRef = useRef(getZoomChange());
@@ -418,10 +421,28 @@ const MediaViewerSlides = ({
       });
     };
 
-    const cleanup = captureEvents(containerRef.current, {
+    const container = containerRef.current;
+
+    const handleWheel = (e: WheelEvent) => {
+      const isModified = e.ctrlKey || e.metaKey || e.shiftKey;
+      if (isModified || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || transformRef.current.scale !== 1
+        || (e.target as HTMLElement).closest(CONTROLS_SELECTOR)) return;
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      if (Date.now() - lastWheelTimeRef.current < WHEEL_SLIDE_INTERVAL) return;
+      lastWheelTimeRef.current = Date.now();
+      changeSlide(e.deltaY > 0 ? 1 : -1);
+    };
+
+    // Runs before the wheel drag of `captureEvents`
+    container.addEventListener('wheel', handleWheel, { capture: true, passive: false });
+
+    const cleanup = captureEvents(container, {
       isNotPassive: true,
       withNativeDrag: true,
-      excludedClosestSelector: '.MediaViewerFooter, .ZoomControls, .VideoPlayerControls',
+      excludedClosestSelector: CONTROLS_SELECTOR,
       minZoom: MIN_ZOOM,
       maxZoom: MAX_ZOOM,
       doubleTapZoom: DOUBLE_TAP_ZOOM,
@@ -640,6 +661,7 @@ const MediaViewerSlides = ({
     document.addEventListener('keydown', handleKeyDown, false);
     return () => {
       cleanup();
+      container.removeEventListener('wheel', handleWheel, { capture: true });
       document.removeEventListener('keydown', handleKeyDown, false);
     };
   },

@@ -96,7 +96,8 @@ const LeftSideMenuItems = ({
     openChat,
     setSharedSettingOption,
     updatePerformanceSettings,
-    openChatByUsername,
+    openTelegrumFeaturesModal,
+    openMyBotsModal,
     openUrl,
     openChatWithInfo,
     openSettingsScreen,
@@ -171,8 +172,12 @@ const LeftSideMenuItems = ({
     openSettingsScreen({ screen: SettingsScreens.PasscodeTurnOff });
   });
 
-  const handleOpenTipsChat = useLastCallback(() => {
-    openChatByUsername({ username: lang('TelegramFeaturesUsername') });
+  const handleOpenFeatures = useLastCallback(() => {
+    openTelegrumFeaturesModal();
+  });
+
+  const handleOpenMyBots = useLastCallback(() => {
+    openMyBotsModal();
   });
 
   const handleBugReportClick = useLastCallback(() => {
@@ -250,6 +255,12 @@ const LeftSideMenuItems = ({
         />
       ))}
       <MenuItem
+        icon="bots"
+        onClick={handleOpenMyBots}
+      >
+        {lang('MenuMyBots')}
+      </MenuItem>
+      <MenuItem
         icon="settings"
         onClick={onSelectSettings}
         testId="main-menu-settings"
@@ -283,9 +294,9 @@ const LeftSideMenuItems = ({
             <MenuSeparator />
             <MenuItem
               icon="help"
-              onClick={handleOpenTipsChat}
+              onClick={handleOpenFeatures}
             >
-              {lang('MenuTelegramFeatures')}
+              {lang('MenuTelegrumFeatures')}
             </MenuItem>
             <MenuItem
               icon="bug"

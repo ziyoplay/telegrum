@@ -6,6 +6,8 @@ import {
   MEDIA_CACHE_NAME,
   MEDIA_CACHE_NAME_AVATARS,
   MEDIA_PROGRESSIVE_CACHE_NAME,
+  TELEGRAM_API_HASH,
+  TELEGRAM_API_ID,
 } from '../../../config';
 import { updateAppBadge } from '../../../util/appBadge';
 import { MAIN_IDB_STORE } from '../../../util/browser/idb';
@@ -97,6 +99,9 @@ addActionHandler('initApi', async (global, actions): Promise<void> => {
       .filter(Boolean);
 
     void initApi(actions.apiUpdate, {
+      // The desktop shell supplies the user's own credentials at runtime
+      apiId: window.telegrum?.apiId || TELEGRAM_API_ID,
+      apiHash: window.telegrum?.apiHash || TELEGRAM_API_HASH!,
       userAgent: navigator.userAgent,
       platform: PLATFORM_ENV,
       sessionData: loadStoredSession(),
@@ -111,7 +116,8 @@ addActionHandler('initApi', async (global, actions): Promise<void> => {
       langCode: language,
       isTestServerRequested: hasTestParam,
       accountIds,
-      hasPasskeySupport: IS_WEBAUTHN_SUPPORTED,
+      // Passkeys are bound to telegram.org and fail on the shell's localhost origin
+      hasPasskeySupport: IS_WEBAUTHN_SUPPORTED && !window.telegrum,
     });
 
     void setShouldEnableDebugLog(Boolean(shouldCollectDebugLogs));

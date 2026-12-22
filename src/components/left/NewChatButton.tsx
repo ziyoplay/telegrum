@@ -33,7 +33,9 @@ const NewChatButton = ({
   onNewGroup,
   isAccountFrozen,
 }: OwnProps) => {
-  const { openFrozenAccountModal, checkCanPostStory, openStoryDrafts } = getActions();
+  const {
+    openFrozenAccountModal, checkCanPostStory, openStoryDrafts, startBotCreation,
+  } = getActions();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const canPostStories = useSelector(selectCanPostOwnStories);
 
@@ -79,6 +81,7 @@ const NewChatButton = ({
       <MenuItem icon="channel" onClick={onNewChannel}>{lang('NewChannel')}</MenuItem>
       <MenuItem icon="group" onClick={onNewGroup}>{lang('NewGroup')}</MenuItem>
       <MenuItem icon="user" onClick={onNewPrivateChat}>{lang('NewMessageTitle')}</MenuItem>
+      <MenuItem icon="bots" onClick={() => startBotCreation()}>{lang('CreateBotTitle')}</MenuItem>
       {canPostStories && (
         <>
           <MenuItem icon="story-drafts" onClick={handleStoryDrafts}>{lang('StoryDraftsMenu')}</MenuItem>

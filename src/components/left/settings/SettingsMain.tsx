@@ -25,6 +25,7 @@ import useLang from '../../../hooks/useLang';
 import NewBadge from '../../common/NewBadge';
 import ChatExtra from '../../common/profile/ChatExtra';
 import ProfileInfo from '../../common/profile/ProfileInfo';
+import TelegrumVersions from '../../common/TelegrumVersions';
 import Island from '../../gili/layout/Island';
 import Row, { RowDividerInset, RowIcon } from '../../gili/layout/Row';
 
@@ -323,6 +324,7 @@ const SettingsMain = ({
             onClick={() => openUrl({ url: PRIVACY_URL })}
           />
         </Island>
+        <TelegrumVersions />
       </div>
     </div>
   );

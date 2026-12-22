@@ -4,6 +4,7 @@ declare module '*.css';
 declare module '*.scss';
 
 declare const APP_VERSION: string;
+declare const TELEGRUM_VERSION: string;
 
 declare module 'virtual:git-info' {
   export const APP_REVISION: string;
@@ -58,6 +59,18 @@ declare namespace React {
   interface KeyboardEvent {
     isComposing: boolean;
   }
+}
+
+interface TelegrumBridge {
+  apiId: number;
+  apiHash: string;
+  appIcons: string[];
+  appIcon: string;
+  setAppIcon: (icon: string) => void;
+}
+
+interface Window {
+  telegrum?: TelegrumBridge;
 }
 
 type AnyLiteral = Record<string, any>;

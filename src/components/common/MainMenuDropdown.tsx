@@ -6,7 +6,6 @@ import type { TabState } from '../../global/types';
 import { LeftColumnContent, SettingsScreens } from '../../types';
 
 import {
-  APP_NAME,
   DEBUG,
   IS_BETA,
 } from '../../config';
@@ -43,6 +42,9 @@ const LeftSideMenuDropdown = ({
   const lang = useLang();
 
   const versionString = IS_BETA ? `${APP_VERSION} Beta (${APP_REVISION})` : (DEBUG ? APP_REVISION : APP_VERSION);
+
+  const telegrumVersionString = lang('TelegrumVersion', { version: TELEGRUM_VERSION });
+  const telegramVersionString = lang('TelegramVersion', { version: versionString });
 
   // Disable dropdown menu RTL animation for resize
   const {
@@ -151,7 +153,7 @@ const LeftSideMenuDropdown = ({
         onBotMenuOpened={markBotMenuOpen}
         onBotMenuClosed={unmarkBotMenuOpen}
         onSwitchAccount={handleSwitchAccount}
-        footer={`${APP_NAME} ${versionString}`}
+        footer={`${telegrumVersionString}\n${telegramVersionString}`}
       />
     </DropdownMenu>
   );

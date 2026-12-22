@@ -1,0 +1,22 @@
+.modal {
+  :global(.Management) {
+    position: relative;
+    height: min(75dvh, 40rem);
+  }
+}
+
+.loading {
+  --spinner-size: 2rem;
+
+  display: grid;
+  place-items: center;
+  height: 8rem;
+}
+
+.detail {
+  padding-bottom: 0;
+}
+
+.avatar {
+  margin-inline-end: 0.75rem;
+}

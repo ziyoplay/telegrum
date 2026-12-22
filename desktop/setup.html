@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Telegrum sozlamasi</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; padding: 32px; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    ol { padding-left: 20px; }
+    label { display: block; margin-top: 16px; font-weight: 600; }
+    input { box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px; font: inherit; font-weight: 400; }
+    button { margin-top: 24px; padding: 10px 24px; border: 0; border-radius: 8px; background: #6d28d9; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    a { color: #7c3aed; }
+    @media (prefers-color-scheme: dark) { a { color: #a78bfa; } }
+    #error { min-height: 24px; margin: 12px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Telegrum'ni ulash</h1>
+  <p>Telegram har bir client'dan o'z API kalitini talab qiladi. Bu bir marta qilinadi.</p>
+  <ol>
+    <li><a href="https://my.telegram.org/apps" target="_blank">my.telegram.org/apps</a> sahifasiga telefon raqamingiz bilan kiring.</li>
+    <li>Yangi ilova yarating (Platform: Desktop).</li>
+    <li>Chiqqan ikki qiymatni shu yerga ko'chiring.</li>
+  </ol>
+  <form>
+    <label>api_id <input id="api-id" inputmode="numeric" autocomplete="off" required autofocus></label>
+    <label>api_hash <input id="api-hash" autocomplete="off" spellcheck="false" required></label>
+    <p id="error" role="alert"></p>
+    <button>Saqlash va boshlash</button>
+  </form>
+  <p><small>Kalitlar faqat shu kompyuterda saqlanadi.</small></p>
+  <script>
+    const field = (id) => document.getElementById(id);
+    document.querySelector('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      field('error').textContent = '';
+      try {
+        if (!await setup.save(field('api-id').value, field('api-hash').value)) {
+          field('error').textContent = "Tekshiring: api_id faqat raqam, api_hash esa 32 ta belgidan iborat bo'ladi.";
+        }
+      } catch {
+        field('error').textContent = "Saqlab bo'lmadi. Diskda joy borligini tekshirib, qayta urinib ko'ring.";
+      }
+    });
+  </script>
+</body>
+</html>

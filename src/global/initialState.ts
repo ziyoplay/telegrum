@@ -46,14 +46,14 @@ export const INITIAL_PERFORMANCE_STATE_MED: PerformanceType = {
   autoplayVideos: true,
   contextMenuAnimations: true,
   contextMenuBlur: true,
-  glassEffect: true,
+  glassEffect: false,
   loopAnimatedStickers: true,
   mediaViewerAnimations: true,
   messageComposerAnimations: true,
   messageSendingAnimations: true,
   pageTransitions: true,
   reactionEffects: true,
-  rightColumnAnimations: false,
+  rightColumnAnimations: true,
   stickerEffects: true,
   storyRibbonAnimations: true,
   textStreaming: true,
@@ -78,7 +78,7 @@ export const INITIAL_PERFORMANCE_STATE_MIN: PerformanceType = {
   textStreaming: false,
 };
 
-export const SHARED_STATE_CACHE_VERSION = 7;
+export const SHARED_STATE_CACHE_VERSION = 8;
 
 const PREFERS_REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

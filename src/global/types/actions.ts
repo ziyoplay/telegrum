@@ -6,6 +6,7 @@ import type {
   ApiAudio,
   ApiAvatarUpload,
   ApiBirthday,
+  ApiBotCommand,
   ApiChat,
   ApiChatAdminRights,
   ApiChatBannedRights,
@@ -2594,6 +2595,8 @@ export interface ActionPayloads {
     name?: string | undefined;
     about?: string | undefined;
     description?: string | undefined;
+    intro?: string;
+    commands?: Pick<ApiBotCommand, 'command' | 'description'>[];
   } & WithTabId;
   startBotFatherConversation: {
     param: string;
@@ -3154,6 +3157,19 @@ export interface ActionPayloads {
     suggestedUsername?: string;
   } & WithTabId;
   closeBotCreationModal: WithTabId | undefined;
+  startBotCreation: WithTabId | undefined;
+  openMyBotsModal: ({ botId?: string } & WithTabId) | undefined;
+  closeMyBotsModal: WithTabId | undefined;
+  loadAdminedBots: WithTabId | undefined;
+  requestBotToken: {
+    botId: string;
+    shouldRevoke?: boolean;
+  } & WithTabId;
+  deleteBot: {
+    botId: string;
+  } & WithTabId;
+  openTelegrumFeaturesModal: WithTabId | undefined;
+  closeTelegrumFeaturesModal: WithTabId | undefined;
   createBot: {
     name: string;
     username: string;

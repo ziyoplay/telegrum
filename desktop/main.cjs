@@ -1,0 +1,146 @@
+const {
+  app, BrowserWindow, dialog, ipcMain, Menu, session, shell,
+} = require('electron');
+const fs = require('fs');
+const path = require('path');
+const { APP_ICONS, parseCredentials, readConfig } = require('./config.cjs');
+const { createServer } = require('./server.cjs');
+
+// Fixed: the login is stored per origin, so another port would sign the user out
+const PORT = 17843;
+const ORIGIN = `http://localhost:${PORT}`;
+const DIST = app.isPackaged ? path.join(process.resourcesPath, 'dist') : path.join(__dirname, '../dist');
+const CONFIG_FILE = path.join(app.getPath('userData'), 'config.json');
+const ALLOWED_PERMISSIONS = new Set([
+  'media', 'notifications', 'fullscreen', 'clipboard-read', 'clipboard-sanitized-write', 'speaker-selection',
+]);
+
+let config = readConfig(CONFIG_FILE);
+let mainWindow;
+let setupWindow;
+
+const getIconPath = () => path.join(DIST, 'app-icons', `${config.appIcon}.png`);
+
+const getOrigin = (url) => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return undefined;
+  }
+};
+
+function saveConfig(update) {
+  const next = { ...config, ...update };
+  fs.mkdirSync(path.dirname(CONFIG_FILE), { recursive: true });
+  fs.writeFileSync(`${CONFIG_FILE}.tmp`, JSON.stringify(next), { mode: 0o600 });
+  fs.renameSync(`${CONFIG_FILE}.tmp`, CONFIG_FILE);
+  config = next;
+}
+
+function openExternal(url) {
+  if (/^(https?|mailto|tel):/i.test(url)) void shell.openExternal(url);
+}
+
+function openMainWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    minWidth: 380,
+    minHeight: 500,
+    title: 'Telegrum',
+    icon: getIconPath(),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      // Messages must keep arriving while the window is minimized
+      backgroundThrottling: false,
+    },
+  });
+  mainWindow.on('closed', () => { mainWindow = undefined; });
+  void mainWindow.loadURL(`${ORIGIN}/`);
+}
+
+function openSetupWindow() {
+  setupWindow = new BrowserWindow({
+    width: 560,
+    height: 680,
+    title: 'Telegrum',
+    icon: getIconPath(),
+    webPreferences: { preload: path.join(__dirname, 'setupPreload.cjs') },
+  });
+  setupWindow.on('closed', () => { setupWindow = undefined; });
+  void setupWindow.loadFile(path.join(__dirname, 'setup.html'));
+}
+
+app.on('web-contents-created', (_event, contents) => {
+  contents.setWindowOpenHandler(({ url }) => {
+    // Additional accounts open as windows of the app itself
+    if (getOrigin(url) === ORIGIN) {
+      return { action: 'allow', overrideBrowserWindowOptions: { icon: getIconPath() } };
+    }
+    openExternal(url);
+    return { action: 'deny' };
+  });
+  contents.on('will-navigate', (event) => {
+    if (getOrigin(event.url) === ORIGIN) return;
+    event.preventDefault();
+    openExternal(event.url);
+  });
+});
+
+ipcMain.on('config', (event) => {
+  const { apiId, apiHash, appIcon } = config;
+  event.returnValue = event.senderFrame?.origin === ORIGIN
+    ? {
+      apiId, apiHash, appIcon, appIcons: APP_ICONS,
+    } : undefined;
+});
+
+ipcMain.on('set-app-icon', (event, appIcon) => {
+  if (event.senderFrame?.origin !== ORIGIN || !APP_ICONS.includes(appIcon)) return;
+  saveConfig({ appIcon });
+  BrowserWindow.getAllWindows().forEach((window) => window.setIcon(getIconPath()));
+});
+
+ipcMain.handle('save-credentials', (event, apiId, apiHash) => {
+  if (!setupWindow || event.sender !== setupWindow.webContents) return false;
+  const credentials = parseCredentials(apiId, apiHash);
+  if (!credentials) return false;
+  saveConfig(credentials);
+  openMainWindow();
+  setupWindow.close();
+  return true;
+});
+
+if (app.requestSingleInstanceLock()) {
+  app.setAppUserModelId('uz.telegrum.desktop');
+  Menu.setApplicationMenu(null);
+
+  app.on('second-instance', () => {
+    const window = mainWindow || setupWindow;
+    if (!window) return;
+    if (window.isMinimized()) window.restore();
+    window.focus();
+  });
+  app.on('window-all-closed', () => app.quit());
+
+  void app.whenReady().then(() => {
+    session.defaultSession.setPermissionRequestHandler((_contents, permission, callback, details) => {
+      callback(getOrigin(details.requestingUrl) === ORIGIN && ALLOWED_PERMISSIONS.has(permission));
+    });
+    session.defaultSession.setPermissionCheckHandler((_contents, permission, requestingOrigin) => (
+      getOrigin(requestingOrigin) === ORIGIN && ALLOWED_PERMISSIONS.has(permission)
+    ));
+
+    createServer(DIST, PORT)
+      .on('error', (err) => {
+        dialog.showErrorBox('Telegrum', `${PORT}-port band yoki ochilmadi (${err.code}). Kompyuterni qayta yoqib ko'ring.`);
+        app.quit();
+      })
+      .listen(PORT, 'localhost', () => {
+        if (config.apiId) openMainWindow();
+        else openSetupWindow();
+      });
+  });
+} else {
+  app.quit();
+}

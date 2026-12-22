@@ -129,6 +129,8 @@ export { default as LeaveGroupModal } from '../components/modals/leaveGroup/Leav
 export { default as TwoFaCheckModal } from '../components/modals/twoFaCheck/TwoFaCheckModal';
 export { default as QuickChatPickerModal } from '../components/modals/quickChatPicker/QuickChatPickerModal';
 export { default as RequestPeerModal } from '../components/modals/requestPeer/RequestPeerModal';
+export { default as MyBotsModal } from '../components/modals/myBots/MyBotsModal';
+export { default as TelegrumFeaturesModal } from '../components/modals/telegrumFeatures/TelegrumFeaturesModal';
 export { default as BotCreationModal } from '../components/modals/botCreation/BotCreationModal';
 export { default as BotInviteModal } from '../components/modals/botInvite/BotInviteModal';
 export { default as CocoonModal } from '../components/modals/cocoon/CocoonModal';

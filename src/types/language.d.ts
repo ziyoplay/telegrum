@@ -255,6 +255,21 @@ export interface LangPair {
   'CreateBotUsernameSuffix': undefined;
   'CreateBotUsernameSubscribe': undefined;
   'CreateBotUsernameHelp': undefined;
+  'CreateBotBotFatherText': undefined;
+  'MyBotsEmpty': undefined;
+  'BotIntro': undefined;
+  'BotCommands': undefined;
+  'BotCommandsHint': undefined;
+  'BotCommandsInvalid': undefined;
+  'BotToken': undefined;
+  'BotTokenShow': undefined;
+  'BotTokenHint': undefined;
+  'BotTokenRevoke': undefined;
+  'BotTokenRevoked': undefined;
+  'BotMoreSettings': undefined;
+  'BotOpenChat': undefined;
+  'BotDelete': undefined;
+  'BotFatherNoReply': undefined;
   'CreateBotLimitTitle': undefined;
   'SponsoredMessageInfo': undefined;
   'SponsoredMessageInfoDescription1': undefined;
@@ -507,6 +522,8 @@ export interface LangPair {
   'KeyboardKeyDelete': undefined;
   'KeyboardKeyTab': undefined;
   'SettingsOfflineNotificationUnsupported': undefined;
+  'SettingsAccentColor': undefined;
+  'SettingsAppIcon': undefined;
   'TextSize': undefined;
   'ChatBackground': undefined;
   'ChatBackgroundColorThemes': undefined;
@@ -1548,6 +1565,19 @@ export interface LangPair {
   'AriaSettingsEditProfilePhoto': undefined;
   'MenuUIFeaturesSwitch': undefined;
   'MenuTelegramFeatures': undefined;
+  'MenuTelegrumFeatures': undefined;
+  'MenuMyBots': undefined;
+  'TelegrumFeaturesText': undefined;
+  'TelegrumFeatureBots': undefined;
+  'TelegrumFeatureBotsText': undefined;
+  'TelegrumFeatureLook': undefined;
+  'TelegrumFeatureLookText': undefined;
+  'TelegrumFeatureFolders': undefined;
+  'TelegrumFeatureFoldersText': undefined;
+  'TelegrumFeatureSpeed': undefined;
+  'TelegrumFeatureSpeedText': undefined;
+  'TelegrumFeatureMedia': undefined;
+  'TelegrumFeatureMediaText': undefined;
   'TelegramFeaturesUsername': undefined;
   'RemoveEffect': undefined;
   'ReplyInPrivateMessage': undefined;
@@ -4146,6 +4176,15 @@ export interface LangPairWithVariables<V = LangVariable> {
   'CreateBotUnsupported': {
     'bot': V;
   };
+  'BotTokenRevokeText': {
+    'bot': V;
+  };
+  'BotDeleteText': {
+    'bot': V;
+  };
+  'BotDeleted': {
+    'username': V;
+  };
   'CreateBotLimitTextPremium': {
     'premiumLimit': V;
     'limit': V;
@@ -4202,6 +4241,9 @@ export interface LangPairWithVariables<V = LangVariable> {
   'ShortcutReplaceText': {
     'keys': V;
     'actions': V;
+  };
+  'SettingsAppIconItem': {
+    'name': V;
   };
   'LanguageAlert': {
     'language': V;
@@ -4539,6 +4581,12 @@ export interface LangPairWithVariables<V = LangVariable> {
   'ChannelManagementLinkDiscussion': {
     'group': V;
     'channel': V;
+  };
+  'TelegrumVersion': {
+    'version': V;
+  };
+  'TelegramVersion': {
+    'version': V;
   };
   'ProfileOpenAppAbout': {
     'terms': V;
@@ -7648,6 +7696,7 @@ export interface LangKeyGroups {
   'username': {
     keys:
       | 'UsernameAvailable'
+      | 'BotDeleted'
       | 'CocoonFeature1Text'
       | 'FragmentUsernameTitle';
     variables: 'username';
@@ -7719,6 +7768,8 @@ export interface LangKeyGroups {
       | 'CreateBotText'
       | 'CreateBotCreatedText'
       | 'CreateBotUnsupported'
+      | 'BotTokenRevokeText'
+      | 'BotDeleteText'
       | 'BotPermissionGameAlert'
       | 'BotOpenPageMessage'
       | 'BotSharePhoneDescription'
@@ -7782,6 +7833,7 @@ export interface LangKeyGroups {
   'name': {
     keys:
       | 'CreateBotCreatedTitle'
+      | 'SettingsAppIconItem'
       | 'NewDiscussionChatTitle'
       | 'EmojiStatusAccessText'
       | 'LocationPermissionText'
@@ -8237,6 +8289,12 @@ export interface LangKeyGroups {
     keys:
       | 'ChannelManagementLinkDiscussion';
     variables: 'channel' | 'group';
+  };
+  'version': {
+    keys:
+      | 'TelegrumVersion'
+      | 'TelegramVersion';
+    variables: 'version';
   };
   'terms': {
     keys:

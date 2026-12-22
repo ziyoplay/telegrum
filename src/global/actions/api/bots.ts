@@ -17,11 +17,11 @@ import { BOT_FATHER_USERNAME, GENERAL_REFETCH_INTERVAL } from '../../../config';
 import { copyTextToClipboard } from '../../../util/clipboard';
 import { getUsernameFromDeepLink } from '../../../util/deepLinkParser';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
-import { omit, pick } from '../../../util/iteratees.ts';
+import { buildCollectionByKey, omit, pick } from '../../../util/iteratees.ts';
 import { type AdvancedLangFnParameters, getTranslationFn } from '../../../util/localization';
 import { formatStarsAsText } from '../../../util/localization/format';
 import requestActionTimeout from '../../../util/requestActionTimeout';
-import { debounce } from '../../../util/schedulers';
+import { debounce, pause } from '../../../util/schedulers';
 import { extractCurrentThemeParams } from '../../../util/themeStyle';
 import { callApi } from '../../../api/gramjs';
 import {
@@ -35,6 +35,10 @@ import {
   prepareMessageReplyInfo,
   resolveEphemeralCommand,
 } from '../../helpers';
+import {
+  BOT_FATHER_COMMANDS_REPLY, BOT_FATHER_DELETED_REPLY, BOT_FATHER_TOKEN_REPLY, type BotFatherResult,
+  getDeleteConfirmation, parseBotToken, runBotFatherDialog,
+} from '../../helpers/botFather';
 import { isButtonUnsupported } from '../../helpers/buttons';
 import { getPeerFullTitle } from '../../helpers/peers';
 import {
@@ -47,6 +51,7 @@ import {
   updateSharedSettings,
   updateUser,
   updateUserFullInfo,
+  updateUsers,
 } from '../../reducers';
 import {
   activateBrowserTabIfOpen,
@@ -67,7 +72,6 @@ import {
   selectIsCurrentUserFrozen,
   selectIsCurrentUserPremium,
   selectIsTrustedBot,
-  selectLanguageCode,
   selectMessageReplyInfo,
   selectPeer,
   selectSendAs,
@@ -87,7 +91,9 @@ import {
 import { getIsWebAppsFullscreenSupported } from '../../../hooks/useAppLayout';
 
 const runDebouncedForSearch = debounce((cb) => cb(), 500, false);
+const BOT_FATHER_POLL_INTERVAL = 800;
 let botFatherId: string | null;
+let botFatherQueue: Promise<unknown> = Promise.resolve();
 
 function canUseInlineBots<T extends GlobalState>(global: T, chat: ApiChat) {
   return isChatAdmin(chat) || !isUserRightBanned(chat, 'sendInline', selectChatFullInfo(global, chat.id));
@@ -1727,12 +1733,11 @@ async function answerCallbackButton<T extends GlobalState>(
 
 addActionHandler('setBotInfo', async (global, actions, payload): Promise<void> => {
   const {
-    bot, name, description: about,
+    bot, name, description: about, intro, commands,
+    // An empty code sets the texts for all languages, not only for the current one
+    langCode = '',
     tabId = getCurrentTabId(),
   } = payload;
-
-  let { langCode } = payload;
-  if (!langCode) langCode = selectLanguageCode(global);
 
   const { currentUserId } = global;
   if (!currentUserId || !bot) {
@@ -1743,9 +1748,32 @@ addActionHandler('setBotInfo', async (global, actions, payload): Promise<void> =
   global = updateManagementProgress(global, ManagementProgress.InProgress, tabId);
   setGlobal(global);
 
+  let hasError = false;
+
+  if (commands) {
+    const text = commands.map(({ command, description }) => `${command} - ${description}`).join('\n');
+    const result = await askBotFather(
+      global, ['/setcommands', `@${getMainUsername(bot)}`, text || '/empty'], BOT_FATHER_COMMANDS_REPLY,
+    );
+
+    if (result.isDone) {
+      global = getGlobal();
+      const botInfo = selectUserFullInfo(global, bot.id)?.botInfo;
+      if (botInfo) {
+        global = updateUserFullInfo(global, bot.id, {
+          botInfo: { ...botInfo, commands: commands.map((command) => ({ ...command, botId: bot.id })) },
+        });
+        setGlobal(global);
+      }
+    } else {
+      hasError = true;
+      showBotFatherError(actions, result, tabId);
+    }
+  }
+
   if (name || about) {
     const result = await callApi('setBotInfo', {
-      bot, langCode, name, about,
+      bot, langCode, name, about, description: intro,
     });
 
     if (result) {
@@ -1758,12 +1786,18 @@ addActionHandler('setBotInfo', async (global, actions, payload): Promise<void> =
         },
       );
       global = updateUserFullInfo(global, bot.id, { bio: about });
+      const botInfo = selectUserFullInfo(global, bot.id)?.botInfo;
+      if (botInfo && intro !== undefined) {
+        global = updateUserFullInfo(global, bot.id, { botInfo: { ...botInfo, description: intro } });
+      }
       setGlobal(global);
+    } else {
+      hasError = true;
     }
   }
 
   global = getGlobal();
-  global = updateManagementProgress(global, ManagementProgress.Complete, tabId);
+  global = updateManagementProgress(global, hasError ? ManagementProgress.Error : ManagementProgress.Complete, tabId);
   setGlobal(global);
 });
 
@@ -1810,6 +1844,45 @@ addActionHandler('toggleUserMediaPermission', (global, actions, payload): Action
 
   return updateBotAppPermissions(global, botId, { [kind]: isAccessGranted });
 });
+
+async function askBotFather<T extends GlobalState>(
+  global: T, steps: Parameters<typeof runBotFatherDialog>[1], expectedReply: RegExp,
+): Promise<BotFatherResult> {
+  const chat = await fetchChatByUsername(global, BOT_FATHER_USERNAME);
+  if (!chat) return { isDone: false };
+
+  // BotFather keeps one command per account, so dialogs must not mix
+  const dialog = botFatherQueue.then(() => runBotFatherDialog({
+    fetchLastMessage: async () => {
+      const result = await callApi('fetchMessages', { chat, threadId: MAIN_THREAD_ID, limit: 1 });
+      if (!result) throw new Error('Failed to load BotFather messages');
+
+      const message = result.messages[0];
+      return message && {
+        id: message.id, text: message.content.text?.text || '', isOutgoing: message.isOutgoing,
+      };
+    },
+    sendMessage: (text, lastMessageId) => callApi('sendMessage', { chat, text, lastMessageId }),
+    wait: () => pause(BOT_FATHER_POLL_INTERVAL),
+  }, steps, expectedReply)).catch((): BotFatherResult => ({ isDone: false }));
+  botFatherQueue = dialog;
+
+  const result = await dialog;
+  void callApi('markMessageListRead', { chat, threadId: MAIN_THREAD_ID });
+
+  return result;
+}
+
+function showBotFatherError(
+  actions: RequiredGlobalActions, { reply }: BotFatherResult, tabId: number,
+) {
+  actions.showNotification({ message: reply || { key: 'BotFatherNoReply' }, tabId });
+}
+
+function selectUserMainUsername<T extends GlobalState>(global: T, userId: string) {
+  const user = selectUser(global, userId);
+  return user && getMainUsername(user);
+}
 
 addActionHandler('startBotFatherConversation', async (global, actions, payload): Promise<void> => {
   const {
@@ -1868,6 +1941,87 @@ addActionHandler('sendBotRequestedPeer', async (global, actions, payload): Promi
   });
 });
 
+addActionHandler('startBotCreation', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId() } = payload || {};
+
+  return updateTabState(global, { botCreationModal: {} }, tabId);
+});
+
+addActionHandler('openMyBotsModal', (global, actions, payload): ActionReturnType => {
+  const { botId, tabId = getCurrentTabId() } = payload || {};
+
+  actions.loadAdminedBots({ tabId });
+  if (botId) actions.loadFullUser({ userId: botId });
+
+  return updateTabState(global, {
+    myBotsModal: { ...selectTabState(global, tabId).myBotsModal, selectedBotId: botId },
+  }, tabId);
+});
+
+addActionHandler('loadAdminedBots', async (global, actions, payload): Promise<void> => {
+  const { tabId = getCurrentTabId() } = payload || {};
+
+  const bots = await callApi('fetchAdminedBots');
+  if (!bots) return;
+
+  global = getGlobal();
+  global = updateUsers(global, buildCollectionByKey(bots, 'id'));
+  const { myBotsModal } = selectTabState(global, tabId);
+  if (myBotsModal) {
+    global = updateTabState(global, { myBotsModal: { ...myBotsModal, botIds: bots.map(({ id }) => id) } }, tabId);
+  }
+  setGlobal(global);
+});
+
+addActionHandler('requestBotToken', async (global, actions, payload): Promise<void> => {
+  const { botId, shouldRevoke, tabId = getCurrentTabId() } = payload;
+
+  const username = selectUserMainUsername(global, botId);
+  if (!username) return;
+
+  const result = await askBotFather(
+    global, [shouldRevoke ? '/revoke' : '/token', `@${username}`], BOT_FATHER_TOKEN_REPLY,
+  );
+  const token = result.isDone ? parseBotToken(result.reply) : undefined;
+  if (!token) {
+    showBotFatherError(actions, result, tabId);
+    return;
+  }
+
+  global = getGlobal();
+  global = updateTabState(global, { botToken: { botId, token } }, tabId);
+  setGlobal(global);
+
+  if (shouldRevoke) actions.showNotification({ message: { key: 'BotTokenRevoked' }, tabId });
+});
+
+addActionHandler('deleteBot', async (global, actions, payload): Promise<void> => {
+  const { botId, tabId = getCurrentTabId() } = payload;
+
+  const username = selectUserMainUsername(global, botId);
+  if (!username) return;
+
+  const result = await askBotFather(
+    global, ['/deletebot', `@${username}`, getDeleteConfirmation(username)], BOT_FATHER_DELETED_REPLY,
+  );
+  if (!result.isDone) {
+    showBotFatherError(actions, result, tabId);
+    return;
+  }
+
+  global = getGlobal();
+  const { myBotsModal } = selectTabState(global, tabId);
+  if (myBotsModal) {
+    global = updateTabState(global, {
+      myBotsModal: { botIds: myBotsModal.botIds?.filter((id) => id !== botId) },
+      botToken: undefined,
+    }, tabId);
+    setGlobal(global);
+  }
+
+  actions.showNotification({ message: { key: 'BotDeleted', variables: { username: `@${username}` } }, tabId });
+});
+
 addActionHandler('openBotCreationModal', async (global, actions, payload): Promise<void> => {
   const {
     managerUsername, suggestedName, suggestedUsername, tabId = getCurrentTabId(),
@@ -1909,7 +2063,29 @@ addActionHandler('createBot', async (global, actions, payload): Promise<void> =>
   const { name, username, tabId = getCurrentTabId() } = payload;
 
   const modal = selectTabState(global, tabId).botCreationModal;
-  const manager = modal && selectUser(global, modal.managerId);
+  if (!modal) return;
+
+  if (!modal.managerId) {
+    const dialogResult = await askBotFather(global, ['/newbot', name, username], BOT_FATHER_TOKEN_REPLY);
+    const token = dialogResult.isDone ? parseBotToken(dialogResult.reply) : undefined;
+    if (!token) {
+      showBotFatherError(actions, dialogResult, tabId);
+      return;
+    }
+
+    const botChat = await fetchChatByUsername(global, username);
+    if (botChat) {
+      global = getGlobal();
+      global = updateTabState(global, { botToken: { botId: botChat.id, token } }, tabId);
+      setGlobal(global);
+    }
+
+    actions.closeBotCreationModal({ tabId });
+    actions.openMyBotsModal({ botId: botChat?.id, tabId });
+    return;
+  }
+
+  const manager = selectUser(global, modal.managerId);
   if (!manager) return;
 
   const result = await callApi('createBot', {

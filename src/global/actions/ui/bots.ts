@@ -357,4 +357,18 @@ addActionHandler('closeRequestPeerModal', (global, actions, payload): ActionRetu
 
 addTabStateResetterAction('closeBotCreationModal', 'botCreationModal');
 
+addActionHandler('closeMyBotsModal', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId() } = payload || {};
+
+  return updateTabState(global, { myBotsModal: undefined, botToken: undefined }, tabId);
+});
+
+addActionHandler('openTelegrumFeaturesModal', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId() } = payload || {};
+
+  return updateTabState(global, { isTelegrumFeaturesModalOpen: true }, tabId);
+});
+
+addTabStateResetterAction('closeTelegrumFeaturesModal', 'isTelegrumFeaturesModalOpen');
+
 addTabStateResetterAction('closeBotInviteModal', 'botInviteModal');

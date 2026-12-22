@@ -6,9 +6,9 @@ import type {
   ResaleGiftsFilterOptions,
 } from './types';
 
-export const APP_CODE_NAME = 'A';
+export const APP_CODE_NAME = 'Telegrum';
 export const APP_ENV = import.meta.env.TG_APP_ENV;
-export const APP_NAME = import.meta.env.TG_APP_NAME || `Telegram Web ${APP_CODE_NAME}`;
+export const APP_NAME = import.meta.env.TG_APP_NAME || APP_CODE_NAME;
 
 export const PRODUCTION_HOSTNAME = 'web.telegram.org';
 export const PRODUCTION_URL = 'https://web.telegram.org/a';
@@ -84,7 +84,7 @@ const isBigScreen = typeof window !== 'undefined' && window.innerHeight >= 900;
 
 export const MIN_PASSWORD_LENGTH = 1;
 
-export const MESSAGE_LIST_SLICE = isBigScreen ? 60 : 40;
+export const MESSAGE_LIST_SLICE = 40;
 export const MESSAGE_LIST_VIEWPORT_LIMIT = MESSAGE_LIST_SLICE * 2;
 
 export const ARCHIVE_MINIMIZED_HEIGHT = 36;
@@ -173,7 +173,7 @@ export const NNBSP = '\u202F';
 
 export const FOLDERS_POSITION_TOP = 'top';
 export const FOLDERS_POSITION_LEFT = 'left';
-export const FOLDERS_POSITION_DEFAULT = FOLDERS_POSITION_TOP;
+export const FOLDERS_POSITION_DEFAULT = FOLDERS_POSITION_LEFT;
 
 export const PREVIEW_AVATAR_COUNT = 3;
 

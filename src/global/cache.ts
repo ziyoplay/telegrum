@@ -100,6 +100,7 @@ const SHARED_STATE_V1_LIGHT_PATTERN_COLOR = '#77854b66';
 const SHARED_STATE_V1_DARK_PATTERN_COLOR = '#27308a66';
 const SHARED_STATE_HEX_PATTERN_COLORS_CACHE_VERSION = 5;
 const SHARED_STATE_MED_GLASS_EFFECT_CACHE_VERSION = 7;
+const SHARED_STATE_DOCKED_LAYOUT_CACHE_VERSION = 8;
 const updateCacheThrottled = throttle(() => onFullyIdle(() => updateCache()), UPDATE_THROTTLE, false);
 const updateCacheForced = () => updateCache(true);
 
@@ -380,6 +381,20 @@ export function migrateSharedCache(
       settings: {
         ...migrated.settings,
         performance: INITIAL_PERFORMANCE_STATE_MED,
+      },
+    };
+  }
+
+  if (cachedSettings && cacheVersion < SHARED_STATE_DOCKED_LAYOUT_CACHE_VERSION) {
+    // The first release came with the slow glass effect, no profile animation, and folders on top
+    migrated = {
+      ...migrated,
+      settings: {
+        ...migrated.settings,
+        foldersPosition: initialState.settings.foldersPosition,
+        performance: areDeepEqual(migrated.settings.performance, {
+          ...INITIAL_PERFORMANCE_STATE_MED, glassEffect: true, rightColumnAnimations: false,
+        }) ? INITIAL_PERFORMANCE_STATE_MED : migrated.settings.performance,
       },
     };
   }

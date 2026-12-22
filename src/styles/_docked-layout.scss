@@ -1,0 +1,106 @@
+// Desktop layout with columns, headers and composer docked edge to edge instead of floating as islands.
+// Narrower windows keep the sliding columns of the base layout.
+@media (min-width: 926px) {
+  html:root {
+    --middle-panel-inline-padding: 0rem;
+    --middle-header-gap: 0rem;
+    --middle-header-height: 3.5rem;
+    --messages-container-width: 100%;
+    --right-column-padding: 0rem;
+    --border-radius-pane: 0;
+    --composer-bottom-gap: 0rem;
+  }
+
+  html body {
+    #FoldersSidebar,
+    #Main #LeftColumn,
+    #RightColumn {
+      top: 0;
+      bottom: 0;
+
+      height: 100%;
+      margin: 0;
+      border-radius: 0;
+
+      box-shadow: none;
+
+      corner-shape: round;
+    }
+
+    #FoldersSidebar {
+      background-color: var(--color-background-secondary);
+
+      &::before {
+        content: none;
+      }
+    }
+
+    // Icons of the sidebar are white for its dark glass, so they take the regular colors on the docked surface
+    #FoldersSidebar .icon,
+    #FoldersSidebar [class*="Folder-module__title"] {
+      color: var(--color-text-secondary);
+    }
+
+    #LeftColumn {
+      border-inline-end: 1px solid var(--color-borders);
+    }
+
+    #RightColumn {
+      border-inline-start: 1px solid var(--color-borders);
+    }
+
+    .has-call-header :is(#FoldersSidebar, #LeftColumn) {
+      height: calc(100% - var(--call-header-height));
+      margin-top: var(--call-header-height);
+    }
+
+    .MiddleHeader {
+      padding-inline: 1rem 0.5rem;
+      border-radius: 0;
+      box-shadow: 0 1px 0 0 var(--color-borders);
+    }
+
+    // The opaque header and composer cover the list, so it needs no fade, which is repainted on every scrolled frame
+    .messages-layout .MessageList {
+      mask-image: none;
+    }
+
+    #MiddleColumn .middle-column-footer {
+      --footer-side-inset: 0rem;
+    }
+
+    .middle-column-footer .Composer.is-chat-composer {
+      padding: 0.5rem;
+      border-radius: 0;
+      box-shadow: 0 -1px 0 0 var(--color-borders);
+    }
+
+    #MiddleColumn .middle-column-footer :is([class*="FooterActionBar-module__plate"], .messaging-disabled) {
+      border-radius: 0;
+      box-shadow: 0 -1px 0 0 var(--color-borders);
+    }
+  }
+  // The chat fills the space left by the profile. It takes its final width at once and the profile slides over it,
+  // as animating the width would lay the message list out on every frame.
+  @media (min-width: 1276px) {
+    #Main:not(.right-column-open) #MiddleColumn {
+      --right-column-width: 0rem;
+    }
+
+    #MiddleColumn :is(.MessageList, .MiddleHeader, .middle-column-footer) {
+      --layer-transition: 0s;
+    }
+
+    #MiddleColumn .MiddleHeader {
+      --header-transform-transition: transform 0s;
+    }
+
+    #MiddleColumn [class*="MiddleHeaderPanesIsland-module__"] {
+      --island-transform-transition: transform 0s;
+    }
+
+    #MiddleColumn [class*="AudioPlayer-module__islandPlayer"] {
+      --player-transform-transition: transform 0s;
+    }
+  }
+}

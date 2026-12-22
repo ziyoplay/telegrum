@@ -806,6 +806,15 @@ export async function createBot({
   }
 }
 
+export async function fetchAdminedBots() {
+  const result = await invokeRequest(new GramJs.bots.GetAdminedBots());
+  if (!result) return undefined;
+
+  result.forEach(addUserToLocalDb);
+
+  return result.map(buildApiUser).filter(Boolean);
+}
+
 export async function inviteUsersToBot({
   bot, users,
 }: {

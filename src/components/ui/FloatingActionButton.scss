@@ -34,6 +34,7 @@
   }
 
   #LeftColumn &,
+  #SettingsWindow &,
   #RightColumn & {
     @include mixins.glass-accent-button;
   }

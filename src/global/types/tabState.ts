@@ -793,7 +793,8 @@ export type TabState = {
   };
 
   botCreationModal?: {
-    managerId: string;
+    // Without a manager the bot is created by a background dialog with BotFather
+    managerId?: string;
     suggestedName?: string;
     suggestedUsername?: string;
     occupiedUsername?: string;
@@ -802,6 +803,18 @@ export type TabState = {
   botInviteModal?: {
     botId: string;
   };
+
+  myBotsModal?: {
+    botIds?: string[];
+    selectedBotId?: string;
+  };
+
+  botToken?: {
+    botId: string;
+    token: string;
+  };
+
+  isTelegrumFeaturesModalOpen?: true;
 
   sharePreparedMessageModal?: {
     webAppKey: string;

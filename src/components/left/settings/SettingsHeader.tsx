@@ -43,6 +43,8 @@ const SettingsHeader = ({
   const lang = useLang();
   const { isMobile } = useAppLayout();
 
+  const isWindowRoot = !isMobile && currentScreen === SettingsScreens.Main;
+
   const handleMultiClick = useMultiClick(5, () => {
     openSettingsScreen({ screen: SettingsScreens.Experimental });
   });
@@ -316,8 +318,8 @@ const SettingsHeader = ({
         size="smaller"
         color="translucent"
         onClick={onReset}
-        ariaLabel={lang('AccDescrGoBack')}
-        iconName="arrow-left"
+        ariaLabel={lang(isWindowRoot ? 'Close' : 'AccDescrGoBack')}
+        iconName={isWindowRoot ? 'close' : 'arrow-left'}
         testId="settings-back"
       />
       {renderHeaderContent()}

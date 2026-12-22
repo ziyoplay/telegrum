@@ -21,6 +21,7 @@ import Row, { RowDividerInset, RowIcon } from '../../gili/layout/Row';
 import Checkbox from '../../ui/Checkbox';
 import RadioGroup from '../../ui/RadioGroup';
 import RangeSlider from '../../ui/RangeSlider';
+import AppIconPicker from './AppIconPicker';
 import ChatThemesPicker from './ChatThemesPicker';
 
 type OwnProps = {
@@ -35,7 +36,9 @@ type StateProps =
     'timeFormat' |
     'theme' |
     'shouldUseSystemTheme'
-  )>;
+  )> & { customAccentColor?: string };
+
+const DEFAULT_ACCENT_COLOR = '#3390ec';
 
 const SettingsGeneral = ({
   isActive,
@@ -44,10 +47,11 @@ const SettingsGeneral = ({
   timeFormat,
   theme,
   shouldUseSystemTheme,
+  customAccentColor,
   onReset,
 }: OwnProps & StateProps) => {
   const {
-    setSharedSettingOption, openSettingsScreen,
+    setSharedSettingOption, setThemeSettings, openSettingsScreen,
   } = getActions();
 
   const lang = useLang();
@@ -89,6 +93,16 @@ const SettingsGeneral = ({
     setSharedSettingOption({ shouldUseSystemTheme: value === 'auto' });
   }, []);
 
+  const handleAccentColorChange = useLastCallback((accentColor?: string) => {
+    (['light', 'dark'] as const).forEach((key) => {
+      setThemeSettings({
+        theme: key,
+        chatThemeEmoticon: undefined,
+        serverThemeSettings: accentColor ? { baseTheme: key === 'dark' ? 'night' : 'day', accentColor } : undefined,
+      });
+    });
+  });
+
   const handleTimeFormatChange = useCallback((newTimeFormat: string) => {
     setSharedSettingOption({ timeFormat: newTimeFormat as TimeFormat });
     setSharedSettingOption({ wasTimeFormatSetManually: true });
@@ -126,6 +140,21 @@ const SettingsGeneral = ({
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>{lang('ColorTheme')}</IslandTitle>
       <Island>
         <ChatThemesPicker />
+        <label className="accent-color-row">
+          <span>{lang('SettingsAccentColor')}</span>
+          <input
+            type="color"
+            value={customAccentColor || DEFAULT_ACCENT_COLOR}
+            onChange={(e) => handleAccentColorChange(e.currentTarget.value)}
+          />
+        </label>
+        {customAccentColor && (
+          <Row
+            title={lang('ThemeResetToDefaults')}
+            dividerInset={RowDividerInset.Edge}
+            onClick={() => handleAccentColorChange()}
+          />
+        )}
         <RadioGroup
           name="theme"
           options={appearanceThemeOptions}
@@ -133,6 +162,8 @@ const SettingsGeneral = ({
           onChange={handleAppearanceThemeChange}
         />
       </Island>
+
+      <AppIconPicker />
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>{lang('SettingsTimeFormat')}</IslandTitle>
       <Island>
@@ -165,7 +196,9 @@ export default memo(withGlobal<OwnProps>(
       shouldReplaceTextShortcuts,
       messageTextSize,
       timeFormat,
+      themes,
     } = selectSharedSettings(global);
+    const themeSettings = themes[theme];
 
     return {
       shouldReplaceTextShortcuts,
@@ -173,6 +206,8 @@ export default memo(withGlobal<OwnProps>(
       timeFormat,
       theme,
       shouldUseSystemTheme,
+      customAccentColor: themeSettings?.chatThemeEmoticon
+        ? undefined : themeSettings?.serverThemeSettings?.accentColor,
     };
   },
 )(SettingsGeneral));

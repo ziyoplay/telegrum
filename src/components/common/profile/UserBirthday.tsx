@@ -118,7 +118,7 @@ const UserBirthday = ({
     if (isPlayingAnimation) {
       animationPlayedRef.current = true;
 
-      const column = document.getElementById(isInSettings ? 'LeftColumn' : 'RightColumn');
+      const column = document.getElementById(isInSettings ? 'Settings' : 'RightColumn');
       if (!column) return;
 
       requestMeasure(() => {

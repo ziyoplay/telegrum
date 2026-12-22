@@ -369,6 +369,7 @@
     "bots.toggleUserEmojiStatusPermission",
     "bots.checkUsername",
     "bots.createBot",
+    "bots.getAdminedBots",
     "bots.getProfileWidgetPublicData",
     "bots.getProfileWidgetQueryAnswer",
     "payments.getPaymentForm",

@@ -8,6 +8,7 @@ import { defineConfig, loadEnv, normalizePath, type Plugin, type PluginOption, t
 import { type Target, viteStaticCopy } from 'vite-plugin-static-copy';
 import { watchAndRun } from 'vite-plugin-watch-and-run';
 
+import desktopPackageJson from './desktop/package.json' with { type: 'json' };
 import browserslistToEsbuild from './plugins/browserslistToEsbuild.ts';
 import buildGitInfoPlugin from './plugins/gitInfo.ts';
 import buildWebManifestPlugin from './plugins/webManifest.ts';
@@ -18,6 +19,7 @@ const DIR_NAME = dirname(fileURLToPath(import.meta.url));
 const PRODUCTION_URL = 'https://web.telegram.org/a';
 
 const { version: APP_VERSION } = packageJson;
+const { version: TELEGRUM_VERSION } = desktopPackageJson;
 const BUNDLE_STATS_OUT_DIR = 'bundle-stats';
 const DEFAULT_BUNDLE_STATS_BASELINE_FILE = 'baseline.json';
 const BUNDLE_STATS_VISUALIZER_FILE = 'visualizer.html';
@@ -204,6 +206,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
     assetsInclude: ['**/*.tgs'],
     define: {
       APP_VERSION: JSON.stringify(APP_VERSION),
+      TELEGRUM_VERSION: JSON.stringify(TELEGRUM_VERSION),
     },
     resolve: {
       tsconfigPaths: true,

@@ -255,6 +255,8 @@ addActionHandler('loadChatThemes', async (global): Promise<void> => {
   };
   CHAT_THEME_KEYS.forEach((theme) => {
     const emoticon = selectSharedSettings(global).themes[theme]?.chatThemeEmoticon;
+    // Without an emoticon the theme settings hold the user's own accent color
+    if (!emoticon) return;
     const chatTheme = result.chatThemes.find((entry) => entry.emoticon === emoticon);
     global = updateThemeSettings(global, theme, {
       chatThemeEmoticon: chatTheme?.emoticon,

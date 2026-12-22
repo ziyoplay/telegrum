@@ -71,6 +71,7 @@ import LocationAccessModal from './locationAccess/LocationAccessModal.async';
 import MapModal from './map/MapModal.async';
 import MediaAccessModal from './mediaAccess/MediaAccessModal.async';
 import MusicPickerModal from './musicPicker/MusicPickerModal.async';
+import MyBotsModal from './myBots/MyBotsModal.async';
 import OneTimeMediaModal from './oneTimeMedia/OneTimeMediaModal.async';
 import PaidMessageConfirmModal from './paidMessageConfirm/PaidMessageConfirmModal.async';
 import PaidReactionModal from './paidReaction/PaidReactionModal.async';
@@ -100,6 +101,7 @@ import StealthModeModal from './storyStealthMode/StealthModeModal.async';
 import SuggestedPostApprovalModal from './suggestedPostApproval/SuggestedPostApprovalModal.async';
 import SuggestedStatusModal from './suggestedStatus/SuggestedStatusModal.async';
 import SuggestMessageModal from './suggestMessage/SuggestMessageModal.async';
+import TelegrumFeaturesModal from './telegrumFeatures/TelegrumFeaturesModal.async';
 import TwoFaCheckModal from './twoFaCheck/TwoFaCheckModal.async';
 import UrlAuthModal from './urlAuth/UrlAuthModal.async';
 import WalletCardModal from './wallet/WalletCardModal.async';
@@ -198,14 +200,16 @@ type ModalKey = keyof Pick<TabState,
   'autoDeleteTimerModal' |
   'botCreationModal' |
   'botInviteModal' |
+  'myBotsModal' |
+  'isTelegrumFeaturesModalOpen' |
   'settingsConfirmation' |
   'mediaAccessModal' |
   'joinGroupCallModal' |
   'paidMessageConfirmModal'
 >;
 type WrappedModalKey = 'pollModal' | 'musicPicker' | 'mapModal' | 'safeLinkModalUrl' | 'autoDeleteTimerModal'
-  | 'botCreationModal' | 'botInviteModal' | 'settingsConfirmation' | 'mediaAccessModal' | 'joinGroupCallModal'
-  | 'paidMessageConfirmModal';
+  | 'botCreationModal' | 'botInviteModal' | 'myBotsModal' | 'settingsConfirmation' | 'mediaAccessModal'
+  | 'joinGroupCallModal' | 'paidMessageConfirmModal';
 type LegacyModalKey = Exclude<ModalKey, WrappedModalKey>;
 
 type ModalStateProps = {
@@ -346,6 +350,7 @@ const LEGACY_MODALS: LegacyModalRegistry = {
   rankModal: RankModal,
   aiTonePreviewModal: AiTonePreviewModal,
   languageModal: LanguageModal,
+  isTelegrumFeaturesModalOpen: TelegrumFeaturesModal,
 };
 const WRAPPED_MODALS: WrappedModalRegistry = {
   pollModal: PollModal,
@@ -355,6 +360,7 @@ const WRAPPED_MODALS: WrappedModalRegistry = {
   autoDeleteTimerModal: AutoDeleteTimerModal,
   botCreationModal: BotCreationModal,
   botInviteModal: BotInviteModal,
+  myBotsModal: MyBotsModal,
   settingsConfirmation: SettingsConfirmationModal,
   mediaAccessModal: MediaAccessModal,
   joinGroupCallModal: JoinGroupCallModal,

@@ -24,6 +24,8 @@ import { captureControlledSwipe } from '../../util/swipeController';
 import { isComposerHasSelection } from '../middle/composer/helpers/selection';
 
 import useFoldersReducer from '../../hooks/reducers/useFoldersReducer';
+import useAppLayout from '../../hooks/useAppLayout';
+import useEffectWithPrevDeps from '../../hooks/useEffectWithPrevDeps';
 import useKeyboardShortcuts from '../../hooks/useKeyboardShortcuts';
 import useLastCallback from '../../hooks/useLastCallback';
 import usePrevious from '../../hooks/usePrevious';
@@ -37,6 +39,7 @@ import LeftMain from './main/LeftMain';
 import NewChat from './newChat/NewChat.async';
 import NewsFeed from './news/NewsFeed.async';
 import Settings from './settings/Settings.async';
+import SettingsWindow from './settings/SettingsWindow';
 
 import './LeftColumn.scss';
 
@@ -57,7 +60,7 @@ type StateProps = {
   currentUserId?: string;
   hasPasscode?: boolean;
   nextFoldersAction?: ReducerAction<FoldersActions>;
-  isChatOpen: boolean;
+  currentChatId?: string;
   isAppUpdateAvailable?: boolean;
   isForumPanelOpen?: boolean;
   isChatListPanelOpen?: boolean;
@@ -99,7 +102,7 @@ function LeftColumn({
   currentUserId,
   hasPasscode,
   nextFoldersAction,
-  isChatOpen,
+  currentChatId,
   isAppUpdateAvailable,
   isForumPanelOpen,
   isChatListPanelOpen,
@@ -125,6 +128,8 @@ function LeftColumn({
     openSettingsScreen,
     openQuickChatPicker,
   } = getActions();
+
+  const isChatOpen = Boolean(currentChatId);
 
   const [contactsFilter, setContactsFilter] = useState<string>('');
   const [foldersState, foldersDispatch] = useFoldersReducer();
@@ -152,6 +157,10 @@ function LeftColumn({
       contentType = ContentType.NewGroup;
       break;
   }
+
+  const { isMobile } = useAppLayout();
+  const isInSettingsWindow = contentType === ContentType.Settings && !isMobile;
+  const shownContentType = isInSettingsWindow ? ContentType.Main : contentType;
 
   const settingsSearchOriginRef = useRef<SettingsScreens>();
   const settingsSearchSessionIdRef = useRef(0);
@@ -422,6 +431,15 @@ function LeftColumn({
     fullReset();
   });
 
+  const handleSettingsWindowClose = useLastCallback(() => {
+    handleReset(true);
+  });
+
+  // Links in the settings open chats, which the window would cover
+  useEffectWithPrevDeps(([prevChatId]) => {
+    if (isInSettingsWindow && currentChatId && prevChatId !== currentChatId) handleSettingsWindowClose();
+  }, [currentChatId, isInSettingsWindow]);
+
   const handleSearchQuery = useLastCallback((query: string) => {
     if (contentKey === LeftColumnContent.Contacts) {
       setContactsFilter(query);
@@ -545,8 +563,25 @@ function LeftColumn({
     });
   }, [prevSettingsScreenRef, ref]);
 
+  function renderSettings(isActive: boolean) {
+    return (
+      <Settings
+        isActive={isActive}
+        currentScreen={settingsScreen}
+        highlight={settingsHighlight}
+        foldersState={foldersState}
+        foldersDispatch={foldersDispatch}
+        animationLevel={animationLevel}
+        shouldSkipTransition={shouldSkipHistoryAnimations}
+        hasProfileBackground={hasProfileBackground}
+        searchSessionId={settingsSearchSessionIdRef.current}
+        onReset={handleReset}
+      />
+    );
+  }
+
   function renderContent(isActive: boolean) {
-    switch (contentType) {
+    switch (shownContentType) {
       case ContentType.Archived:
         return (
           <ArchivedChats
@@ -562,20 +597,7 @@ function LeftColumn({
       case ContentType.News:
         return <NewsFeed isActive={isActive} onReset={handleReset} />;
       case ContentType.Settings:
-        return (
-          <Settings
-            isActive={isActive}
-            currentScreen={settingsScreen}
-            highlight={settingsHighlight}
-            foldersState={foldersState}
-            foldersDispatch={foldersDispatch}
-            animationLevel={animationLevel}
-            shouldSkipTransition={shouldSkipHistoryAnimations}
-            hasProfileBackground={hasProfileBackground}
-            searchSessionId={settingsSearchSessionIdRef.current}
-            onReset={handleReset}
-          />
-        );
+        return renderSettings(isActive);
       case ContentType.NewChannel:
         return (
           <NewChat
@@ -600,7 +622,7 @@ function LeftColumn({
       default:
         return (
           <LeftMain
-            content={contentKey}
+            content={isInSettingsWindow ? LeftColumnContent.ChatList : contentKey}
             isClosingSearch={isClosingSearch}
             searchQuery={searchQuery}
             searchDate={searchDate}
@@ -620,20 +642,25 @@ function LeftColumn({
   }
 
   return (
-    <Transition
-      ref={ref}
-      name={resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
-      renderCount={RENDER_COUNT}
-      activeKey={contentType}
-      shouldCleanup
-      cleanupExceptionKey={ContentType.Main}
-      shouldWrap
-      wrapExceptionKey={ContentType.Main}
-      id="LeftColumn"
-      withSwipeControl
-    >
-      {renderContent}
-    </Transition>
+    <>
+      <Transition
+        ref={ref}
+        name={resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
+        renderCount={RENDER_COUNT}
+        activeKey={shownContentType}
+        shouldCleanup
+        cleanupExceptionKey={ContentType.Main}
+        shouldWrap
+        wrapExceptionKey={ContentType.Main}
+        id="LeftColumn"
+        withSwipeControl
+      >
+        {renderContent}
+      </Transition>
+      <SettingsWindow isOpen={isInSettingsWindow} onClose={handleSettingsWindowClose}>
+        {renderSettings(isInSettingsWindow)}
+      </SettingsWindow>
+    </>
   );
 }
 
@@ -664,7 +691,6 @@ export default memo(withGlobal<OwnProps>(
 
     const { animationLevel } = selectSharedSettings(global);
     const currentChat = selectCurrentChat(global);
-    const isChatOpen = Boolean(currentChat?.id);
     const isForumPanelOpen = selectIsForumPanelOpen(global);
     const isChatListPanelOpen = selectIsChatListPanelOpen(global);
     const forumPanelChatId = tabState.forumPanelChatId;
@@ -679,7 +705,7 @@ export default memo(withGlobal<OwnProps>(
       currentUserId,
       hasPasscode,
       nextFoldersAction,
-      isChatOpen,
+      currentChatId: currentChat?.id,
       isAppUpdateAvailable,
       isForumPanelOpen,
       isChatListPanelOpen,

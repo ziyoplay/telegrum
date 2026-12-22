@@ -1,0 +1,39 @@
+{
+  "name": "telegrum",
+  "productName": "Telegrum",
+  "version": "0.3.0",
+  "description": "Telegrum, an unofficial client that uses the Telegram API",
+  "author": "Telegrum",
+  "license": "GPL-3.0-or-later",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "package": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "uz.telegrum.desktop",
+    "artifactName": "Telegrum-Setup-${version}.${ext}",
+    "directories": { "output": "release" },
+    "files": ["*.cjs", "setup.html", "!makeIcons.cjs", "!*.test.cjs"],
+    "extraResources": [
+      { "from": "../dist", "to": "dist", "filter": ["**/*", "!**/*.map"] },
+      { "from": "../LICENSE", "to": "LICENSE.txt" }
+    ],
+    "win": { "icon": "icon.ico" },
+    "publish": null,
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": ["uz_UZ"],
+      "include": "installer.nsh",
+      "warningsAsErrors": false,
+      "differentialPackage": false
+    }
+  }
+}

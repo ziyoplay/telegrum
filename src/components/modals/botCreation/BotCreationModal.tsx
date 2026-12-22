@@ -68,7 +68,8 @@ const BotCreationModal = ({
   const lang = useLang();
 
   const [name, setName] = useState(modal.suggestedName?.slice(0, MAX_NAME_LENGTH) || '');
-  const premiumSuffixes = botAllowedSuffixes || [];
+  // BotFather accepts only the regular suffix
+  const premiumSuffixes = (modal.managerId && botAllowedSuffixes) || [];
   const [username, setUsername] = useState(() => getSuggestedUsername(modal.suggestedUsername, premiumSuffixes));
   const [isCreating, markCreating, unmarkCreating] = useFlag();
 
@@ -109,7 +110,7 @@ const BotCreationModal = ({
 
   const handleManagerClick = useLastCallback(() => {
     closeBotCreationModal();
-    openChatWithInfo({ id: modal.managerId });
+    openChatWithInfo({ id: modal.managerId! });
   });
 
   const handleSubmit = useLastCallback(async (e: React.FormEvent<HTMLFormElement>) => {
@@ -211,12 +212,12 @@ const BotCreationModal = ({
       onClose={handleClose}
     >
       <form action="" onSubmit={handleSubmit}>
-        <Avatar className={styles.avatar} peer={manager} size={AVATAR_SIZE} />
+        {manager && <Avatar className={styles.avatar} peer={manager} size={AVATAR_SIZE} />}
         <div className={styles.title}>{lang('CreateBotTitle')}</div>
         <div className={styles.description}>
-          {lang('CreateBotText', {
+          {manager ? lang('CreateBotText', {
             bot: <Link isPrimary onClick={handleManagerClick}>{getUserFullName(lang, manager)}</Link>,
-          }, { withNodes: true })}
+          }, { withNodes: true }) : lang('CreateBotBotFatherText')}
         </div>
         <Island className={styles.island}>
           <InputText
@@ -257,7 +258,7 @@ const BotCreationModal = ({
 export default memo(withGlobal<OwnProps>(
   (global, { modal }): Complete<StateProps> => {
     return {
-      manager: selectUser(global, modal.managerId),
+      manager: modal.managerId ? selectUser(global, modal.managerId) : undefined,
       botAllowedSuffixes: global.appConfig.botAllowedSuffixes,
       isPremium: selectIsCurrentUserPremium(global),
     };
