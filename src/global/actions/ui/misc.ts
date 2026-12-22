@@ -9,6 +9,7 @@ import {
 } from '../../../config';
 import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_WAVE_TRANSFORM_SUPPORTED } from '../../../util/browser/windowEnvironment';
+import { showInFolder } from '../../../util/desktopDownloads';
 import { getAllMultitabTokens, getCurrentTabId, reestablishMasterToSelf } from '../../../util/establishMultitabRole';
 import { getAllNotificationsCount } from '../../../util/folderManager';
 import getIsAppUpdateNeeded from '../../../util/getIsAppUpdateNeeded';
@@ -69,14 +70,37 @@ addActionHandler('toggleChatInfo', (global, actions, payload): ActionReturnType 
       chatInfo: {
         ...chatInfo,
         isOpen: willChatInfoBeShown,
+        isInSidebar: willChatInfoBeShown ? undefined : chatInfo.isInSidebar,
         // A bot's profile opens with its widget again
         closedBotProfileWidgetId: undefined,
       },
     }, tabId);
   }
-  global = { ...global, lastIsChatInfoShown: willChatInfoBeShown };
+  global = {
+    ...global,
+    lastIsChatInfoShown: willChatInfoBeShown && selectTabState(global, tabId).chatInfo.isInSidebar,
+  };
 
   return global;
+});
+
+addActionHandler('toggleSidebar', (global, actions, payload): ActionReturnType => {
+  const { tabId = getCurrentTabId() } = payload || {};
+  const { chatInfo } = selectTabState(global, tabId);
+
+  if (chatInfo.isOpen && chatInfo.isInSidebar) {
+    actions.setShouldCloseRightColumn({ value: true, tabId });
+    return undefined;
+  }
+
+  global = updateTabState(global, { chatInfo: { ...chatInfo, isOpen: true, isInSidebar: true } }, tabId);
+  return { ...global, lastIsChatInfoShown: true };
+});
+
+addActionHandler('showDownloadInFolder', async (global, actions, payload): Promise<void> => {
+  const { path, tabId = getCurrentTabId() } = payload;
+  if (await showInFolder(path)) return;
+  actions.showNotification({ message: { key: 'DesktopDownloadMissing' }, tabId });
 });
 
 addActionHandler('setLeftColumnWidth', (global, actions, payload): ActionReturnType => {

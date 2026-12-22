@@ -1,7 +1,8 @@
 // Desktop layout with columns, headers and composer docked edge to edge instead of floating as islands.
+// The classic design keeps the floating islands of the base layout.
 // Narrower windows keep the sliding columns of the base layout.
 @media (min-width: 926px) {
-  html:root {
+  html:not(.design-classic) {
     --middle-panel-inline-padding: 0rem;
     --middle-header-gap: 0rem;
     --middle-header-height: 3.5rem;
@@ -11,7 +12,7 @@
     --composer-bottom-gap: 0rem;
   }
 
-  html body {
+  html:not(.design-classic) body {
     #FoldersSidebar,
     #Main #LeftColumn,
     #RightColumn {
@@ -39,6 +40,30 @@
     #FoldersSidebar .icon,
     #FoldersSidebar [class*="Folder-module__title"] {
       color: var(--color-text-secondary);
+    }
+
+    #FoldersSidebar {
+      [class*="FoldersSidebar-module__pill"] {
+        background: var(--color-primary-opacity);
+      }
+
+      [class*="Folder-module__folder"]::before {
+        background: var(--color-chat-hover);
+      }
+
+      [class*="Folder-module__active"] :is(.icon, [class*="Folder-module__title"]) {
+        color: var(--color-primary);
+      }
+
+      [class*="FoldersSidebar-module__divider"] {
+        background-color: var(--color-borders);
+      }
+
+      [class*="FoldersSidebar-module__menuButton"] {
+        --ripple-color: var(--color-chat-hover);
+        --button-active-background-color: var(--color-chat-hover);
+        --button-no-ripple-background-color: var(--color-chat-hover);
+      }
     }
 
     #LeftColumn {
@@ -83,24 +108,26 @@
   // The chat fills the space left by the profile. It takes its final width at once and the profile slides over it,
   // as animating the width would lay the message list out on every frame.
   @media (min-width: 1276px) {
-    #Main:not(.right-column-open) #MiddleColumn {
-      --right-column-width: 0rem;
-    }
+    html:not(.design-classic) {
+      #Main:not(.right-column-open) #MiddleColumn {
+        --right-column-width: 0rem;
+      }
 
-    #MiddleColumn :is(.MessageList, .MiddleHeader, .middle-column-footer) {
-      --layer-transition: 0s;
-    }
+      #MiddleColumn :is(.MessageList, .MiddleHeader, .middle-column-footer) {
+        --layer-transition: 0s;
+      }
 
-    #MiddleColumn .MiddleHeader {
-      --header-transform-transition: transform 0s;
-    }
+      #MiddleColumn .MiddleHeader {
+        --header-transform-transition: transform 0s;
+      }
 
-    #MiddleColumn [class*="MiddleHeaderPanesIsland-module__"] {
-      --island-transform-transition: transform 0s;
-    }
+      #MiddleColumn [class*="MiddleHeaderPanesIsland-module__"] {
+        --island-transform-transition: transform 0s;
+      }
 
-    #MiddleColumn [class*="AudioPlayer-module__islandPlayer"] {
-      --player-transform-transition: transform 0s;
+      #MiddleColumn [class*="AudioPlayer-module__islandPlayer"] {
+        --player-transform-transition: transform 0s;
+      }
     }
   }
 }

@@ -24,6 +24,7 @@ const TelegrumFeaturesModal = ({ modal }: OwnProps) => {
     ['palette', lang('TelegrumFeatureLook'), lang('TelegrumFeatureLookText')],
     ['folder', lang('TelegrumFeatureFolders'), lang('TelegrumFeatureFoldersText')],
     ['bolt', lang('TelegrumFeatureSpeed'), lang('TelegrumFeatureSpeedText')],
+    ['download', lang('TelegrumFeatureDownloads'), lang('TelegrumFeatureDownloadsText')],
     ['zoom-in', lang('TelegrumFeatureMedia'), lang('TelegrumFeatureMediaText')],
   ], [lang]);
 

@@ -2,6 +2,7 @@ import type { ElementRef, TeactNode } from '../../lib/teact/teact';
 import {
   memo, useRef,
 } from '../../lib/teact/teact';
+import { getActions } from '../../global';
 
 import type { ApiAttachment, MediaContent } from '../../api/types';
 import type { ObserveFn } from '../../hooks/useIntersectionObserver';
@@ -51,6 +52,7 @@ type OwnProps = {
   isSelectable?: boolean;
   isSelected?: boolean;
   transferProgress?: number;
+  downloadedPath?: string;
   actionIcon?: IconName;
   contextActions?: MenuItemContextAction[];
   children?: TeactNode;
@@ -76,6 +78,7 @@ const File = ({
   isSelectable,
   isSelected,
   transferProgress,
+  downloadedPath,
   actionIcon,
   contextActions,
   observeIntersection,
@@ -96,6 +99,10 @@ const File = ({
   } = useShowTransitionDeprecated(isTransferring, undefined, true);
 
   const color = getColorFromExtension(extension);
+
+  const handleShowInFolder = useLastCallback(() => {
+    getActions().showDownloadInFolder({ path: downloadedPath! });
+  });
 
   const {
     isContextMenuOpen, contextMenuAnchor,
@@ -188,6 +195,12 @@ const File = ({
             </>
           )}
         </div>
+        {downloadedPath && !isTransferring && (
+          <Link className="file-path" onClick={handleShowInFolder}>
+            <Icon name="folder" />
+            <span className="file-path-text" title={downloadedPath}>{downloadedPath}</span>
+          </Link>
+        )}
       </div>
       {sender && Boolean(timestamp) && (
         <Link onClick={onDateClick}>{formatCompactTimestamp(lang, secondsToDate(timestamp))}</Link>

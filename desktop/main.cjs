@@ -4,6 +4,7 @@ const {
 const fs = require('fs');
 const path = require('path');
 const { APP_ICONS, parseCredentials, readConfig } = require('./config.cjs');
+const { trackDownloads } = require('./downloads.cjs');
 const { createServer } = require('./server.cjs');
 
 // Fixed: the login is stored per origin, so another port would sign the user out
@@ -20,6 +21,11 @@ let mainWindow;
 let setupWindow;
 
 const getIconPath = () => path.join(DIST, 'app-icons', `${config.appIcon}.png`);
+
+const getDownloadFolder = () => config.downloadFolder || path.join(app.getPath('downloads'), 'Telegrum');
+const getDownloadSettings = () => ({
+  folder: getDownloadFolder(), shouldAsk: Boolean(config.shouldAskDownloadFolder),
+});
 
 const getOrigin = (url) => {
   try {
@@ -101,6 +107,34 @@ ipcMain.on('set-app-icon', (event, appIcon) => {
   BrowserWindow.getAllWindows().forEach((window) => window.setIcon(getIconPath()));
 });
 
+function handleFromApp(channel, handler) {
+  ipcMain.handle(channel, (event, ...args) => (
+    event.senderFrame?.origin === ORIGIN ? handler(event, ...args) : undefined
+  ));
+}
+
+handleFromApp('get-download-settings', getDownloadSettings);
+
+handleFromApp('set-should-ask-download-folder', (_event, shouldAsk) => {
+  saveConfig({ shouldAskDownloadFolder: Boolean(shouldAsk) });
+  return getDownloadSettings();
+});
+
+handleFromApp('choose-download-folder', async (event) => {
+  const { filePaths: [downloadFolder] } = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    defaultPath: getDownloadFolder(), properties: ['openDirectory', 'createDirectory'],
+  });
+  if (downloadFolder) saveConfig({ downloadFolder });
+  return getDownloadSettings();
+});
+
+handleFromApp('show-in-folder', (_event, file) => {
+  // A network path would send the Windows account to another computer
+  if (typeof file !== 'string' || !path.isAbsolute(file) || /^[\\/]{2}/.test(file) || !fs.existsSync(file)) return false;
+  shell.showItemInFolder(file);
+  return true;
+});
+
 ipcMain.handle('save-credentials', (event, apiId, apiHash) => {
   if (!setupWindow || event.sender !== setupWindow.webContents) return false;
   const credentials = parseCredentials(apiId, apiHash);
@@ -130,6 +164,10 @@ if (app.requestSingleInstanceLock()) {
     session.defaultSession.setPermissionCheckHandler((_contents, permission, requestingOrigin) => (
       getOrigin(requestingOrigin) === ORIGIN && ALLOWED_PERMISSIONS.has(permission)
     ));
+
+    trackDownloads(session.defaultSession, {
+      getFolder: getDownloadFolder, getShouldAsk: () => config.shouldAskDownloadFolder,
+    });
 
     createServer(DIST, PORT)
       .on('error', (err) => {

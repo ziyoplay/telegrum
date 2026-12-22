@@ -254,7 +254,6 @@ import AutoDeleteOutlinedIcon from './icons/AutoDeleteOutlinedIcon';
 import Icon from './icons/Icon';
 import PaymentMessageConfirmDialog from './PaymentMessageConfirmDialog';
 import ReactionAnimatedEmoji from './reactions/ReactionAnimatedEmoji';
-import RemoveFormattingModal from './RemoveFormattingModal';
 
 import './Composer.scss';
 
@@ -594,7 +593,6 @@ const Composer = ({
     applyDefaultAttachmentsCompression,
     setIsRichInputExpanded,
     setSettingOption,
-    openPremiumModal,
     openAiMessageEditorModal,
     openStarsBalanceModal,
     setHiddenBotKeyboardId,
@@ -636,12 +634,6 @@ const Composer = ({
   const sendMessageAction = useSendMessageAction(chatId, threadId);
   const [isInputHasFocus, markInputHasFocus, unmarkInputHasFocus] = useFlag();
   const [isAttachMenuOpen, onAttachMenuOpen, onAttachMenuClose] = useFlag();
-  const [
-    isRemoveFormattingModalOpen,
-    openRemoveFormattingModal,
-    closeRemoveFormattingModal,
-  ] = useFlag();
-  const shouldFocusAfterFormattingRemovalRef = useRef(false);
   const [
     isRemoveUnsupportedDialogOpen,
     openRemoveUnsupportedDialog,
@@ -849,24 +841,15 @@ const Composer = ({
       return true;
     }
 
-    openRemoveFormattingModal();
-    return false;
-  });
+    // Files would be lost with the formatting, so the message stays in the input
+    if (getRichMessageUsage(currentValue).mediaCount) {
+      showNotification({ message: { key: 'PremiumFormattingHasMedia' } });
+      return false;
+    }
 
-  const handleCloseRemoveFormattingModal = useLastCallback(() => {
-    shouldFocusAfterFormattingRemovalRef.current = false;
-    closeRemoveFormattingModal();
-  });
-
-  const handleRemoveFormatting = useLastCallback(() => {
-    const currentValue = richEditor.getValue();
-    const formattedValue = getRichInputAsFormatted(
-      currentValue,
-      APPROXIMATE_RICH_INPUT_FORMAT_OPTIONS,
-    )!;
-    richEditor.replaceValue(buildRichMessageFromFormatted(formattedValue));
-    shouldFocusAfterFormattingRemovalRef.current = true;
-    closeRemoveFormattingModal();
+    richEditor.replaceValue(buildRichMessageFromFormatted(approximateValue));
+    showNotification({ message: { key: 'PremiumFormattingRemoved' } });
+    return true;
   });
 
   // The message is not sent right away, so the user can review what remains
@@ -874,25 +857,6 @@ const Composer = ({
     richEditor.replaceValue(removeUnsupportedRichBlocks(richEditor.getValue()));
     closeRemoveUnsupportedDialog();
   });
-
-  const handleSubscribeToPremium = useLastCallback(() => {
-    shouldFocusAfterFormattingRemovalRef.current = false;
-    closeRemoveFormattingModal();
-    openPremiumModal();
-  });
-
-  const handleRemoveFormattingModalCloseAnimationEnd = useLastCallback(() => {
-    if (!shouldFocusAfterFormattingRemovalRef.current) {
-      return;
-    }
-
-    shouldFocusAfterFormattingRemovalRef.current = false;
-    richEditor.focus();
-  });
-
-  useEffect(() => {
-    handleCloseRemoveFormattingModal();
-  }, [chatId, threadId, isCurrentUserPremium, handleCloseRemoveFormattingModal]);
 
   useEffect(() => {
     if (!attachments.length || !attachments) {
@@ -1833,7 +1797,9 @@ const Composer = ({
       const richEditorValue = richEditor.getValue();
       const currentRichMessage = richEditorValue.blocks.length ? richEditorValue : undefined;
       const formattedRichMessage = currentRichMessage ? getRichInputAsFormatted(currentRichMessage) : undefined;
-      const richMessageToSend = hasRichOnlyContent ? currentRichMessage : undefined;
+      // Without Premium the formatting may have been removed just now, before `hasRichOnlyContent` is updated
+      const shouldSendRich = isCurrentUserPremium ? hasRichOnlyContent : !formattedRichMessage;
+      const richMessageToSend = shouldSendRich ? currentRichMessage : undefined;
       const { text, entities } = richMessageToSend
         ? { text: '' }
         : formattedRichMessage || { text: '' };
@@ -2063,6 +2029,12 @@ const Composer = ({
     // Sent by hand before the handed-off transcript was, which then goes no more
     voiceTextHandOffRef.current = undefined;
     if (!checkCanSendRichContent()) {
+      return;
+    }
+
+    if (editingMessage && hasRichOnlyContent && getRichInputAsFormatted(richEditor.getValue())
+      && !isCurrentUserPremium) {
+      handleEditComplete();
       return;
     }
 
@@ -3985,15 +3957,6 @@ const Composer = ({
         confirmHandler={handleRemoveUnsupported}
         onClose={closeRemoveUnsupportedDialog}
       />
-      {isInMessageList && (
-        <RemoveFormattingModal
-          isOpen={isRemoveFormattingModalOpen}
-          onClose={handleCloseRemoveFormattingModal}
-          onCloseAnimationEnd={handleRemoveFormattingModalCloseAnimationEnd}
-          onRemoveFormatting={handleRemoveFormatting}
-          onSubscribeToPremium={handleSubscribeToPremium}
-        />
-      )}
     </div>
   );
 

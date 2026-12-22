@@ -6,6 +6,7 @@ import buildClassName from '../../../util/buildClassName';
 
 import useLastCallback from '../../../hooks/useLastCallback';
 
+import FolderLabel from '../../common/FolderLabel';
 import TabList from '../../ui/TabList';
 
 import styles from './ChatFolderTabList.module.scss';
@@ -26,11 +27,16 @@ const ChatFolderTabList = ({
   onFileHoverOpen,
 }: OwnProps) => {
   const renderExtra = useLastCallback((tab: TabWithProperties) => {
-    if (!tab.badgeCount) return undefined;
+    if (!tab.badgeCount && !tab.label) return undefined;
     return (
-      <span className={buildClassName(styles.badge, tab.isBadgeActive && styles.badgeActive)}>
-        {tab.badgeCount}
-      </span>
+      <>
+        {tab.label && <FolderLabel label={tab.label} className={styles.label} />}
+        {Boolean(tab.badgeCount) && (
+          <span className={buildClassName(styles.badge, tab.isBadgeActive && styles.badgeActive)}>
+            {tab.badgeCount}
+          </span>
+        )}
+      </>
     );
   });
 

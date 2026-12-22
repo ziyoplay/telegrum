@@ -59,79 +59,69 @@ export const SETTINGS_SEARCH_SECTIONS: SettingsSearchSection[] = [
     parent: SettingsScreens.Main,
     titleKey: 'SettingsInformation',
     aliasKey: 'SettingsAccount',
-    icon: 'account-filled',
-    iconBg: 'blue',
+    icon: 'user',
   },
   {
     screen: SettingsScreens.General,
     parent: SettingsScreens.Main,
     titleKey: 'General',
     aliasKey: 'TelegramGeneralSettingsViewController',
-    icon: 'settings-filled',
-    iconBg: 'orange',
+    icon: 'settings',
   },
   {
     screen: SettingsScreens.Notifications,
     parent: SettingsScreens.Main,
     titleKey: 'Notifications',
     keywordsKey: 'SettingsKeywordsNotifications',
-    icon: 'notifications-filled',
-    iconBg: 'red',
+    icon: 'unmute',
   },
   {
     screen: SettingsScreens.Privacy,
     parent: SettingsScreens.Main,
     titleKey: 'PrivacySettings',
-    icon: 'lock-filled',
-    iconBg: 'gray',
+    icon: 'lock',
   },
   {
     screen: SettingsScreens.DataStorage,
     parent: SettingsScreens.Main,
     titleKey: 'DataSettings',
     keywordsKey: 'SettingsKeywordsDataStorage',
-    icon: 'piechart-filled',
-    iconBg: 'green',
+    icon: 'data',
   },
   {
     screen: SettingsScreens.Folders,
     parent: SettingsScreens.Main,
     titleKey: 'Filters',
     keywordsKey: 'SettingsKeywordsFolders',
-    icon: 'folder-filled',
-    iconBg: 'blue',
+    icon: 'folder',
   },
   {
     screen: SettingsScreens.Performance,
     parent: SettingsScreens.Main,
     titleKey: 'MenuAnimations',
     keywordsKey: 'SettingsKeywordsPerformance',
-    icon: 'animations-filled',
-    iconBg: 'purple',
+    icon: 'animations',
   },
   {
     screen: SettingsScreens.Stickers,
     parent: SettingsScreens.Main,
     titleKey: 'MenuStickers',
     keywordsKey: 'SettingsKeywordsStickers',
-    icon: 'smile-filled',
-    iconBg: 'pink',
+    icon: 'smile',
   },
   {
     screen: SettingsScreens.Language,
     parent: SettingsScreens.Main,
     titleKey: 'Language',
     keywordsKey: 'SettingsKeywordsLanguage',
-    icon: 'web-filled',
-    iconBg: 'purple',
+    icon: 'language',
   },
   {
     screen: SettingsScreens.KeyboardShortcuts,
     parent: SettingsScreens.Main,
     titleKey: 'KeyboardShortcuts',
     keywordsKey: 'SettingsKeywordsShortcuts',
-    icon: 'keyboard-filled',
-    iconBg: 'gray',
+    icon: 'keyboard',
     requires: 'canSendWithKeyboard',
   },
   {
@@ -140,7 +130,6 @@ export const SETTINGS_SEARCH_SECTIONS: SettingsSearchSection[] = [
     titleKey: 'SessionsTitle',
     keywordsKey: 'SettingsKeywordsSessions',
     icon: 'devices-filled',
-    iconBg: 'blue',
   },
 
   {
@@ -289,24 +278,24 @@ export const SETTINGS_SEARCH_SECTIONS: SettingsSearchSection[] = [
 
 export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   ...buildEntries(SettingsScreens.Main, ['WalletMenuItem'], {
-    requires: 'isWalletAvailable', icon: 'gram-filled', iconBg: 'blue',
+    requires: 'isWalletAvailable', icon: 'gram-outline',
   }),
   ...buildEntries(SettingsScreens.Main, ['TelegramPremium'], {
-    requires: 'canBuyPremium', icon: 'star', iconBg: 'premium',
+    requires: 'canBuyPremium', icon: 'star-outline',
   }),
-  ...buildEntries(SettingsScreens.Main, ['MenuStars'], { icon: 'stars-filled', iconBg: 'orange' }),
-  ...buildEntries(SettingsScreens.Main, ['GramEarnings'], { icon: 'earnings', iconBg: 'blue' }),
+  ...buildEntries(SettingsScreens.Main, ['MenuStars'], { icon: 'star-regular' }),
+  ...buildEntries(SettingsScreens.Main, ['GramEarnings'], { icon: 'earnings' }),
   ...buildEntries(SettingsScreens.Main, ['GiftMarket'], {
-    requires: 'isGiveawayAvailable', icon: 'market', iconBg: 'blue',
+    requires: 'isGiveawayAvailable', icon: 'market',
   }),
   ...buildEntries(SettingsScreens.Main, ['MenuSendGift'], {
-    requires: 'isGiveawayAvailable', icon: 'gift-filled', iconBg: 'orange',
+    requires: 'isGiveawayAvailable', icon: 'gift',
   }),
-  ...buildEntries(SettingsScreens.Main, ['AskAQuestion'], { icon: 'support-filled', iconBg: 'red' }),
-  ...buildEntries(SettingsScreens.Main, ['MenuTelegramFaq'], { icon: 'help-filled', iconBg: 'blue' }),
-  ...buildEntries(SettingsScreens.Main, ['MenuPrivacyPolicy'], { icon: 'privacy-policy-filled', iconBg: 'green' }),
+  ...buildEntries(SettingsScreens.Main, ['AskAQuestion'], { icon: 'comments' }),
+  ...buildEntries(SettingsScreens.Main, ['MenuTelegramFaq'], { icon: 'help' }),
+  ...buildEntries(SettingsScreens.Main, ['MenuPrivacyPolicy'], { icon: 'privacy-policy' }),
   ...buildEntries(SettingsScreens.Main, ['LogOutTitle'], {
-    keywordsKey: 'SettingsKeywordsLogOut', icon: 'logout', iconBg: 'gray',
+    keywordsKey: 'SettingsKeywordsLogOut', icon: 'logout',
   }),
 
   ...buildEntries(SettingsScreens.EditProfile, [
@@ -322,7 +311,10 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   ).map(({ titleKey, requires }) => ({ screen: SettingsScreens.KeyboardShortcuts, titleKey, requires })),
 
   ...buildEntries(SettingsScreens.General, ['TextSize'], { keywordsKey: 'SettingsKeywordsTextSize' }),
-  ...buildEntries(SettingsScreens.General, ['SettingsAccentColor']),
+  ...buildEntries(SettingsScreens.General, [
+    'SettingsAccentColor', 'SettingsDesign', 'SettingsDesignDesktop', 'SettingsDesignClassic', 'SettingsDesignCards',
+    'SettingsDesignMinimal',
+  ]),
   ...buildEntries(SettingsScreens.General, window.telegrum ? ['SettingsAppIcon'] : []),
   ...buildEntries(SettingsScreens.General, ['ColorTheme'], { keywordsKey: 'SettingsKeywordsTheme' }),
   ...buildEntries(SettingsScreens.General, ['SettingsTimeFormat'], { keywordsKey: 'SettingsKeywordsTimeFormat' }),
@@ -345,9 +337,10 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   }),
 
   ...buildEntries(SettingsScreens.Notifications, [
-    'NotificationsWeb', 'NotificationsOffline', 'NotificationsForPrivateChats', 'MessagePreview',
-    'NotificationsForGroups', 'NotificationsForChannels', 'ContactJoined', 'PinnedMessagesNotifications',
+    'NotificationsDesktop', 'NotificationsPreviewName', 'NotificationsPreviewText', 'NotificationsFromChats',
+    'NotificationsPreviewsTitle', 'ContactJoined', 'PinnedMessagesNotifications',
   ]),
+  ...buildEntries(SettingsScreens.Notifications, window.telegrum ? [] : ['NotificationsOffline']),
   ...buildEntries(SettingsScreens.Notifications, IS_IOS ? [] : ['NotificationsSound']),
   ...buildEntries(SettingsScreens.Notifications, ['PushPreviewsWhenLocked'], { requires: 'hasPasscode' }),
   ...buildEntries(SettingsScreens.Notifications, ['AutodownloadPrivateChats'], {
@@ -356,6 +349,9 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   ...buildEntries(SettingsScreens.Notifications, ['FilterGroups'], { keywordsKey: 'SettingsKeywordsGroups' }),
   ...buildEntries(SettingsScreens.Notifications, ['FilterChannels'], { keywordsKey: 'SettingsKeywordsChannels' }),
 
+  ...buildEntries(SettingsScreens.DataStorage, window.telegrum ? [
+    'DesktopDownloadsTitle', 'DesktopDownloadFolder', 'DesktopDownloadAsk',
+  ] : []),
   ...buildEntries(SettingsScreens.DataStorage, [
     'AutoDownloadPhotosTitle', 'AutoDownloadVideosTitle', 'AutoDownloadFilesTitle', 'AutoDownloadSettingsContacts',
     'AutoDownloadSettingsPrivateChats', 'AutoDownloadSettingsGroupChats', 'AutoDownloadSettingsChannels',

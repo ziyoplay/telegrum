@@ -19,10 +19,10 @@ import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
 
 import StarIcon from '../../common/icons/StarIcon';
-import Island, { IslandTitle } from '../../gili/layout/Island';
+import Island, { IslandDescription, IslandTitle } from '../../gili/layout/Island';
 import Row, { RowDividerInset, RowIcon } from '../../gili/layout/Row';
 import Button from '../../ui/Button';
-import Checkbox from '../../ui/Checkbox';
+import SettingsSwitch from './SettingsSwitch';
 
 type OwnProps = {
   isActive?: boolean;
@@ -36,6 +36,7 @@ type StateProps = {
   canSetPasscode?: boolean;
   blockedCount: number;
   webAuthCount: number;
+  sessionCount: number;
   isSensitiveEnabled?: boolean;
   canChangeSensitive?: boolean;
   canDisplayAutoarchiveSetting: boolean;
@@ -61,6 +62,7 @@ const SettingsPrivacy = ({
   hasPasscode,
   blockedCount,
   webAuthCount,
+  sessionCount,
   passkeyCount,
   arePasskeysAvailable,
   isSensitiveEnabled,
@@ -211,9 +213,10 @@ const SettingsPrivacy = ({
 
   return (
     <div className="settings-content custom-scroll">
+      <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>{lang('PrivacySecurityTitle')}</IslandTitle>
       <Island>
         <Row
-          before={<RowIcon name="block-filled" color="red" />}
+          before={<RowIcon name="delete-user" />}
           title={lang('BlockedUsers')}
           after={blockedCount || undefined}
           afterClassName="settings-item__current-value"
@@ -222,10 +225,10 @@ const SettingsPrivacy = ({
         />
         {canSetPasscode && (
           <Row
-            before={<RowIcon name="lock-filled" color="blue" />}
+            before={<RowIcon name="lock" />}
             title={lang('Passcode')}
-            subtitle={lang(hasPasscode ? 'SettingsItemPrivacyOn' : 'SettingsItemPrivacyOff')}
-            subtitleDir="auto"
+            after={lang(hasPasscode ? 'SettingsItemPrivacyOn' : 'SettingsItemPrivacyOff')}
+            afterClassName="settings-item__current-value"
             dividerInset={RowDividerInset.IconCompact}
             onClick={() => openSettingsScreen({
               screen: hasPasscode ? SettingsScreens.PasscodeEnabled : SettingsScreens.PasscodeDisabled,
@@ -233,10 +236,10 @@ const SettingsPrivacy = ({
           />
         )}
         <Row
-          before={<RowIcon name="2fa-filled" color="green" />}
+          before={<RowIcon name="permissions" />}
           title={lang('TwoStepVerification')}
-          subtitle={lang(hasPassword ? 'SettingsItemPrivacyOn' : 'SettingsItemPrivacyOff')}
-          subtitleDir="auto"
+          after={lang(hasPassword ? 'SettingsItemPrivacyOn' : 'SettingsItemPrivacyOff')}
+          afterClassName="settings-item__current-value"
           dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({
             screen: hasPassword ? SettingsScreens.TwoFaEnabled : SettingsScreens.TwoFaDisabled,
@@ -244,18 +247,18 @@ const SettingsPrivacy = ({
         />
         {arePasskeysAvailable && (
           <Row
-            before={<RowIcon name="key-filled" color="gray" />}
+            before={<RowIcon name="key" />}
             title={lang('SettingsItemPrivacyPasskeys')}
-            subtitle={lang(passkeyCount === undefined ? 'Loading'
+            after={lang(passkeyCount === undefined ? 'Loading'
               : passkeyCount > 0 ? 'SettingsItemPrivacyOn' : 'SettingsItemPrivacyOff')}
-            subtitleDir="auto"
+            afterClassName="settings-item__current-value"
             dividerInset={RowDividerInset.IconCompact}
             onClick={handleOpenPasskeys}
           />
         )}
         {webAuthCount > 0 && (
           <Row
-            before={<RowIcon name="web-filled" color="purple" />}
+            before={<RowIcon name="web" />}
             title={lang('PrivacySettingsWebSessions')}
             after={webAuthCount}
             afterClassName="settings-item__current-value"
@@ -265,106 +268,135 @@ const SettingsPrivacy = ({
         )}
         {!isCurrentUserFrozen && (
           <Row
-            before={<RowIcon name="timer-filled" color="orange" />}
+            before={<RowIcon name="timer" />}
             title={lang('AutoDeleteMessages')}
-            subtitle={defaultHistoryTtlText}
-            subtitleDir="auto"
+            after={defaultHistoryTtlText}
+            afterClassName="settings-item__current-value"
             dividerInset={RowDividerInset.IconCompact}
             disabled={defaultHistoryTtl === undefined}
             onClick={handleOpenAutoDeleteMessages}
           />
         )}
+        <Row
+          before={<RowIcon name="devices-filled" />}
+          title={lang('SessionsTitle')}
+          after={sessionCount || undefined}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
+          onClick={() => openSettingsScreen({ screen: SettingsScreens.ActiveSessions })}
+        />
       </Island>
+      <IslandDescription>{lang('PrivacySessionsInfo')}</IslandDescription>
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>{lang('PrivacyTitle')}</IslandTitle>
       <Island>
         <Row
-          title={lang('PrivacyPhoneTitle')}
-          subtitle={getVisibilityValue(privacy.phoneNumber)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          before={<RowIcon name="phone" />}
+          title={lang('PrivacyPhone')}
+          after={getVisibilityValue(privacy.phoneNumber)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyPhoneNumber })}
         />
         <Row
-          title={lang('LastSeenTitle')}
-          subtitle={getVisibilityValue(privacy.lastSeen)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          before={<RowIcon name="clock" />}
+          title={lang('PrivacyLastSeen')}
+          after={getVisibilityValue(privacy.lastSeen)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyLastSeen })}
         />
         <Row
-          title={lang('PrivacyProfilePhotoTitle')}
-          subtitle={getVisibilityValue(privacy.profilePhoto)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          before={<RowIcon name="camera" />}
+          title={lang('PrivacyProfilePhoto')}
+          after={getVisibilityValue(privacy.profilePhoto)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyProfilePhoto })}
         />
         <Row
+          before={<RowIcon name="info" />}
           title={lang('PrivacyBio')}
-          subtitle={getVisibilityValue(privacy.bio)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          after={getVisibilityValue(privacy.bio)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyBio })}
         />
         <Row
+          before={<RowIcon name="calendar" />}
           title={lang('PrivacyBirthday')}
-          subtitle={getVisibilityValue(privacy.birthday)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          after={getVisibilityValue(privacy.birthday)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyBirthday })}
         />
         <Row
+          before={<RowIcon name="gift" />}
           title={lang('PrivacyGifts')}
-          subtitle={getVisibilityValue(privacy.gifts)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          after={getVisibilityValue(privacy.gifts)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyGifts })}
         />
         <Row
+          before={<RowIcon name="music-note" />}
           title={lang('PrivacyMusic')}
-          subtitle={getVisibilityValue(privacy.savedMusic)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          after={getVisibilityValue(privacy.savedMusic)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacySavedMusic })}
         />
         <Row
-          title={lang('PrivacyForwardsTitle')}
-          subtitle={getVisibilityValue(privacy.forwards)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          before={<RowIcon name="forward" />}
+          title={lang('PrivacyForwards')}
+          after={getVisibilityValue(privacy.forwards)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyForwarding })}
         />
         <Row
-          title={lang('WhoCanCallMe')}
-          subtitle={getVisibilityValue(privacy.phoneCall)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          before={<RowIcon name="voice-chat" />}
+          title={lang('Calls')}
+          after={getVisibilityValue(privacy.phoneCall)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyPhoneCall })}
         />
         <Row
-          title={lang('PrivacyVoiceMessagesTitle')}
-          subtitle={getVisibilityValue(privacy.voiceMessages)}
-          subtitleDir="auto"
-          after={isCurrentUserPremium && <StarIcon size="big" type="premium" />}
-          dividerInset={RowDividerInset.Edge}
+          before={<RowIcon name="microphone-outline" />}
+          title={lang('PrivacyVoiceMessages')}
+          after={(
+            <>
+              {getVisibilityValue(privacy.voiceMessages)}
+              {isCurrentUserPremium && <StarIcon size="big" type="premium" />}
+            </>
+          )}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyVoiceMessages })}
         />
         <Row
-          title={lang('PrivacyMessagesTitle')}
-          subtitle={shouldChargeForMessages ? lang('PrivacyPaidMessagesValue')
-            : shouldNewNonContactPeersRequirePremium
-              ? lang('PrivacyMessagesContactsAndPremium')
-              : lang('P2PEverybody')}
-          subtitleDir="auto"
-          after={isCurrentUserPremium && <StarIcon size="big" type="premium" />}
-          dividerInset={RowDividerInset.Edge}
+          before={<RowIcon name="message" />}
+          title={lang('PrivacyMessages')}
+          after={(
+            <>
+              {shouldChargeForMessages ? lang('PrivacyPaidMessagesValue')
+                : shouldNewNonContactPeersRequirePremium
+                  ? lang('PrivacyMessagesContactsAndPremium')
+                  : lang('P2PEverybody')}
+              {isCurrentUserPremium && <StarIcon size="big" type="premium" />}
+            </>
+          )}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyMessages })}
         />
         <Row
-          title={lang('WhoCanAddMe')}
-          subtitle={getVisibilityValue(privacy.chatInvite)}
-          subtitleDir="auto"
-          dividerInset={RowDividerInset.Edge}
+          before={<RowIcon name="group" />}
+          title={lang('AutodownloadGroupChats')}
+          after={getVisibilityValue(privacy.chatInvite)}
+          afterClassName="settings-item__current-value"
+          dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.PrivacyGroupChats })}
         />
       </Island>
@@ -375,12 +407,12 @@ const SettingsPrivacy = ({
             {lang('SettingsSensitiveTitle')}
           </IslandTitle>
           <Island>
-            <Checkbox
+            <SettingsSwitch
               label={lang('SettingsSensitiveDisableFiltering')}
-              subLabel={lang('SettingsSensitiveAbout')}
+              description={lang('SettingsSensitiveAbout')}
               checked={Boolean(isSensitiveEnabled)}
               disabled={!canChangeSensitive || (!isSensitiveEnabled && needAgeVideoVerification)}
-              onCheck={handleUpdateContentSettings}
+              onChange={handleUpdateContentSettings}
             />
             {!isSensitiveEnabled && needAgeVideoVerification && (
               <Button
@@ -404,11 +436,11 @@ const SettingsPrivacy = ({
             {lang('NewChatsFromNonContacts')}
           </IslandTitle>
           <Island>
-            <Checkbox
+            <SettingsSwitch
               label={lang('ArchiveAndMute')}
-              subLabel={lang('ArchiveAndMuteInfo')}
+              description={lang('ArchiveAndMuteInfo')}
               checked={Boolean(shouldArchiveAndMuteNewNonContact)}
-              onCheck={handleArchiveAndMuteChange}
+              onChange={handleArchiveAndMuteChange}
             />
           </Island>
         </>
@@ -418,10 +450,10 @@ const SettingsPrivacy = ({
         {lang('SettingsWindowSystem')}
       </IslandTitle>
       <Island>
-        <Checkbox
+        <SettingsSwitch
           label={lang('SettingsTitleChatName')}
           checked={Boolean(canDisplayChatInTitle)}
-          onCheck={handleChatInTitleChange}
+          onChange={handleChatInTitleChange}
         />
       </Island>
 
@@ -470,6 +502,7 @@ export default memo(withGlobal<OwnProps>(
       hasPassword,
       hasPasscode: Boolean(hasPasscode),
       blockedCount: blocked.totalCount,
+      sessionCount: global.activeSessions.orderedHashes.length,
       webAuthCount: global.activeWebSessions.orderedHashes.length,
       isSensitiveEnabled,
       canDisplayAutoarchiveSetting: appConfig.canDisplayAutoarchiveSetting || isCurrentUserPremium,

@@ -87,6 +87,15 @@ export function selectIsRightColumnShown<T extends GlobalState>(
   return selectRightColumnContentKey(global, isMobile, tabId) !== undefined;
 }
 
+export function selectIsRightColumnModal<T extends GlobalState>(
+  global: T,
+  isMobile?: boolean,
+  ...[tabId = getCurrentTabId()]: TabArgs<T>
+) {
+  const { chatInfo } = selectTabState(global, tabId);
+  return !isMobile && !(chatInfo.isOpen && chatInfo.isInSidebar);
+}
+
 export function selectTheme<T extends GlobalState>(global: T) {
   return selectSharedSettings(global).theme;
 }

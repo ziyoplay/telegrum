@@ -2,6 +2,7 @@ import type { TeactNode } from '../../lib/teact/teact';
 import { useRef } from '../../lib/teact/teact';
 
 import type { ApiMessageEntityCustomEmoji } from '../../api/types';
+import type { FolderLabel as FolderLabelType } from '../../types';
 import type { MenuItemContextAction } from './ListItem';
 
 import { MouseButton } from '../../util/browser/windowEnvironment';
@@ -14,6 +15,7 @@ import useFlag from '../../hooks/useFlag';
 import useLastCallback from '../../hooks/useLastCallback';
 
 import FolderIcon from '../common/FolderIcon';
+import FolderLabel from '../common/FolderLabel';
 import Icon from '../common/icons/Icon';
 import Menu from './Menu';
 import MenuItem from './MenuItem';
@@ -30,6 +32,7 @@ type OwnProps = {
   isBadgeActive?: boolean;
   contextActions?: MenuItemContextAction[];
   contextRootElementSelector?: string;
+  label?: FolderLabelType;
   icon?: string | ApiMessageEntityCustomEmoji;
   clickArg?: number;
   onClick?: (arg: number) => void;
@@ -45,6 +48,7 @@ const Folder = ({
   isBadgeActive,
   contextActions,
   contextRootElementSelector,
+  label,
   icon,
   clickArg,
   onClick,
@@ -109,6 +113,7 @@ const Folder = ({
           {isBlocked && <Icon name="lock-filled" className={styles.blocked} />}
           {title}
         </div>
+        {label && <FolderLabel label={label} className={styles.label} />}
       </span>
 
       {contextActions && contextMenuAnchor !== undefined && (

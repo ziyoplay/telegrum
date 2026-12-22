@@ -71,6 +71,7 @@ const SettingsMain = ({
     openStarsBalanceModal,
     openWalletModal,
     openSettingsScreen,
+    openTelegrumFeaturesModal,
     openSettingsConfirmation,
   } = getActions();
 
@@ -118,7 +119,7 @@ const SettingsMain = ({
         {isWalletAvailable && (
           <Island>
             <Row
-              before={<RowIcon name="gram-filled" color="blue" />}
+              before={<RowIcon name="gram-outline" />}
               title={lang('WalletMenuItem')}
               after={walletBalance !== undefined && walletBalance >= MIN_SHOWN_WALLET_NANOS && (
                 <span className="settings-item__current-value">
@@ -136,7 +137,7 @@ const SettingsMain = ({
 
         <Island>
           <Row
-            before={<RowIcon name="account-filled" color="blue" />}
+            before={<RowIcon name="user" />}
             title={lang('SettingsAccount')}
             subtitle={lang('SettingsAccountDesc')}
             dividerInset={RowDividerInset.IconCompact}
@@ -145,7 +146,7 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="settings-filled" color="orange" />}
+            before={<RowIcon name="settings" />}
             title={lang('TelegramGeneralSettingsViewController')}
             subtitle={lang('SettingsGeneralDesc')}
             dividerInset={RowDividerInset.IconCompact}
@@ -154,7 +155,7 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="notifications-filled" color="red" />}
+            before={<RowIcon name="unmute" />}
             title={lang('Notifications')}
             subtitle={lang('SettingsNotificationsDesc')}
             dividerInset={RowDividerInset.IconCompact}
@@ -163,7 +164,7 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="lock-filled" color="gray" />}
+            before={<RowIcon name="lock" />}
             title={lang('PrivacySettings')}
             subtitle={lang('SettingsPrivacyDesc')}
             dividerInset={RowDividerInset.IconCompact}
@@ -172,7 +173,7 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="piechart-filled" color="green" />}
+            before={<RowIcon name="data" />}
             title={lang('DataSettings')}
             subtitle={lang('SettingsDataDesc')}
             dividerInset={RowDividerInset.IconCompact}
@@ -181,7 +182,7 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="folder-filled" color="blue" />}
+            before={<RowIcon name="folder" />}
             title={lang('Filters')}
             subtitle={lang('SettingsFoldersDesc')}
             dividerInset={RowDividerInset.IconCompact}
@@ -190,7 +191,7 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="animations-filled" color="purple" />}
+            before={<RowIcon name="animations" />}
             title={lang('MenuAnimations')}
             subtitle={lang('SettingsPerformanceDesc')}
             dividerInset={RowDividerInset.IconCompact}
@@ -199,7 +200,7 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="smile-filled" color="pink" />}
+            before={<RowIcon name="smile" />}
             title={lang('MenuStickers')}
             subtitle={lang('SettingsStickersDesc')}
             dividerInset={RowDividerInset.IconCompact}
@@ -208,9 +209,10 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="web-filled" color="purple" />}
+            before={<RowIcon name="language" />}
             title={lang('Language')}
-            subtitle={lang('SettingsLanguageDesc', { language: lang.languageInfo?.nativeName || lang.rawCode })}
+            after={lang.languageInfo?.nativeName || lang.rawCode}
+            afterClassName="settings-item__current-value"
             dividerInset={RowDividerInset.IconCompact}
             onClick={() => openSettingsScreen({ screen: SettingsScreens.Language })}
             testId="settings-language"
@@ -218,7 +220,7 @@ const SettingsMain = ({
 
           {!isMobileDevice && (
             <Row
-              before={<RowIcon name="keyboard-filled" color="gray" />}
+              before={<RowIcon name="keyboard" />}
               title={lang('KeyboardShortcuts')}
               subtitle={lang('KeyboardShortcutsDesc')}
               dividerInset={RowDividerInset.IconCompact}
@@ -227,7 +229,7 @@ const SettingsMain = ({
           )}
 
           <Row
-            before={<RowIcon name="devices-filled" color="blue" />}
+            before={<RowIcon name="devices-filled" />}
             title={lang('SessionsTitle')}
             subtitle={lang('SettingsSessionsDesc')}
             after={sessionCount > 0 ? sessionCount : undefined}
@@ -241,7 +243,7 @@ const SettingsMain = ({
         <Island>
           {canBuyPremium && (
             <Row
-              before={<RowIcon name="star" color="premium" />}
+              before={<RowIcon name="star-outline" />}
               title={lang('TelegramPremium')}
               dividerInset={RowDividerInset.IconCompact}
               onClick={() => openPremiumModal()}
@@ -250,7 +252,7 @@ const SettingsMain = ({
           )}
 
           <Row
-            before={<RowIcon name="stars-filled" color="orange" />}
+            before={<RowIcon name="star-regular" />}
             title={lang('MenuStars')}
             after={Boolean(starsBalance) && (
               <span className="settings-item__current-value">
@@ -266,7 +268,7 @@ const SettingsMain = ({
           />
 
           <Row
-            before={<RowIcon name="earnings" color="blue" />}
+            before={<RowIcon name="earnings" />}
             title={lang('GramEarnings')}
             after={Boolean(tonBalance) && (
               <span className="settings-item__current-value">
@@ -282,7 +284,7 @@ const SettingsMain = ({
 
           {isGiveawayAvailable && (
             <Row
-              before={<RowIcon name="market" color="blue" />}
+              before={<RowIcon name="market" />}
               title={(
                 <span className={styles.titleWithBadge}>
                   {lang('GiftMarket')}
@@ -296,7 +298,7 @@ const SettingsMain = ({
 
           {isGiveawayAvailable && (
             <Row
-              before={<RowIcon name="gift-filled" color="orange" />}
+              before={<RowIcon name="gift" />}
               title={lang('MenuSendGift')}
               dividerInset={RowDividerInset.IconCompact}
               onClick={() => openGiftRecipientPicker()}
@@ -306,19 +308,25 @@ const SettingsMain = ({
 
         <Island>
           <Row
-            before={<RowIcon name="support-filled" color="red" />}
+            before={<RowIcon name="bolt" />}
+            title={lang('MenuTelegrumFeatures')}
+            dividerInset={RowDividerInset.IconCompact}
+            onClick={() => openTelegrumFeaturesModal()}
+          />
+          <Row
+            before={<RowIcon name="comments" />}
             title={lang('AskAQuestion')}
             dividerInset={RowDividerInset.IconCompact}
             onClick={() => openSettingsConfirmation({ confirmation: 'askQuestion' })}
           />
           <Row
-            before={<RowIcon name="help-filled" color="blue" />}
+            before={<RowIcon name="help" />}
             title={lang('MenuTelegramFaq')}
             dividerInset={RowDividerInset.IconCompact}
             onClick={() => openUrl({ url: FAQ_URL })}
           />
           <Row
-            before={<RowIcon name="privacy-policy-filled" color="green" />}
+            before={<RowIcon name="privacy-policy" />}
             title={lang('MenuPrivacyPolicy')}
             dividerInset={RowDividerInset.IconCompact}
             onClick={() => openUrl({ url: PRIVACY_URL })}

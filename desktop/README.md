@@ -5,7 +5,9 @@ at `ebbfd41` (GPL-3.0-or-later) in an Electron shell.
 
 Changes to the web client: runtime API credentials, custom accent color, app icon picker, own name and icons,
 docked desktop layout, creating and managing bots in windows (`My Bots`), settings in their own window,
-switching photos with the mouse wheel, lighter default effects.
+switching photos with the mouse wheel, lighter default effects, four app designs (`src/util/designs.ts`,
+`src/styles/_designs.scss`), profile in a window or at the side, media tiles sized with Ctrl + wheel, one download folder
+with the path shown on each file, local folder tags, sending without Premium-only formatting instead of a dialog.
 
 ## Build (Node 24, npm 12)
 

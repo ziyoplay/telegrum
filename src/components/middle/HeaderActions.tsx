@@ -25,6 +25,7 @@ import {
   selectIsChatWithSelf,
   selectIsCurrentUserFrozen,
   selectIsInSelectMode,
+  selectIsRightColumnModal,
   selectIsRightColumnShown,
   selectLanguageCode,
   selectRequestedChatTranslationLanguage,
@@ -33,6 +34,7 @@ import {
   selectUserFullInfo,
 } from '../../global/selectors';
 import { ARE_CALLS_SUPPORTED } from '../../util/browser/windowEnvironment';
+import buildClassName from '../../util/buildClassName';
 import { isUserId } from '../../util/entities/ids';
 import focusNoScroll from '../../util/focusNoScroll';
 
@@ -64,6 +66,7 @@ interface StateProps {
   noMenu?: boolean;
   isChannel?: boolean;
   isRightColumnShown?: boolean;
+  isSidebarShown?: boolean;
   canSubscribe?: boolean;
   canSearch?: boolean;
   canCall?: boolean;
@@ -108,6 +111,7 @@ const HeaderActions = ({
   channelMonoforumId,
   pendingJoinRequests,
   isRightColumnShown,
+  isSidebarShown,
   isForForum,
   noAnimation,
   canTranslate,
@@ -134,6 +138,7 @@ const HeaderActions = ({
     setViewForumAsMessages,
     openFrozenAccountModal,
     openCocoonModal,
+    toggleSidebar,
   } = getActions();
   const menuButtonRef = useRef<HTMLButtonElement>();
 
@@ -361,6 +366,16 @@ const HeaderActions = ({
               iconName="phone"
             />
           )}
+          <Button
+            round
+            color="translucent"
+            size="smaller"
+            className={buildClassName('sidebar-button', isSidebarShown && 'active')}
+            disabled={noMenu}
+            onClick={() => toggleSidebar()}
+            ariaLabel={lang('AriaToggleSidebar')}
+            iconName="sidebar"
+          />
         </>
       )}
       {!isForForum && Boolean(pendingJoinRequests) && (
@@ -485,6 +500,7 @@ export default memo(withGlobal<OwnProps>(
       noMenu: false,
       isChannel,
       isRightColumnShown,
+      isSidebarShown: isRightColumnShown && !selectIsRightColumnModal(global, isMobile),
       canSubscribe,
       canSearch,
       canCall,

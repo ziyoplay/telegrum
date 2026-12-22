@@ -444,6 +444,8 @@ export interface ActionPayloads {
 
   closeBotProfileWidget: WithTabId | undefined;
   toggleChatInfo: ({ force?: boolean } & WithTabId) | undefined;
+  toggleSidebar: WithTabId | undefined;
+  showDownloadInFolder: { path: string } & WithTabId;
   setIsUiReady: {
     uiReadyState: 0 | 1 | 2;
   } & WithTabId;

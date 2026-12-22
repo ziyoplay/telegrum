@@ -198,6 +198,31 @@
     padding-inline: 0.25rem;
   }
 
+  .file-path {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+
+    // Leaves room for the time of the message
+    max-width: calc(100% - 3rem);
+    margin-top: 0.25rem;
+
+    font-size: 0.8125rem;
+    line-height: 1rem;
+  }
+
+  // The end of the path tells more than its start
+  .file-path-text {
+    direction: rtl;
+    unicode-bidi: plaintext;
+    overflow: hidden;
+
+    max-width: 14rem;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   &.size-small {
     --background-color: var(--color-background);
     --border-radius-messages-small: 0.3125rem;

@@ -6,6 +6,7 @@ import { LeftColumnContent, SettingsScreens } from '../../../types';
 import { requestMutation } from '../../../lib/fasterdom/fasterdom';
 import { IS_IOS } from '../../../util/browser/windowEnvironment';
 import { disableDebugConsole, initDebugConsole } from '../../../util/debugConsole';
+import { applyDesign } from '../../../util/designs';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
 import { areSortedArraysEqual, omit } from '../../../util/iteratees';
 import { getDefaultKeyboardShortcutCombos } from '../../../util/keyboardShortcuts';
@@ -66,6 +67,12 @@ addCallback((global: GlobalState) => {
   if (performance !== prevPerformance) {
     requestMutation(() => {
       applyPerformanceSettings(performance);
+    });
+  }
+
+  if (sharedSettings.design !== oldSharedSettings.design) {
+    requestMutation(() => {
+      applyDesign(sharedSettings.design);
     });
   }
 

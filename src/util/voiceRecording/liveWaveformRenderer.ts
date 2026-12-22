@@ -9,6 +9,8 @@ const MIN_BAR_HEIGHT = BAR_WIDTH;
 const MAX_BAR_HEIGHT_RATIO = 0.8;
 const UNPLAYED_ALPHA = 0.3;
 const INITIAL_MAX_PEAK = 0.05;
+// The recorder sends a peak per audio block, and the bars slide one step in that time instead of jumping
+const PEAK_INTERVAL_MS = 2048 / 48;
 
 export default class LiveWaveformRenderer {
   private canvas: HTMLCanvasElement;
@@ -30,6 +32,8 @@ export default class LiveWaveformRenderer {
   private color = '';
 
   private progress?: number;
+
+  private lastPeakAt = -Infinity;
 
   private isDrawScheduled = false;
 
@@ -71,9 +75,11 @@ export default class LiveWaveformRenderer {
     if (value > this.maxPeak) this.maxPeak = value;
     const normalized = Math.min(1, value / this.maxPeak);
     this.peaks.push(normalized);
-    if (this.capacity && this.peaks.length > this.capacity) {
-      this.peaks.splice(0, this.peaks.length - this.capacity);
+    // One bar more than fits, as the first one slides out while the last one slides in
+    if (this.capacity && this.peaks.length > this.capacity + 1) {
+      this.peaks.splice(0, this.peaks.length - this.capacity - 1);
     }
+    this.lastPeakAt = performance.now();
     this.scheduleDraw();
   }
 
@@ -101,6 +107,7 @@ export default class LiveWaveformRenderer {
     for (let i = 0; i < fitted.length; i++) fitted[i] = Math.min(1, fitted[i] / max);
 
     this.peaks = fitted;
+    this.lastPeakAt = -Infinity;
     this.scheduleDraw();
   }
 
@@ -185,7 +192,9 @@ export default class LiveWaveformRenderer {
 
     const stride = BAR_WIDTH + BAR_GAP;
     const totalWidth = this.peaks.length * stride - BAR_GAP;
-    const startX = Math.max(0, w - totalWidth);
+    const slide = stride * Math.max(0, 1 - (performance.now() - this.lastPeakAt) / PEAK_INTERVAL_MS);
+    const startX = w - totalWidth + slide;
+    if (slide) this.scheduleDraw();
     const midY = h / 2;
 
     ctx.fillStyle = this.color;

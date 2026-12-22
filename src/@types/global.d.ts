@@ -67,6 +67,19 @@ interface TelegrumBridge {
   appIcons: string[];
   appIcon: string;
   setAppIcon: (icon: string) => void;
+  getDownloadSettings: () => Promise<TelegrumDownloadSettings>;
+  setShouldAskDownloadFolder: (shouldAsk: boolean) => Promise<TelegrumDownloadSettings>;
+  chooseDownloadFolder: () => Promise<TelegrumDownloadSettings>;
+  // Resolves to `false` when the file is not there anymore
+  showInFolder: (path: string) => Promise<boolean>;
+  onDownloadDone: (
+    callback: (download: { url: string; state: 'completed' | 'cancelled' | 'interrupted'; path: string }) => void,
+  ) => void;
+}
+
+interface TelegrumDownloadSettings {
+  folder: string;
+  shouldAsk: boolean;
 }
 
 interface Window {

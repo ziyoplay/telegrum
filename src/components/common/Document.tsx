@@ -13,10 +13,12 @@ import {
   getMediaTransferState,
   isDocumentVideo,
 } from '../../global/helpers';
+import { getDownloadedPaths } from '../../util/desktopDownloads';
 import { isIpRevealingMedia } from '../../util/media/ipRevealingMedia';
 import { getDocumentExtension, getDocumentHasPreview } from './helpers/documentInfo';
 import { preloadDocumentMedia } from './helpers/preloadDocumentMedia';
 
+import useDerivedState from '../../hooks/useDerivedState';
 import useFlag from '../../hooks/useFlag';
 import { useIsIntersecting } from '../../hooks/useIntersectionObserver';
 import useLang from '../../hooks/useLang';
@@ -123,6 +125,12 @@ const Document = ({
     documentHash, !shouldDownload, getMediaFormat(document, 'download'),
   );
   const isLoaded = Boolean(mediaData);
+  const downloadedPath = useDerivedState(
+    () => (documentHash ? getDownloadedPaths()[documentHash] : undefined),
+    // The signal in deps is required to subscribe to its updates
+    // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps
+    [documentHash, getDownloadedPaths],
+  );
 
   const {
     isUploading, isTransferring, transferProgress,
@@ -248,6 +256,7 @@ const Document = ({
       sender={sender}
       isSelectable={isSelectable}
       isSelected={isSelected}
+      downloadedPath={downloadedPath}
       actionIcon={withMediaViewer ? (isDocumentVideo(document) ? 'play' : 'eye') : 'download'}
       contextActions={contextActions}
       onClick={!noDownload || withMediaViewer || (isUploading && onCancelUpload) ? handleClick : undefined}

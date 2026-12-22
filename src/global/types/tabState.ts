@@ -295,6 +295,8 @@ export type TabState = {
   shouldCloseRightColumn?: boolean;
   chatInfo: {
     isOpen: boolean;
+    // Shown at the side of the chat instead of a window over it
+    isInSidebar?: boolean;
     profileTab?: ProfileTabType;
     forceScrollProfileTab?: boolean;
     isOwnProfile?: boolean;

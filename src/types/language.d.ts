@@ -3743,6 +3743,7 @@ export interface LangPair {
   'VideoPlayerPictureInPicture': undefined;
   'AriaReplaceAttachment': undefined;
   'AriaDeleteGiftDetails': undefined;
+  'AriaToggleSidebar': undefined;
   'GroupTitleEmptyError': undefined;
   'ContactFirstNameRequired': undefined;
   'BotNameRequired': undefined;
@@ -3969,6 +3970,40 @@ export interface LangPair {
   'AdsInfoNewsLaunchTitle': undefined;
   'AdsInfoNewsLaunchText': undefined;
   'AdsInfoNewsLaunchButton': undefined;
+  'DesktopDownloadDone': undefined;
+  'DesktopDownloadShow': undefined;
+  'DesktopDownloadFailed': undefined;
+  'DesktopDownloadMissing': undefined;
+  'DesktopDownloadsTitle': undefined;
+  'DesktopDownloadFolder': undefined;
+  'DesktopDownloadAsk': undefined;
+  'DesktopDownloadAskInfo': undefined;
+  'NotificationsGeneralTitle': undefined;
+  'NotificationsDesktop': undefined;
+  'NotificationsPreviewName': undefined;
+  'NotificationsPreviewText': undefined;
+  'NotificationsPreviewSample': undefined;
+  'NotificationsPreviewInfo': undefined;
+  'NotificationsFromChats': undefined;
+  'NotificationsOn': undefined;
+  'NotificationsOff': undefined;
+  'NotificationsPreviewsTitle': undefined;
+  'NotificationsEventsTitle': undefined;
+  'PrivacySecurityTitle': undefined;
+  'PrivacySessionsInfo': undefined;
+  'PremiumFormattingRemoved': undefined;
+  'PremiumFormattingHasMedia': undefined;
+  'SettingsDesign': undefined;
+  'SettingsDesignDesktop': undefined;
+  'SettingsDesignClassic': undefined;
+  'SettingsDesignCards': undefined;
+  'SettingsDesignMinimal': undefined;
+  'SettingsDesignInfo': undefined;
+  'FolderLabelTitle': undefined;
+  'FolderLabelPlaceholder': undefined;
+  'FolderLabelInfo': undefined;
+  'TelegrumFeatureDownloads': undefined;
+  'TelegrumFeatureDownloadsText': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6720,6 +6755,12 @@ export interface LangPairWithVariables<V = LangVariable> {
   'AdsInfoNewsPrivateText': {
     'link': V;
   };
+  'DesktopDownloadPath': {
+    'path': V;
+  };
+  'FolderLabelColor': {
+    'number': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -7564,6 +7605,10 @@ export interface LangPairPluralWithVariables<V = LangVariable> {
   'ShortHoursAgo': {
     'count': V;
   };
+  'NotificationsExceptions': {
+    'state': V;
+    'count': V;
+  };
 }
 
 export interface LangKeyGroups {
@@ -8394,7 +8439,8 @@ export interface LangKeyGroups {
   'number': {
     keys:
       | 'GiftInfoCollectible'
-      | 'GiftSavedNumber';
+      | 'GiftSavedNumber'
+      | 'FolderLabelColor';
     variables: 'number';
   };
   'name,number': {
@@ -9305,6 +9351,11 @@ export interface LangKeyGroups {
       | 'SpeechDownloadingLanguage';
     variables: 'language' | 'percent';
   };
+  'path': {
+    keys:
+      | 'DesktopDownloadPath';
+    variables: 'path';
+  };
 }
 
 export interface LangPluralKeyGroups {
@@ -9708,6 +9759,11 @@ export interface LangPluralKeyGroups {
       | 'BoostingStarsGiveawayHowItWorksText'
       | 'BoostingStarsGiveawayHowItWorksTextEnd';
     variables: 'chat' | 'count';
+  };
+  'count,state': {
+    keys:
+      | 'NotificationsExceptions';
+    variables: 'count' | 'state';
   };
 }
 
