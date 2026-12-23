@@ -52,7 +52,7 @@ const TelegrumVersions = () => {
           {updateProgress !== undefined
             ? lang('DesktopUpdateProgress', { percent: updateProgress })
             : updateVersion
-              ? lang('DesktopUpdateInstall', { version: updateVersion })
+              ? lang('DesktopUpdateRestart', { version: updateVersion })
               : lang('DesktopUpdateCheck')}
         </Button>
       )}

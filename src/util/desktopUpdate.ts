@@ -2,8 +2,9 @@ import { getActions } from '../global';
 
 import { createSignal } from './signals';
 
-const CHECK_INTERVAL = 4 * 60 * 60 * 1000;
+const CHECK_INTERVAL = 60 * 60 * 1000;
 
+// Set when the update is downloaded and only waits for a restart
 const [getUpdateVersion, setUpdateVersion] = createSignal<string | undefined>();
 // In percent, while the update is being downloaded
 const [getUpdateProgress, setUpdateProgress] = createSignal<number | undefined>();
@@ -22,22 +23,22 @@ export function initDesktopUpdate() {
   window.setInterval(check, CHECK_INTERVAL);
 }
 
+/** Also downloads the update, so it can take long */
 export async function checkDesktopUpdate() {
-  const version = await window.telegrum!.checkUpdate();
-  setUpdateVersion(version);
-  return version;
+  try {
+    const version = await window.telegrum!.checkUpdate();
+    setUpdateVersion(version);
+    return version;
+  } finally {
+    setUpdateProgress(undefined);
+  }
 }
 
 export async function installDesktopUpdate() {
-  if (getUpdateProgress() !== undefined) return;
-
-  setUpdateProgress(0);
   try {
     // The app closes at the end of it
     await window.telegrum!.installUpdate();
   } catch {
     getActions().showNotification({ message: { key: 'DesktopUpdateFailed' } });
-  } finally {
-    setUpdateProgress(undefined);
   }
 }

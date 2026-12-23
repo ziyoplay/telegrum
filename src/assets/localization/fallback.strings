@@ -5364,7 +5364,7 @@
 "TelegrumFeatureDownloads" = "Downloads";
 "TelegrumFeatureDownloadsText" = "Files go to one folder, and the message shows where each file is. Click the path to open the folder.";
 "DesktopUpdateCheck" = "Check for Updates";
-"DesktopUpdateInstall" = "Update to {version}";
+"DesktopUpdateRestart" = "Restart to Update to {version}";
 "DesktopUpdateProgress" = "Downloading Update {percent}%";
 "DesktopUpdateNone" = "You have the latest version.";
 "DesktopUpdateCheckFailed" = "Couldn't check for updates. Check your internet connection and try again.";

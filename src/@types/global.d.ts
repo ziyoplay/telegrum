@@ -72,7 +72,7 @@ interface TelegrumBridge {
   chooseDownloadFolder: () => Promise<TelegrumDownloadSettings>;
   // Resolves to `false` when the file is not there anymore
   showInFolder: (path: string) => Promise<boolean>;
-  // Resolves to the newer version, if there is one
+  // Downloads the newer version, if there is one, and resolves to it when it is ready
   checkUpdate: () => Promise<string | undefined>;
   installUpdate: () => Promise<void>;
   onUpdateProgress: (callback: (percent: number) => void) => void;

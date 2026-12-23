@@ -12,7 +12,7 @@ import { selectCommunityPanelId } from '../../../global/selectors';
 import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_TOUCH_ENV } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
-import { getUpdateProgress, getUpdateVersion, installDesktopUpdate } from '../../../util/desktopUpdate';
+import { getUpdateVersion, installDesktopUpdate } from '../../../util/desktopUpdate';
 
 import useSelector from '../../../hooks/data/useSelector';
 import useInterval from '../../../hooks/schedulers/useInterval';
@@ -77,7 +77,6 @@ const LeftMain = ({
   const [isNewChatButtonShown, setIsNewChatButtonShown] = useState(IS_TOUCH_ENV);
   const [tauriUpdate, setTauriUpdate] = useState<Update>();
   const desktopUpdateVersion = useDerivedState(getUpdateVersion);
-  const desktopUpdateProgress = useDerivedState(getUpdateProgress);
   const [isTauriUpdateDownloading, setIsTauriUpdateDownloading] = useState(false);
 
   const {
@@ -256,11 +255,9 @@ const LeftMain = ({
           onClick={handleUpdateClick}
           isLoading={isTauriUpdateDownloading}
         >
-          {desktopUpdateProgress !== undefined
-            ? lang('DesktopUpdateProgress', { percent: desktopUpdateProgress })
-            : desktopUpdateVersion
-              ? lang('DesktopUpdateInstall', { version: desktopUpdateVersion })
-              : lang('UpdateTelegram')}
+          {desktopUpdateVersion
+            ? lang('DesktopUpdateRestart', { version: desktopUpdateVersion })
+            : lang('UpdateTelegram')}
         </Button>
       )}
       {shouldRenderCommunityPanel && (

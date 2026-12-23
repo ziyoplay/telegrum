@@ -6768,7 +6768,7 @@ export interface LangPairWithVariables<V = LangVariable> {
   'FolderLabelColor': {
     'number': V;
   };
-  'DesktopUpdateInstall': {
+  'DesktopUpdateRestart': {
     'version': V;
   };
   'DesktopUpdateProgress': {
@@ -8352,7 +8352,7 @@ export interface LangKeyGroups {
     keys:
       | 'TelegrumVersion'
       | 'TelegramVersion'
-      | 'DesktopUpdateInstall';
+      | 'DesktopUpdateRestart';
     variables: 'version';
   };
   'terms': {

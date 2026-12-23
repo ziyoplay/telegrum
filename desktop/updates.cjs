@@ -4,29 +4,37 @@ function createUpdates({ onProgress }) {
   // Finds the releases by `app-update.yml` in the resources of the app
   const updater = new NsisUpdater();
   updater.autoDownload = false;
-  updater.autoInstallOnAppQuit = false;
+  // A downloaded update is also installed when the user closes the app on their own
+  updater.autoInstallOnAppQuit = true;
   // The installers are built without the block map that partial downloads need
   updater.disableDifferentialDownload = true;
   // Failures reach the caller as rejections, and an unhandled `error` event would throw
   updater.on('error', () => {});
   updater.on('download-progress', ({ percent }) => onProgress(Math.floor(percent)));
 
-  let installing;
+  let checking;
+
+  async function downloadNewer() {
+    const result = await updater.checkForUpdates();
+    if (!result?.isUpdateAvailable) return undefined;
+    // Checks the hash. An installer downloaded earlier is taken from the disk
+    await updater.downloadUpdate();
+    return result.updateInfo.version;
+  }
 
   return {
-    /** Resolves to the version that can be installed, if there is a newer one */
-    async check() {
-      const result = await updater.checkForUpdates();
-      return result?.isUpdateAvailable ? result.updateInfo.version : undefined;
+    /** Downloads the newer version, if there is one, and resolves to it when it is ready to be installed */
+    check() {
+      checking ||= downloadNewer().finally(() => { checking = undefined; });
+      return checking;
     },
 
-    /** Downloads the installer, checks its hash, then closes the app, installs silently and starts it again */
+    /** Closes the app, installs the downloaded version without any window and starts the app again */
     install() {
-      installing ||= updater.checkForUpdates()
-        .then(() => updater.downloadUpdate())
-        .then(() => updater.quitAndInstall(true, true))
-        .finally(() => { installing = undefined; });
-      return installing;
+      return new Promise((_resolve, reject) => {
+        updater.once('error', reject);
+        updater.quitAndInstall(true, true);
+      });
     },
   };
 }
