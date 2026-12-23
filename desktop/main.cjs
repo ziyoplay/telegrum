@@ -6,6 +6,7 @@ const path = require('path');
 const { APP_ICONS, parseCredentials, readConfig } = require('./config.cjs');
 const { trackDownloads } = require('./downloads.cjs');
 const { createServer } = require('./server.cjs');
+const { createUpdates } = require('./updates.cjs');
 
 // Fixed: the login is stored per origin, so another port would sign the user out
 const PORT = 17843;
@@ -139,6 +140,14 @@ handleFromApp('show-in-folder', (_event, file) => {
   shell.showItemInFolder(file);
   return true;
 });
+
+const updates = createUpdates({
+  onProgress: (percent) => BrowserWindow.getAllWindows().forEach((window) => {
+    window.webContents.send('update-progress', percent);
+  }),
+});
+handleFromApp('check-update', updates.check);
+handleFromApp('install-update', updates.install);
 
 ipcMain.handle('save-credentials', (event, apiId, apiHash) => {
   if (!setupWindow || event.sender !== setupWindow.webContents) return false;

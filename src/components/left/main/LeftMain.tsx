@@ -12,9 +12,11 @@ import { selectCommunityPanelId } from '../../../global/selectors';
 import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_TOUCH_ENV } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
+import { getUpdateProgress, getUpdateVersion, installDesktopUpdate } from '../../../util/desktopUpdate';
 
 import useSelector from '../../../hooks/data/useSelector';
 import useInterval from '../../../hooks/schedulers/useInterval';
+import useDerivedState from '../../../hooks/useDerivedState';
 import useForumPanelRender from '../../../hooks/useForumPanelRender';
 import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
@@ -74,6 +76,8 @@ const LeftMain = ({
   const { openLeftColumnContent } = getActions();
   const [isNewChatButtonShown, setIsNewChatButtonShown] = useState(IS_TOUCH_ENV);
   const [tauriUpdate, setTauriUpdate] = useState<Update>();
+  const desktopUpdateVersion = useDerivedState(getUpdateVersion);
+  const desktopUpdateProgress = useDerivedState(getUpdateProgress);
   const [isTauriUpdateDownloading, setIsTauriUpdateDownloading] = useState(false);
 
   const {
@@ -95,7 +99,7 @@ const LeftMain = ({
   const {
     shouldRender: shouldRenderUpdateButton,
     transitionClassNames: updateButtonClassNames,
-  } = useShowTransitionDeprecated(isAppUpdateAvailable || Boolean(tauriUpdate));
+  } = useShowTransitionDeprecated(isAppUpdateAvailable || Boolean(tauriUpdate || desktopUpdateVersion));
 
   const isMouseInsideRef = useRef(false);
 
@@ -127,7 +131,9 @@ const LeftMain = ({
   });
 
   const handleUpdateClick = useLastCallback(async () => {
-    if (tauriUpdate) {
+    if (desktopUpdateVersion) {
+      await installDesktopUpdate();
+    } else if (tauriUpdate) {
       try {
         setIsTauriUpdateDownloading(true);
         await tauriUpdate.downloadAndInstall();
@@ -250,7 +256,11 @@ const LeftMain = ({
           onClick={handleUpdateClick}
           isLoading={isTauriUpdateDownloading}
         >
-          {lang('UpdateTelegram')}
+          {desktopUpdateProgress !== undefined
+            ? lang('DesktopUpdateProgress', { percent: desktopUpdateProgress })
+            : desktopUpdateVersion
+              ? lang('DesktopUpdateInstall', { version: desktopUpdateVersion })
+              : lang('UpdateTelegram')}
         </Button>
       )}
       {shouldRenderCommunityPanel && (

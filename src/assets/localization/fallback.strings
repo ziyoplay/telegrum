@@ -5363,3 +5363,9 @@
 "FolderLabelInfo" = "The tag is shown next to the folder name, only in this app on this computer. Telegram Premium is not needed";
 "TelegrumFeatureDownloads" = "Downloads";
 "TelegrumFeatureDownloadsText" = "Files go to one folder, and the message shows where each file is. Click the path to open the folder.";
+"DesktopUpdateCheck" = "Check for Updates";
+"DesktopUpdateInstall" = "Update to {version}";
+"DesktopUpdateProgress" = "Downloading Update {percent}%";
+"DesktopUpdateNone" = "You have the latest version.";
+"DesktopUpdateCheckFailed" = "Couldn't check for updates. Check your internet connection and try again.";
+"DesktopUpdateFailed" = "The update could not be installed. Try again later.";

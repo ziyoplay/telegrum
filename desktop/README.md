@@ -7,7 +7,7 @@ Changes to the web client: runtime API credentials, custom accent color, app ico
 docked desktop layout, creating and managing bots in windows (`My Bots`), settings in their own window,
 switching photos with the mouse wheel, lighter default effects, four app designs (`src/util/designs.ts`,
 `src/styles/_designs.scss`), profile in a window or at the side, media tiles sized with Ctrl + wheel, one download folder
-with the path shown on each file, local folder tags, sending without Premium-only formatting instead of a dialog.
+with the path shown on each file, updates from GitHub releases, local folder tags, sending without Premium-only formatting instead of a dialog.
 
 ## Build (Node 24, npm 12)
 
@@ -21,3 +21,9 @@ npm run package   # Windows installer in desktop/release; on Linux needs 32-bit 
 The placeholder credentials are never used: the setup window saves the user's own to `%APPDATA%/telegrum/config.json`.
 To build an installer that skips the setup window, put your keys in the git-ignored `desktop/credentials.json`:
 `{"apiId": 123, "apiHash": "…"}`. Anyone with that installer can read them. Keys saved by the user win over them.
+
+## Releases
+
+The app looks for new versions in the public repository named in `app-update.yml` and in `build.publish` of `package.json`.
+To publish one: raise `version` in `package.json`, build, then create a release there with the tag `v<version>` and
+attach `Telegrum-Setup-<version>.exe` and `latest.yml` from `desktop/release`. Users get it from an update button.

@@ -7,6 +7,7 @@ import { ApiMediaFormat } from '../../api/types';
 import { selectTabState } from '../../global/selectors';
 import { IS_OPFS_SUPPORTED, IS_SERVICE_WORKER_SUPPORTED, MAX_BUFFER_SIZE } from '../../util/browser/windowEnvironment';
 import { initDesktopDownloads, trackMediaDownload } from '../../util/desktopDownloads';
+import { initDesktopUpdate } from '../../util/desktopUpdate';
 import download from '../../util/download';
 import generateUniqueId from '../../util/generateUniqueId';
 import * as mediaLoader from '../../util/mediaLoader';
@@ -30,7 +31,10 @@ const DownloadManager = ({
 }: StateProps) => {
   const { cancelMediaHashDownloads, showNotification } = getActions();
 
-  useEffect(() => initDesktopDownloads(), []);
+  useEffect(() => {
+    initDesktopDownloads();
+    initDesktopUpdate();
+  }, []);
 
   const runDebounced = useRunDebounced(GLOBAL_UPDATE_DEBOUNCE, true);
 

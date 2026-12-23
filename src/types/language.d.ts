@@ -4004,6 +4004,10 @@ export interface LangPair {
   'FolderLabelInfo': undefined;
   'TelegrumFeatureDownloads': undefined;
   'TelegrumFeatureDownloadsText': undefined;
+  'DesktopUpdateCheck': undefined;
+  'DesktopUpdateNone': undefined;
+  'DesktopUpdateCheckFailed': undefined;
+  'DesktopUpdateFailed': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6761,6 +6765,12 @@ export interface LangPairWithVariables<V = LangVariable> {
   'FolderLabelColor': {
     'number': V;
   };
+  'DesktopUpdateInstall': {
+    'version': V;
+  };
+  'DesktopUpdateProgress': {
+    'percent': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -8338,7 +8348,8 @@ export interface LangKeyGroups {
   'version': {
     keys:
       | 'TelegrumVersion'
-      | 'TelegramVersion';
+      | 'TelegramVersion'
+      | 'DesktopUpdateInstall';
     variables: 'version';
   };
   'terms': {
@@ -8394,7 +8405,8 @@ export interface LangKeyGroups {
       | 'WalletStakeYearlyText'
       | 'WalletStakingRateValue'
       | 'StarTransactionCommission'
-      | 'SpeechLanguageDownloading';
+      | 'SpeechLanguageDownloading'
+      | 'DesktopUpdateProgress';
     variables: 'percent';
   };
   'receiver': {

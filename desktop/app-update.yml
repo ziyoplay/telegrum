@@ -1,0 +1,5 @@
+# Public repository with the installers only. Keep it the same as `build.publish` in package.json
+provider: github
+owner: ziyoplay
+repo: telegrum-releases
+updaterCacheDirName: telegrum-updater
