@@ -128,6 +128,7 @@ import {
   updateListedIds,
   updateMessageSummary,
   updateMessageTranslation,
+  updateNewsFeedPage,
   updateOutlyingLists,
   updatePeerFullInfo,
   updateQuickReplies,
@@ -3243,21 +3244,43 @@ addActionHandler('reportSponsored', async (global, actions, payload): Promise<vo
   }
 });
 
-addActionHandler('hideSponsored', async (global, actions, payload): Promise<void> => {
+addActionHandler('hideSponsored', (global, actions, payload): ActionReturnType => {
   const { tabId = getCurrentTabId() } = payload || {};
-  const isCurrentUserPremium = selectIsCurrentUserPremium(global);
-  if (!isCurrentUserPremium) {
+  actions.toggleSponsored({ isEnabled: false, tabId });
+});
+
+addActionHandler('toggleSponsored', async (global, actions, payload): Promise<void> => {
+  const { isEnabled, tabId = getCurrentTabId() } = payload;
+  // The status comes from the server, which also refuses the request without Premium
+  if (!selectIsCurrentUserPremium(global)) {
     actions.openPremiumModal({ initialSection: 'no_ads', tabId });
     return;
   }
 
-  const result = await callApi('toggleSponsoredMessages', { enabled: false });
-  if (!result) return;
-  global = getGlobal();
-  global = updateUserFullInfo(global, global.currentUserId!, {
-    areAdsEnabled: false,
-  });
+  const currentUserId = global.currentUserId!;
+  global = updateUserFullInfo(global, currentUserId, { areAdsEnabled: isEnabled });
   setGlobal(global);
+
+  const result = await callApi('toggleSponsoredMessages', { enabled: isEnabled });
+  global = getGlobal();
+  if (!result) {
+    global = updateUserFullInfo(global, currentUserId, { areAdsEnabled: !isEnabled });
+    setGlobal(global);
+    return;
+  }
+
+  if (!isEnabled) {
+    // The ads loaded before would stay until they are requested again
+    global = { ...global, messages: { ...global.messages, sponsoredByChatId: {} } };
+    Object.values(global.byTabId).forEach(({ id }) => {
+      global = updateGlobalSearch(global, { sponsoredPeer: undefined }, id);
+      global = updateNewsFeedPage(global, 'forYou', { ads: undefined }, id);
+      global = updateNewsFeedPage(global, 'added', { ads: undefined }, id);
+    });
+  }
+  setGlobal(global);
+
+  if (isEnabled) return;
   actions.showNotification({
     message: {
       key: 'AdHidden',

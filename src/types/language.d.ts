@@ -4008,6 +4008,9 @@ export interface LangPair {
   'DesktopUpdateNone': undefined;
   'DesktopUpdateCheckFailed': undefined;
   'DesktopUpdateFailed': undefined;
+  'SettingsHideAds': undefined;
+  'SettingsHideAdsInfo': undefined;
+  'SettingsHideAdsPremiumInfo': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {

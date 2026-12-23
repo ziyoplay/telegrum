@@ -5369,3 +5369,6 @@
 "DesktopUpdateNone" = "You have the latest version.";
 "DesktopUpdateCheckFailed" = "Couldn't check for updates. Check your internet connection and try again.";
 "DesktopUpdateFailed" = "The update could not be installed. Try again later.";
+"SettingsHideAds" = "Hide Ads";
+"SettingsHideAdsInfo" = "Telegram lets only Premium accounts turn ads off. This account has no Premium now.";
+"SettingsHideAdsPremiumInfo" = "Included in your Telegram Premium. Applies to this account in all your apps.";

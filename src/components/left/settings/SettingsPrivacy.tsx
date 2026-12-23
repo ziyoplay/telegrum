@@ -7,6 +7,7 @@ import { SettingsScreens } from '../../../types';
 
 import { ACCOUNT_TTL_OPTIONS } from '../../../config';
 import {
+  selectAreAdsEnabled,
   selectCanSetPasscode, selectIsCurrentUserFrozen,
   selectIsCurrentUserPremium,
 } from '../../../global/selectors';
@@ -50,6 +51,8 @@ type StateProps = {
   accountDaysTtl?: number;
   defaultHistoryTtl?: number;
   passkeyCount?: number;
+  currentUserId?: string;
+  areAdsEnabled?: boolean;
   arePasskeysAvailable?: boolean;
 };
 
@@ -78,6 +81,8 @@ const SettingsPrivacy = ({
   isCurrentUserFrozen,
   accountDaysTtl,
   defaultHistoryTtl,
+  currentUserId,
+  areAdsEnabled,
   onReset,
 }: OwnProps & StateProps) => {
   const {
@@ -95,6 +100,8 @@ const SettingsPrivacy = ({
     openAgeVerificationModal,
     loadPasskeys,
     openPasskeyModal,
+    loadFullUser,
+    toggleSponsored,
   } = getActions();
 
   useEffect(() => {
@@ -111,8 +118,10 @@ const SettingsPrivacy = ({
       loadDefaultHistoryTtl();
       loadGlobalPrivacySettings();
       loadAccountDaysTtl();
+      // The ads could be switched in another app
+      loadFullUser({ userId: currentUserId! });
     }
-  }, [isActive, isCurrentUserFrozen]);
+  }, [isActive, isCurrentUserFrozen, currentUserId]);
 
   const lang = useLang();
   const defaultHistoryTtlText = defaultHistoryTtl === undefined
@@ -124,6 +133,10 @@ const SettingsPrivacy = ({
   useHistoryBack({
     isActive,
     onBack: onReset,
+  });
+
+  const handleHideAdsChange = useLastCallback((isHidden: boolean) => {
+    toggleSponsored({ isEnabled: !isHidden });
   });
 
   const handleArchiveAndMuteChange = useLastCallback((isEnabled: boolean) => {
@@ -447,6 +460,19 @@ const SettingsPrivacy = ({
       )}
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
+        {lang('AdsInfoNewsTitle')}
+      </IslandTitle>
+      <Island>
+        <SettingsSwitch
+          label={lang('SettingsHideAds')}
+          description={lang(isCurrentUserPremium ? 'SettingsHideAdsPremiumInfo' : 'SettingsHideAdsInfo')}
+          checked={!areAdsEnabled}
+          disabled={!isCurrentUserPremium}
+          onChange={handleHideAdsChange}
+        />
+      </Island>
+
+      <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>
         {lang('SettingsWindowSystem')}
       </IslandTitle>
       <Island>
@@ -518,6 +544,8 @@ export default memo(withGlobal<OwnProps>(
       accountDaysTtl,
       defaultHistoryTtl,
       passkeyCount: passkeys?.length,
+      currentUserId: global.currentUserId,
+      areAdsEnabled: selectAreAdsEnabled(global),
       arePasskeysAvailable: appConfig.arePasskeysAvailable,
     };
   },

@@ -883,6 +883,7 @@ export interface ActionPayloads {
   closeReportAdModal: WithTabId | undefined;
   closeReportModal: WithTabId | undefined;
   hideSponsored: WithTabId | undefined;
+  toggleSponsored: { isEnabled: boolean } & WithTabId;
   loadSendAs: {
     chatId: string;
   };

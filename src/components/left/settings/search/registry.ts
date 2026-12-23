@@ -387,7 +387,8 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   ...buildEntries(SettingsScreens.ActiveWebsites, ['WebSessionsTitle', 'AuthSessionsLogOutApplications']),
 
   ...buildEntries(SettingsScreens.Privacy, [
-    'PrivacyTitle', 'SettingsWindowSystem', 'SettingsTitleChatName', 'DeleteMyAccount', 'DeleteAccountIfAwayFor',
+    'PrivacyTitle', 'SettingsHideAds', 'SettingsWindowSystem', 'SettingsTitleChatName',
+    'DeleteMyAccount', 'DeleteAccountIfAwayFor',
   ]),
   ...buildEntries(SettingsScreens.Privacy, ['SettingsSensitiveTitle', 'SettingsSensitiveDisableFiltering'], {
     requires: 'canChangeSensitive',
