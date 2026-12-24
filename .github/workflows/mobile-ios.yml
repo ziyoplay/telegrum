@@ -4,6 +4,8 @@ name: iPhone app
 on:
   push:
     branches: ['mobile-*']
+    # Mac minutes count ten times
+    paths-ignore: ['.github/**', 'mobile/android/**', 'mobile/smoke.mjs']
   workflow_dispatch:
 
 permissions:
