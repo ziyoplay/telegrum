@@ -22,6 +22,8 @@ jobs:
       ANDROID_AVD_HOME: /home/runner/.android/avd
       IMAGE: system-images;android-36;google_apis;x86_64
     steps:
+      # The emulator needs 7.4 GB free, and the runner starts almost full
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup "$ANDROID_HOME/ndk" && df -h /
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
