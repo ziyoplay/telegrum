@@ -72,6 +72,8 @@ interface TelegrumBridge {
   chooseDownloadFolder: () => Promise<TelegrumDownloadSettings>;
   // Resolves to `false` when the file is not there anymore
   showInFolder: (path: string) => Promise<boolean>;
+  // Programs, and files that no app opens, are shown in their folder instead
+  openFile: (path: string) => Promise<boolean>;
   // Downloads the newer version, if there is one, and resolves to it when it is ready
   checkUpdate: () => Promise<string | undefined>;
   installUpdate: () => Promise<void>;
@@ -109,8 +111,17 @@ interface TelegrumDownloadSettings {
   shouldAsk: boolean;
 }
 
+// The apps for Android and iPhone, see `mobile/`
+interface TelegrumMobileBridge extends Pick<TelegrumBridge, 'openFile' | 'showInFolder' | 'onDownloadDone'> {
+  apiId?: number;
+  apiHash?: string;
+  platform: 'android' | 'ios';
+  saveFile: (url: string, filename: string) => void;
+}
+
 interface Window {
   telegrum?: TelegrumBridge;
+  telegrumMobile?: TelegrumMobileBridge;
 }
 
 type AnyLiteral = Record<string, any>;

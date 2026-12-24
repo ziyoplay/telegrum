@@ -1,0 +1,84 @@
+# Builds the iPhone app without a signature. Sideloadly signs it with the Apple ID of its owner
+name: iPhone app
+
+on:
+  push:
+    branches: ['mobile-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+      - run: npm ci
+      - run: npm run build:production
+        env:
+          BASE_URL: http://localhost/
+          APP_NAME: Telegrum
+          APP_TITLE: Telegrum
+          TELEGRAM_API_ID: '0'
+          TELEGRAM_API_HASH: runtime
+      - name: Prepare the app
+        working-directory: mobile
+        # The API keys are added to the finished file, so they never get to GitHub
+        run: |
+          npm ci
+          npm test
+          node prepare.mjs --without-credentials
+          npx cap sync ios
+      - name: Build for the iPhone
+        working-directory: mobile/ios/App
+        run: |
+          VERSION=$(node -p "require('../../../desktop/package.json').version")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build | tail -40
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/App.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry "Telegrum-$VERSION-unsigned.ipa" Payload
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: ${{ runner.temp }}/ipa/*.ipa
+          compression-level: 0
+      - name: Open the app in a simulator
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/simulator" \
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO build | tail -5
+          APP="$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/App.app"
+          # Not a real key: enough to connect to Telegram and to show the sign-in page
+          echo "window.telegrumCredentials = { apiId: 1, apiHash: '00000000000000000000000000000000' };" > "$APP/public/credentials.js"
+          DEVICE=$(xcrun simctl list devices available -j | node -e "
+            const { devices } = JSON.parse(require('fs').readFileSync(0));
+            console.log(Object.values(devices).flat().filter((d) => d.name.startsWith('iPhone')).pop().udid)")
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl launch --console-pty "$DEVICE" uz.telegrum.mobile > "$RUNNER_TEMP/console.txt" 2>&1 &
+          for second in 15 45; do sleep 25; xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screen-$second.png"; done
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator
+          path: |
+            ${{ runner.temp }}/screen-*.png
+            ${{ runner.temp }}/console.txt

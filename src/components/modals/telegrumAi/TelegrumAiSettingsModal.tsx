@@ -192,7 +192,7 @@ const TelegrumAiSettingsModal = ({ isOpen }: OwnProps) => {
             {settings?.provider === provider && Boolean(models?.length || settings.model) && (
               <Select
                 id="telegrum-ai-model"
-                label={lang('TelegrumAiModel')}
+                label={settings.model ? lang('TelegrumAiModel') : undefined}
                 value={settings.model || ''}
                 hasArrow
                 onChange={handleModelChange}

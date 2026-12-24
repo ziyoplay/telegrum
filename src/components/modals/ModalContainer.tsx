@@ -87,6 +87,7 @@ import QuickChatPickerModal from './quickChatPicker/QuickChatPickerModal.async';
 import QuickPreviewModal from './quickPreview/QuickPreviewModal.async';
 import EditRankModal from './rank/EditRankModal.async';
 import RankModal from './rank/RankModal.async';
+import ReleaseNotesModal from './releaseNotes/ReleaseNotesModal.async';
 import ReportAdModal from './reportAd/ReportAdModal.async';
 import ReportModal from './reportModal/ReportModal.async';
 import RequestPeerModal from './requestPeer/RequestPeerModal.async';
@@ -210,6 +211,7 @@ type ModalKey = keyof Pick<TabState,
   'botInviteModal' |
   'myBotsModal' |
   'isTelegrumFeaturesModalOpen' |
+  'releaseNotesModal' |
   'settingsConfirmation' |
   'mediaAccessModal' |
   'joinGroupCallModal' |
@@ -360,6 +362,7 @@ const LEGACY_MODALS: LegacyModalRegistry = {
   aiTonePreviewModal: AiTonePreviewModal,
   languageModal: LanguageModal,
   isTelegrumFeaturesModalOpen: TelegrumFeaturesModal,
+  releaseNotesModal: ReleaseNotesModal,
 };
 const WRAPPED_MODALS: WrappedModalRegistry = {
   pollModal: PollModal,

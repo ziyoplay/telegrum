@@ -3971,6 +3971,7 @@ export interface LangPair {
   'AdsInfoNewsLaunchText': undefined;
   'AdsInfoNewsLaunchButton': undefined;
   'DesktopDownloadDone': undefined;
+  'DesktopDownloadOpen': undefined;
   'DesktopDownloadShow': undefined;
   'DesktopDownloadFailed': undefined;
   'DesktopDownloadMissing': undefined;
@@ -4005,6 +4006,7 @@ export interface LangPair {
   'TelegrumFeatureDownloads': undefined;
   'TelegrumFeatureDownloadsText': undefined;
   'DesktopUpdateCheck': undefined;
+  'DesktopUpdateChecking': undefined;
   'DesktopUpdateNone': undefined;
   'DesktopUpdateCheckFailed': undefined;
   'DesktopUpdateFailed': undefined;
@@ -4103,6 +4105,17 @@ export interface LangPair {
   'TelegrumFeatureFormattingText': undefined;
   'TelegrumFeatureChecklists': undefined;
   'TelegrumFeatureChecklistsText': undefined;
+  'ReleaseNotesTitle': undefined;
+  'ReleaseNote064Window': undefined;
+  'ReleaseNote063Open': undefined;
+  'ReleaseNote063Folder': undefined;
+  'ReleaseNote062Lists': undefined;
+  'ReleaseNote062Enter': undefined;
+  'ReleaseNote061Emoji': undefined;
+  'ReleaseNote060Ai': undefined;
+  'ReleaseNote060Formatting': undefined;
+  'ReleaseNote060Checklists': undefined;
+  'ReleaseNote064Status': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6879,6 +6892,9 @@ export interface LangPairWithVariables<V = LangVariable> {
     'chat': V;
     'host': V;
   };
+  'ReleaseNotesText': {
+    'version': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -8465,7 +8481,8 @@ export interface LangKeyGroups {
     keys:
       | 'TelegrumVersion'
       | 'TelegramVersion'
-      | 'DesktopUpdateRestart';
+      | 'DesktopUpdateRestart'
+      | 'ReleaseNotesText';
     variables: 'version';
   };
   'terms': {

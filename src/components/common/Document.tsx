@@ -87,7 +87,8 @@ const Document = ({
   contextActions,
 }: OwnProps) => {
   const {
-    cancelMediaDownload, downloadMedia, setSharedSettingOption, updateContentSettings, openAgeVerificationModal,
+    cancelMediaDownload, downloadMedia, openDownload, setSharedSettingOption, updateContentSettings,
+    openAgeVerificationModal,
   } = getActions();
 
   const ref = useRef<HTMLDivElement>();
@@ -209,6 +210,11 @@ const Document = ({
       return;
     }
 
+    if (downloadedPath) {
+      openDownload({ path: downloadedPath });
+      return;
+    }
+
     if (isIpRevealingMedia({ mimeType, extension }) && shouldWarnAboutFiles) {
       markRenderFileIpDialog();
       openFileIpDialog();
@@ -257,7 +263,8 @@ const Document = ({
       isSelectable={isSelectable}
       isSelected={isSelected}
       downloadedPath={downloadedPath}
-      actionIcon={withMediaViewer ? (isDocumentVideo(document) ? 'play' : 'eye') : 'download'}
+      actionIcon={withMediaViewer ? (isDocumentVideo(document) ? 'play' : 'eye')
+        : downloadedPath ? 'open-in-new-tab' : 'download'}
       contextActions={contextActions}
       onClick={!noDownload || withMediaViewer || (isUploading && onCancelUpload) ? handleClick : undefined}
       onDateClick={onDateClick ? handleDateClick : undefined}

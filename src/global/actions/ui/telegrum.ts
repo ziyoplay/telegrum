@@ -61,3 +61,11 @@ addActionHandler('requestAiProviderChatTranslation', (global, actions, payload):
     },
   }, tabId);
 });
+
+addActionHandler('openReleaseNotesModal', (global, actions, payload): ActionReturnType => {
+  const { sinceVersion, tabId = getCurrentTabId() } = payload || {};
+
+  return updateTabState(global, { releaseNotesModal: { sinceVersion } }, tabId);
+});
+
+addTabStateResetterAction('closeReleaseNotesModal', 'releaseNotesModal');

@@ -30,6 +30,7 @@ import { initAutolock } from './util/passcode/autolock';
 import { subscribeToPasscodeChannel } from './util/passcode/channel';
 import { initPasscodeNavigation } from './util/passcode/navigation';
 import { checkAndAssignPermanentWebVersion } from './util/permanentWebVersion';
+import { skipReleaseNotes } from './util/releaseNotes';
 import { onBeforeUnload } from './util/schedulers';
 import { checkSessionLocked, hasStoredSession } from './util/sessions';
 import initTauriApi from './util/tauri/initTauriApi';
@@ -74,6 +75,8 @@ async function init() {
     // Load the worker while restoring the cache. Only `initApi` sends session data after the lock and role checks.
     prepareApiWorker();
   }
+
+  if (!hasStoredSession()) skipReleaseNotes();
 
   void loadFallbackPack();
   await initGlobal();

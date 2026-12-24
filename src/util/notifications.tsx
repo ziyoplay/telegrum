@@ -57,7 +57,7 @@ export function checkIfPushSupported() {
 }
 
 function checkIfServiceWorkerNotificationsSupported() {
-  if (!IS_SERVICE_WORKER_SUPPORTED || IS_TAURI || !('Notification' in window)) return false;
+  if (!IS_SERVICE_WORKER_SUPPORTED || IS_TAURI || window.telegrumMobile || !('Notification' in window)) return false;
 
   if (!('showNotification' in ServiceWorkerRegistration.prototype)) {
     if (DEBUG) {
@@ -410,6 +410,8 @@ export async function notifyAboutMessage({
       icon,
       badge: icon,
       tag: String(message.id),
+      // The phone plays its own sound, the desktop one plays below
+      silent: window.telegrumMobile && (isSilent || message.isSilent),
     };
 
     if ('vibrate' in navigator) {

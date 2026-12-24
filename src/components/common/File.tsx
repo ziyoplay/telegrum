@@ -100,8 +100,12 @@ const File = ({
 
   const color = getColorFromExtension(extension);
 
+  const handleOpenDownload = useLastCallback(() => {
+    getActions().openDownload({ path: downloadedPath! });
+  });
+
   const handleShowInFolder = useLastCallback(() => {
-    getActions().showDownloadInFolder({ path: downloadedPath! });
+    getActions().openDownload({ path: downloadedPath!, shouldShowInFolder: true });
   });
 
   const {
@@ -196,10 +200,14 @@ const File = ({
           )}
         </div>
         {downloadedPath && !isTransferring && (
-          <Link className="file-path" onClick={handleShowInFolder}>
-            <Icon name="folder" />
-            <span className="file-path-text" title={downloadedPath}>{downloadedPath}</span>
-          </Link>
+          <div className="file-path">
+            <Link onClick={handleShowInFolder}>
+              <Icon name="folder" ariaLabel={lang('DesktopDownloadShow')} />
+            </Link>
+            <Link className="file-path-text" onClick={handleOpenDownload}>
+              <span title={downloadedPath}>{downloadedPath}</span>
+            </Link>
+          </div>
         )}
       </div>
       {sender && Boolean(timestamp) && (

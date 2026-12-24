@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { createAi } = require('./ai.cjs');
 const { APP_ICONS, parseCredentials, readConfig } = require('./config.cjs');
-const { trackDownloads } = require('./downloads.cjs');
+const { isProgram, trackDownloads } = require('./downloads.cjs');
 const { createServer } = require('./server.cjs');
 const { createUpdates } = require('./updates.cjs');
 
@@ -68,7 +68,9 @@ function openMainWindow() {
       backgroundThrottling: false,
     },
   });
-  mainWindow.on('closed', () => { mainWindow = undefined; });
+  mainWindow.on('closed', () => {
+    mainWindow = undefined;
+  });
   void mainWindow.loadURL(`${ORIGIN}/`);
 }
 
@@ -80,7 +82,9 @@ function openSetupWindow() {
     icon: getIconPath(),
     webPreferences: { preload: path.join(__dirname, 'setupPreload.cjs') },
   });
-  setupWindow.on('closed', () => { setupWindow = undefined; });
+  setupWindow.on('closed', () => {
+    setupWindow = undefined;
+  });
   void setupWindow.loadFile(path.join(__dirname, 'setup.html'));
 }
 
@@ -135,10 +139,21 @@ handleFromApp('choose-download-folder', async (event) => {
   return getDownloadSettings();
 });
 
+// A network path would send the Windows account to another computer
+const isLocalFile = (file) => (
+  typeof file === 'string' && path.isAbsolute(file) && !/^[\\/]{2}/.test(file) && fs.existsSync(file)
+);
+
 handleFromApp('show-in-folder', (_event, file) => {
-  // A network path would send the Windows account to another computer
-  if (typeof file !== 'string' || !path.isAbsolute(file) || /^[\\/]{2}/.test(file) || !fs.existsSync(file)) return false;
+  if (!isLocalFile(file)) return false;
   shell.showItemInFolder(file);
+  return true;
+});
+
+handleFromApp('open-file', async (_event, file) => {
+  if (!isLocalFile(file)) return false;
+  // `openPath` resolves to an error text, for example when no app opens such files
+  if (isProgram(file) || await shell.openPath(file)) shell.showItemInFolder(file);
   return true;
 });
 
@@ -174,6 +189,7 @@ ipcMain.handle('save-credentials', (event, apiId, apiHash) => {
 
 if (app.requestSingleInstanceLock()) {
   app.setAppUserModelId('uz.telegrum.desktop');
+  // eslint-disable-next-line no-null/no-null -- Electron requires `null` to remove the menu
   Menu.setApplicationMenu(null);
 
   app.on('second-instance', () => {
@@ -198,7 +214,9 @@ if (app.requestSingleInstanceLock()) {
 
     createServer(DIST, PORT)
       .on('error', (err) => {
-        dialog.showErrorBox('Telegrum', `${PORT}-port band yoki ochilmadi (${err.code}). Kompyuterni qayta yoqib ko'ring.`);
+        dialog.showErrorBox(
+          'Telegrum', `${PORT}-port band yoki ochilmadi (${err.code}). Kompyuterni qayta yoqib ko'ring.`,
+        );
         app.quit();
       })
       .listen(PORT, 'localhost', () => {

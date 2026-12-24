@@ -680,6 +680,7 @@ const MessageInput = ({
         && target !== input
         && target.tagName !== 'INPUT'
         && target.tagName !== 'TEXTAREA'
+        && !target.closest('select')
         && !target.isContentEditable
         && !hasActiveHandler('Enter');
 

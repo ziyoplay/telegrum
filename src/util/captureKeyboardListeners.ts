@@ -79,6 +79,11 @@ function handleKeyDown(e: KeyboardEvent) {
     return;
   }
 
+  // An option has focus only while its list is open, and the browser handles the keys of that list
+  if ((e.target as HTMLElement).tagName === 'OPTION') {
+    return;
+  }
+
   const handlerName = keyToHandlerName[e.key];
   if (!handlerName) {
     return;

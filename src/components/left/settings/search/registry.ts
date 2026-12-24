@@ -293,6 +293,7 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   }),
   ...buildEntries(SettingsScreens.Main, ['TelegrumAiSettings'], { icon: 'ai' }),
   ...buildEntries(SettingsScreens.Main, ['MenuTelegrumFeatures'], { icon: 'bolt' }),
+  ...buildEntries(SettingsScreens.Main, ['ReleaseNotesTitle'], { icon: 'gift' }),
   ...buildEntries(SettingsScreens.Main, ['AskAQuestion'], { icon: 'comments' }),
   ...buildEntries(SettingsScreens.Main, ['MenuTelegramFaq'], { icon: 'help' }),
   ...buildEntries(SettingsScreens.Main, ['MenuPrivacyPolicy'], { icon: 'privacy-policy' }),
@@ -342,7 +343,9 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     'NotificationsDesktop', 'NotificationsPreviewName', 'NotificationsPreviewText', 'NotificationsFromChats',
     'NotificationsPreviewsTitle', 'ContactJoined', 'PinnedMessagesNotifications',
   ]),
-  ...buildEntries(SettingsScreens.Notifications, window.telegrum ? [] : ['NotificationsOffline']),
+  ...buildEntries(
+    SettingsScreens.Notifications, window.telegrum || window.telegrumMobile ? [] : ['NotificationsOffline'],
+  ),
   ...buildEntries(SettingsScreens.Notifications, IS_IOS ? [] : ['NotificationsSound']),
   ...buildEntries(SettingsScreens.Notifications, ['PushPreviewsWhenLocked'], { requires: 'hasPasscode' }),
   ...buildEntries(SettingsScreens.Notifications, ['AutodownloadPrivateChats'], {

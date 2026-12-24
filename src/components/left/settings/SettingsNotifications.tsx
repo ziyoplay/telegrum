@@ -168,7 +168,7 @@ const SettingsNotifications = ({
           disabled={!areNotificationsSupported}
           onChange={handleWebNotificationsChange}
         />
-        {!window.telegrum && (
+        {!window.telegrum && !window.telegrumMobile && (
           <SettingsSwitch
             icon="cloud-download"
             label={lang('NotificationsOffline')}
@@ -178,7 +178,7 @@ const SettingsNotifications = ({
             onChange={handlePushNotificationsChange}
           />
         )}
-        {hasPasscode && !window.telegrum && (
+        {hasPasscode && !window.telegrum && !window.telegrumMobile && (
           <SettingsSwitch
             icon="lock"
             label={lang('PushPreviewsWhenLocked')}

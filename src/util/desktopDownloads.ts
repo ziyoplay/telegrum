@@ -6,6 +6,8 @@ const STORAGE_KEY = 'telegrumDownloads';
 const MAX_STORED = 500;
 const NOTIFICATION_DURATION = 8000;
 
+const shell = window.telegrum || window.telegrumMobile;
+
 const mediaHashByUrl = new Map<string, string>();
 
 // Where the files saved on this computer are, by the media hash
@@ -15,11 +17,11 @@ export { getDownloadedPaths };
 
 /** Remembers which media a download is for, so that its message can show where the file is */
 export function trackMediaDownload(mediaHash: string, url: string) {
-  if (window.telegrum) mediaHashByUrl.set(url, mediaHash);
+  if (shell) mediaHashByUrl.set(url, mediaHash);
 }
 
 export function initDesktopDownloads() {
-  window.telegrum?.onDownloadDone(({ url, state, path }) => {
+  shell?.onDownloadDone(({ url, state, path }) => {
     const mediaHash = mediaHashByUrl.get(url);
     mediaHashByUrl.delete(url);
     // The user closed the window that asks for a place
@@ -38,15 +40,16 @@ export function initDesktopDownloads() {
       icon: 'download',
       title: { key: 'DesktopDownloadDone' },
       message: { key: 'DesktopDownloadPath', variables: { path } },
-      actionText: { key: 'DesktopDownloadShow' },
-      action: { action: 'showDownloadInFolder', payload: { path } },
+      actionText: { key: 'DesktopDownloadOpen' },
+      action: { action: 'openDownload', payload: { path } },
       duration: NOTIFICATION_DURATION,
     });
   });
 }
 
-export async function showInFolder(path: string) {
-  if (await window.telegrum!.showInFolder(path)) return true;
+export async function openDownloadedFile(path: string, shouldShowInFolder?: boolean) {
+  const { openFile, showInFolder } = shell!;
+  if (await (shouldShowInFolder ? showInFolder : openFile)(path)) return true;
 
   store(Object.fromEntries(Object.entries(getDownloadedPaths()).filter(([, stored]) => stored !== path)));
   return false;

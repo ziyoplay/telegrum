@@ -9,7 +9,7 @@ import {
 } from '../../../config';
 import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_WAVE_TRANSFORM_SUPPORTED } from '../../../util/browser/windowEnvironment';
-import { showInFolder } from '../../../util/desktopDownloads';
+import { openDownloadedFile } from '../../../util/desktopDownloads';
 import { getAllMultitabTokens, getCurrentTabId, reestablishMasterToSelf } from '../../../util/establishMultitabRole';
 import { getAllNotificationsCount } from '../../../util/folderManager';
 import getIsAppUpdateNeeded from '../../../util/getIsAppUpdateNeeded';
@@ -97,9 +97,9 @@ addActionHandler('toggleSidebar', (global, actions, payload): ActionReturnType =
   return { ...global, lastIsChatInfoShown: true };
 });
 
-addActionHandler('showDownloadInFolder', async (global, actions, payload): Promise<void> => {
-  const { path, tabId = getCurrentTabId() } = payload;
-  if (await showInFolder(path)) return;
+addActionHandler('openDownload', async (global, actions, payload): Promise<void> => {
+  const { path, shouldShowInFolder, tabId = getCurrentTabId() } = payload;
+  if (await openDownloadedFile(path, shouldShowInFolder)) return;
   actions.showNotification({ message: { key: 'DesktopDownloadMissing' }, tabId });
 });
 

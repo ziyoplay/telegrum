@@ -35,6 +35,7 @@ export default defineConfig(
     'src/lib/fastBlur.js',
     'src/types/language.d.ts',
     'dist/',
+    'desktop/release/',
     'public/',
     'deploy/update_version.js',
     'tauri/target/',
@@ -191,6 +192,14 @@ export default defineConfig(
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
+    },
+  },
+  {
+    name: 'desktop-commonjs',
+    files: ['desktop/*.cjs'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
   {

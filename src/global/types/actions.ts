@@ -446,7 +446,7 @@ export interface ActionPayloads {
   closeBotProfileWidget: WithTabId | undefined;
   toggleChatInfo: ({ force?: boolean } & WithTabId) | undefined;
   toggleSidebar: WithTabId | undefined;
-  showDownloadInFolder: { path: string } & WithTabId;
+  openDownload: { path: string; shouldShowInFolder?: boolean } & WithTabId;
   setIsUiReady: {
     uiReadyState: 0 | 1 | 2;
   } & WithTabId;
@@ -3176,6 +3176,8 @@ export interface ActionPayloads {
   } & WithTabId;
   openTelegrumFeaturesModal: WithTabId | undefined;
   closeTelegrumFeaturesModal: WithTabId | undefined;
+  openReleaseNotesModal: ({ sinceVersion?: string } & WithTabId) | undefined;
+  closeReleaseNotesModal: WithTabId | undefined;
   createBot: {
     name: string;
     username: string;

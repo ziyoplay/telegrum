@@ -818,6 +818,10 @@ export type TabState = {
   };
 
   isTelegrumFeaturesModalOpen?: true;
+  releaseNotesModal?: {
+    // All known notes are shown without it
+    sinceVersion?: string;
+  };
 
   sharePreparedMessageModal?: {
     webAppKey: string;

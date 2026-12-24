@@ -97,7 +97,9 @@ function createAi({ file, safeStorage, fetch }) {
     let key;
     if (settings.encryptedKey) key = safeStorage.decryptString(Buffer.from(settings.encryptedKey, 'base64'));
     const headers = { 'content-type': 'application/json' };
-    if (settings.provider === 'anthropic') return { ...headers, 'x-api-key': key, 'anthropic-version': ANTHROPIC_VERSION };
+    if (settings.provider === 'anthropic') {
+      return { ...headers, 'x-api-key': key, 'anthropic-version': ANTHROPIC_VERSION };
+    }
     return key ? { ...headers, authorization: `Bearer ${key}` } : headers;
   }
 
@@ -126,7 +128,8 @@ function createAi({ file, safeStorage, fetch }) {
 
       const message = data?.error?.message || data?.message;
       return {
-        error: response.status === 401 || response.status === 403 ? 'auth' : response.status === 429 ? 'limit' : 'provider',
+        error: response.status === 401 || response.status === 403 ? 'auth'
+          : response.status === 429 ? 'limit' : 'provider',
         message: typeof message === 'string' ? message.slice(0, MAX_ERROR_LENGTH) : `HTTP ${response.status}`,
       };
     } catch {
@@ -135,7 +138,9 @@ function createAi({ file, safeStorage, fetch }) {
   }
 
   async function fetchModels() {
-    const { data, error, message } = await request(settings?.provider === 'anthropic' ? '/models?limit=1000' : '/models');
+    const { data, error, message } = await request(
+      settings?.provider === 'anthropic' ? '/models?limit=1000' : '/models',
+    );
     if (error) return { error, message };
     const models = (Array.isArray(data.data) ? data.data : [])
       .map(({ id }) => String(id).replace(/^models\//, ''))

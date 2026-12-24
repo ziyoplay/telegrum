@@ -16,7 +16,8 @@ function createUpdates({ onProgress }) {
 
   async function downloadNewer() {
     const result = await updater.checkForUpdates();
-    if (!result?.isUpdateAvailable) return undefined;
+    if (!result) throw new Error('The desktop updater is inactive');
+    if (!result.isUpdateAvailable) return undefined;
     // Checks the hash. An installer downloaded earlier is taken from the disk
     await updater.downloadUpdate();
     return result.updateInfo.version;
@@ -25,7 +26,9 @@ function createUpdates({ onProgress }) {
   return {
     /** Downloads the newer version, if there is one, and resolves to it when it is ready to be installed */
     check() {
-      checking ||= downloadNewer().finally(() => { checking = undefined; });
+      checking ||= downloadNewer().finally(() => {
+        checking = undefined;
+      });
       return checking;
     },
 
