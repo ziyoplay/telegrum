@@ -1,8 +1,9 @@
 const {
-  app, BrowserWindow, dialog, ipcMain, Menu, session, shell,
+  app, BrowserWindow, dialog, ipcMain, Menu, net, safeStorage, session, shell,
 } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { createAi } = require('./ai.cjs');
 const { APP_ICONS, parseCredentials, readConfig } = require('./config.cjs');
 const { trackDownloads } = require('./downloads.cjs');
 const { createServer } = require('./server.cjs');
@@ -148,6 +149,18 @@ const updates = createUpdates({
 });
 handleFromApp('check-update', updates.check);
 handleFromApp('install-update', updates.install);
+
+// The requests go from here, so the page never has the key and its content policy stays as it is
+const ai = createAi({
+  file: path.join(app.getPath('userData'), 'ai.json'),
+  safeStorage,
+  fetch: (url, options) => net.fetch(url, { ...options, credentials: 'omit' }),
+});
+handleFromApp('ai-get-settings', ai.getSettings);
+handleFromApp('ai-save-settings', (_event, settings) => ai.save(settings));
+handleFromApp('ai-reset', ai.reset);
+handleFromApp('ai-fetch-models', ai.fetchModels);
+handleFromApp('ai-complete', (_event, request) => ai.complete(request));
 
 ipcMain.handle('save-credentials', (event, apiId, apiHash) => {
   if (!setupWindow || event.sender !== setupWindow.webContents) return false;

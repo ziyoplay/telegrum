@@ -75,10 +75,33 @@ interface TelegrumBridge {
   // Downloads the newer version, if there is one, and resolves to it when it is ready
   checkUpdate: () => Promise<string | undefined>;
   installUpdate: () => Promise<void>;
+  getAiSettings: () => Promise<TelegrumAiSettings | undefined>;
+  // The key is only written: it is stored encrypted and never comes back
+  saveAiSettings: (settings: {
+    provider: TelegrumAiProvider; baseUrl?: string; key?: string; model?: string;
+  }) => Promise<{ settings?: TelegrumAiSettings; error?: TelegrumAiError }>;
+  resetAi: () => Promise<void>;
+  fetchAiModels: () => Promise<{ models?: string[]; error?: TelegrumAiError; message?: string }>;
+  completeWithAi: (request: { system: string; text: string }) => Promise<{
+    text?: string; error?: TelegrumAiError; message?: string;
+  }>;
   onUpdateProgress: (callback: (percent: number) => void) => void;
   onDownloadDone: (
     callback: (download: { url: string; state: 'completed' | 'cancelled' | 'interrupted'; path: string }) => void,
   ) => void;
+}
+
+type TelegrumAiProvider = 'openai' | 'anthropic' | 'gemini' | 'groq' | 'openrouter' | 'ollama' | 'custom';
+
+type TelegrumAiError = 'address' | 'auth' | 'storage' | 'settings' | 'limit' | 'network' | 'refusal' | 'cutoff'
+  | 'provider';
+
+interface TelegrumAiSettings {
+  provider: TelegrumAiProvider;
+  baseUrl: string;
+  model?: string;
+  host: string;
+  hasKey: boolean;
 }
 
 interface TelegrumDownloadSettings {

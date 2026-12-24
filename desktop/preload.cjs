@@ -11,6 +11,11 @@ if (config) {
     showInFolder: (file) => ipcRenderer.invoke('show-in-folder', file),
     checkUpdate: () => ipcRenderer.invoke('check-update'),
     installUpdate: () => ipcRenderer.invoke('install-update'),
+    getAiSettings: () => ipcRenderer.invoke('ai-get-settings'),
+    saveAiSettings: (settings) => ipcRenderer.invoke('ai-save-settings', settings),
+    resetAi: () => ipcRenderer.invoke('ai-reset'),
+    fetchAiModels: () => ipcRenderer.invoke('ai-fetch-models'),
+    completeWithAi: (request) => ipcRenderer.invoke('ai-complete', request),
     onUpdateProgress: (callback) => ipcRenderer.on('update-progress', (_event, percent) => callback(percent)),
     onDownloadDone: (callback) => ipcRenderer.on('download-done', (_event, download) => callback(download)),
   });

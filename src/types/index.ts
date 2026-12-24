@@ -910,6 +910,8 @@ export type ChatRequestedTranslations = {
   toLanguage?: string;
   manualMessages?: Record<number, string>;
   tone?: TranslationTone;
+  // Translated by the AI provider the user connected, not by Telegram
+  isByAiProvider?: true;
 };
 
 export type SimilarBotsInfo = {

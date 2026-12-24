@@ -11,6 +11,7 @@ import { initDesktopUpdate } from '../../util/desktopUpdate';
 import download from '../../util/download';
 import generateUniqueId from '../../util/generateUniqueId';
 import * as mediaLoader from '../../util/mediaLoader';
+import { initTelegrumAi } from '../../util/telegrumAi';
 
 import useLastCallback from '../../hooks/useLastCallback';
 import useRunDebounced from '../../hooks/useRunDebounced';
@@ -34,6 +35,7 @@ const DownloadManager = ({
   useEffect(() => {
     initDesktopDownloads();
     initDesktopUpdate();
+    void initTelegrumAi();
   }, []);
 
   const runDebounced = useRunDebounced(GLOBAL_UPDATE_DEBOUNCE, true);

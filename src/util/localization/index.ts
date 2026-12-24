@@ -32,7 +32,7 @@ import { MAIN_IDB_STORE } from '../browser/idb';
 import { getBasicListFormat } from '../browser/intlListFormat';
 import { notifyLangpackUpdate } from '../browser/multitab';
 import { createCallbackManager } from '../callbacks';
-import readFallbackStrings from '../data/readFallbackStrings';
+import readFallbackStrings, { readTelegrumStrings } from '../data/readFallbackStrings';
 import { initialEstablishmentPromise, isCurrentTabMaster } from '../establishMultitabRole';
 import { mapValues, omit, unique } from '../iteratees';
 import { replaceInStringsWithTeact } from '../replaceWithTeact';
@@ -58,6 +58,7 @@ let formatters: LangFormatters;
 let langPack: LangPack | undefined;
 let baseLangPack: LangPack | undefined;
 let fallbackLangPack: LangPack | undefined;
+let telegrumStrings: Record<string, LangPack['strings']> | undefined;
 let currentTimeFormat: TimeFormat = '24h';
 let languageRequestId = 0;
 let initializationPromise: Promise<void> | undefined;
@@ -120,8 +121,11 @@ async function cacheLangData(data: CachedLangData) {
 
 let fallbackLoadPromise: Promise<CachedLangData | undefined> | undefined;
 export function loadFallbackPack() {
-  fallbackLoadPromise ||= readFallbackStrings().then((fallbackData) => {
+  fallbackLoadPromise ||= Promise.all([readFallbackStrings(), readTelegrumStrings()]).then((
+    [fallbackData, localStrings],
+  ) => {
     fallbackLangPack = fallbackData.langPack;
+    telegrumStrings = localStrings;
 
     TRANSLATION_CACHE.clear();
 
@@ -486,6 +490,7 @@ function getString(langKey: LangKey, count: number) {
   if (langPackStringValue && isDeletedLangString(langPackStringValue)) langPackStringValue = undefined;
   langPackStringValue ??= !shouldForceFallback ? baseLangPack?.strings[langKey] : undefined;
   if (langPackStringValue && isDeletedLangString(langPackStringValue)) langPackStringValue = undefined;
+  langPackStringValue ??= language && telegrumStrings?.[language.pluralCode]?.[langKey];
   const shouldUseFallback = langPackStringValue === undefined;
 
   if (shouldUseFallback && !fallbackLangPack) {

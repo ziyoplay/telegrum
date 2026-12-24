@@ -13,6 +13,18 @@ export default async function readFallbackStrings(): Promise<CachedLangData> {
   return buildFallbackStrings(file.default);
 }
 
+/** Texts of Telegrum itself, which the language packs of Telegram do not have */
+export async function readTelegrumStrings(): Promise<Record<string, LangPack['strings']>> {
+  const [ru, uz] = await Promise.all([
+    import('../../assets/localization/telegrum.ru.strings?raw'),
+    import('../../assets/localization/telegrum.uz.strings?raw'),
+  ]);
+  return {
+    ru: buildFallbackStrings(ru.default).langPack.strings,
+    uz: buildFallbackStrings(uz.default).langPack.strings,
+  };
+}
+
 export function buildFallbackStrings(fileData: string): CachedLangData {
   const rawStrings = readStrings(fileData);
 

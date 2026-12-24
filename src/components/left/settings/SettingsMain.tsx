@@ -72,6 +72,7 @@ const SettingsMain = ({
     openWalletModal,
     openSettingsScreen,
     openTelegrumFeaturesModal,
+    openTelegrumAiSettingsModal,
     openSettingsConfirmation,
   } = getActions();
 
@@ -307,6 +308,12 @@ const SettingsMain = ({
         </Island>
 
         <Island>
+          <Row
+            before={<RowIcon name="ai" />}
+            title={lang('TelegrumAiSettings')}
+            dividerInset={RowDividerInset.IconCompact}
+            onClick={() => openTelegrumAiSettingsModal()}
+          />
           <Row
             before={<RowIcon name="bolt" />}
             title={lang('MenuTelegrumFeatures')}

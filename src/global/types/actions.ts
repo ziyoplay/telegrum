@@ -160,6 +160,7 @@ import type { ClipboardTextFormat, MessageCopyRequest } from '../../types/messag
 import type { WebApp, WebAppMediaKind, WebAppOutboundEvent } from '../../types/webapp';
 import type { KeyboardShortcutId } from '../../util/keyboardShortcuts/registry';
 import type { RegularLangFnParameters } from '../../util/localization';
+import type { Checklist, ChecklistChange } from '../../util/telegrumChecklist/format';
 import type { DownloadableMedia } from '../helpers';
 import type { SharedState } from './sharedState';
 import type {
@@ -729,6 +730,8 @@ export interface ActionPayloads {
     storyReplyInfo?: ApiInputStoryReplyInfo;
     shouldSendForwards?: true;
     noCurrentStoryReply?: true;
+    // Replies to this message instead of the one chosen in the message input
+    replyToMsgId?: number;
   } & WithTabId;
   sendMessages: {
     sendParams: SendMessageParams[];
@@ -2131,7 +2134,7 @@ export interface ActionPayloads {
     messageIds: number[];
     toLanguageCode?: string;
     tone?: TranslationTone;
-  };
+  } & WithTabId;
   summarizeMessage: {
     chatId: string;
     id: number;
@@ -3504,6 +3507,42 @@ export interface ActionPayloads {
     scheduleRepeatPeriod?: number;
   } & WithTabId) | undefined;
   clearAiMessageEditorPendingResult: WithTabId | undefined;
+  openTelegrumAiModal: NonNullable<TabState['telegrumAiModal']> & WithTabId;
+  closeTelegrumAiModal: WithTabId | undefined;
+  openTelegrumAiSettingsModal: WithTabId | undefined;
+  closeTelegrumAiSettingsModal: WithTabId | undefined;
+  openChecklistModal: NonNullable<TabState['checklistModal']> & WithTabId;
+  closeChecklistModal: WithTabId | undefined;
+  sendChecklist: {
+    messageList: MessageList;
+    checklist: Checklist;
+  } & WithTabId;
+  updateChecklist: {
+    chatId: string;
+    messageId: number;
+    checklist: Checklist;
+  };
+  sendChecklistChanges: {
+    messageList: MessageList;
+    messageId: number;
+    changes: ChecklistChange[];
+  } & WithTabId;
+  applyReceivedChecklistChanges: {
+    chatId: string;
+    messageId: number;
+  };
+  openMessagePreviewModal: NonNullable<TabState['messagePreviewModal']> & WithTabId;
+  closeMessagePreviewModal: WithTabId | undefined;
+  replaceInputContent: {
+    chatId: string;
+    threadId: ThreadId;
+    content: AiEditorContent;
+    isUndo?: true;
+  } & WithTabId;
+  requestAiProviderChatTranslation: {
+    chatId: string;
+    toLanguageCode: string;
+  } & WithTabId;
   openAiToneEditorModal: {
     toneToEdit?: ApiAiComposeTone;
   } & WithTabId | undefined;

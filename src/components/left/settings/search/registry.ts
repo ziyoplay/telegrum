@@ -291,6 +291,8 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
   ...buildEntries(SettingsScreens.Main, ['MenuSendGift'], {
     requires: 'isGiveawayAvailable', icon: 'gift',
   }),
+  ...buildEntries(SettingsScreens.Main, ['TelegrumAiSettings'], { icon: 'ai' }),
+  ...buildEntries(SettingsScreens.Main, ['MenuTelegrumFeatures'], { icon: 'bolt' }),
   ...buildEntries(SettingsScreens.Main, ['AskAQuestion'], { icon: 'comments' }),
   ...buildEntries(SettingsScreens.Main, ['MenuTelegramFaq'], { icon: 'help' }),
   ...buildEntries(SettingsScreens.Main, ['MenuPrivacyPolicy'], { icon: 'privacy-policy' }),

@@ -43,6 +43,7 @@ type OwnProps = {
   editor?: Editor;
   isEnabled?: boolean;
   onOpenAiEditor?: NoneToVoidFunction;
+  onPreview?: NoneToVoidFunction;
 };
 
 type RichEditorToolbarAvailability = {
@@ -124,7 +125,9 @@ const EMPTY_TOOLBAR_AVAILABILITY: RichEditorToolbarAvailability = {
   canInsertEquation: false,
 };
 
-const RichEditorToolbar = ({ editor, isEnabled, onOpenAiEditor }: OwnProps) => {
+const RichEditorToolbar = ({
+  editor, isEnabled, onOpenAiEditor, onPreview,
+}: OwnProps) => {
   const [availability, setAvailability] = useState(EMPTY_TOOLBAR_AVAILABILITY);
   const [isLinkModalOpen, openLinkModal, closeLinkModal] = useFlag();
   const lang = useLang();
@@ -547,6 +550,13 @@ const RichEditorToolbar = ({ editor, isEnabled, onOpenAiEditor }: OwnProps) => {
           iconHasPremiumBadge
           disabled={!availability.canInsertEquation}
           onClick={handleInsertEquation}
+        />
+        <Button
+          color="translucent"
+          iconName="eye"
+          ariaLabel={lang('MessagePreviewTitle')}
+          disabled={!onPreview}
+          onClick={onPreview}
         />
       </div>
       <RichEditorLinkModal

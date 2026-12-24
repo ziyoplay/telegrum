@@ -26,6 +26,7 @@ import type {
   SendMessageParams,
   TextSummary,
   ThreadId,
+  TranslationTone,
 } from '../../../types';
 import type { MessageKey } from '../../../util/keys/messageKey';
 import type { SpeechWord } from '../../../util/speech/types';
@@ -79,6 +80,7 @@ import { debounce, onTickEnd, rafPromise } from '../../../util/schedulers';
 import { getServerTime } from '../../../util/serverTime';
 import { decodeSpeechAudio } from '../../../util/speech/speechAudio';
 import { joinWords, transcribeAudio as transcribeSpeech } from '../../../util/speech/speechRecognition';
+import { getAiFailureKey, translateTextsWithProvider } from '../../../util/telegrumAi';
 import { cancelVideoAttachmentProcessing, processVideoAttachment } from '../../../util/videoProcessingQueue';
 import { callApi, cancelApiProgress } from '../../../api/gramjs';
 import {
@@ -128,6 +130,7 @@ import {
   updateListedIds,
   updateMessageSummary,
   updateMessageTranslation,
+  updateMessageTranslations,
   updateNewsFeedPage,
   updateOutlyingLists,
   updatePeerFullInfo,
@@ -179,6 +182,7 @@ import {
   selectIsChatWithSelf,
   selectIsCurrentUserFrozen,
   selectIsCurrentUserPremium,
+  selectIsMessageProtected,
   selectIsMonoforumAdmin,
   selectIsPeerPaidMessagesStarsUnknown,
   selectIsVoiceTranscriptionLocal,
@@ -612,8 +616,10 @@ addActionHandler('sendMessage', async (global, actions, payload): Promise<void> 
     type = 'thread';
   }
 
-  const { confirmedStars, shouldSendForwards } = payload;
-  payload = omit(payload, ['tabId', 'confirmedStars', 'storyReplyInfo', 'shouldSendForwards', 'noCurrentStoryReply']);
+  const { confirmedStars, shouldSendForwards, replyToMsgId } = payload;
+  payload = omit(payload, [
+    'tabId', 'confirmedStars', 'storyReplyInfo', 'shouldSendForwards', 'noCurrentStoryReply', 'replyToMsgId',
+  ]);
 
   if (type === 'scheduled' && !payload.scheduledAt) {
     global = updateTabState(global, {
@@ -632,8 +638,9 @@ addActionHandler('sendMessage', async (global, actions, payload): Promise<void> 
   const forwardedCount = shouldSendForwards && hasQueuedForwards ? forwardMessages.messageIds!.length : undefined;
   const isForwarding = Boolean(forwardedCount);
 
-  const draftReplyInfo = !hasQueuedForwards && !isStoryReply ? draft?.replyInfo : undefined;
-  const draftSuggestedPostInfo = !hasQueuedForwards && !isStoryReply
+  const draftReplyInfo: ApiInputDraftReplyInfo | undefined = replyToMsgId ? { type: 'message', replyToMsgId }
+    : !hasQueuedForwards && !isStoryReply ? draft?.replyInfo : undefined;
+  const draftSuggestedPostInfo = !hasQueuedForwards && !isStoryReply && !replyToMsgId
     ? draft?.suggestedPostInfo : undefined;
 
   const ephemeralCommand = draftReplyInfo?.type !== 'ephemeral' && payload.text
@@ -714,7 +721,7 @@ addActionHandler('sendMessage', async (global, actions, payload): Promise<void> 
       onConfirm: {
         action: 'sendMessage',
         payload: {
-          ...payload, storyReplyInfo, shouldSendForwards, noCurrentStoryReply: true,
+          ...payload, storyReplyInfo, shouldSendForwards, replyToMsgId, noCurrentStoryReply: true,
         },
       },
       tabId,
@@ -4105,7 +4112,7 @@ addActionHandler('markMessagesTranslationPending', (global, actions, payload): A
 
 addActionHandler('translateMessages', (global, actions, payload): ActionReturnType => {
   const {
-    chatId, messageIds, toLanguageCode = selectLanguageCode(global), tone,
+    chatId, messageIds, toLanguageCode = selectLanguageCode(global), tone, tabId = getCurrentTabId(),
   } = payload;
 
   const chat = selectChat(global, chatId);
@@ -4117,6 +4124,17 @@ addActionHandler('translateMessages', (global, actions, payload): ActionReturnTy
   const [richMessageIds, textMessageIds] = partition(
     messageIds, (id) => Boolean(selectChatMessage(global, chatId, id)?.content.richMessage),
   );
+
+  const chatTranslation = selectTabState(global, tabId).requestedTranslations.byChatId[chatId];
+  if (chatTranslation?.isByAiProvider && chatTranslation.toLanguage === toLanguageCode) {
+    void translateMessagesWithAiProvider(chatId, textMessageIds, toLanguageCode, requestId, tone, tabId);
+    // Rich messages stay in the original: their layout would be lost
+    global = getGlobal();
+    richMessageIds.forEach((id) => {
+      global = updateMessageTranslation(global, chatId, id, toLanguageCode, { isPending: false }, tone);
+    });
+    return global;
+  }
 
   if (textMessageIds.length) {
     callApi('translateText', {
@@ -4139,6 +4157,37 @@ addActionHandler('translateMessages', (global, actions, payload): ActionReturnTy
 
   return global;
 });
+
+async function translateMessagesWithAiProvider(
+  chatId: string,
+  messageIds: number[],
+  toLanguageCode: string,
+  requestId: string,
+  tone: TranslationTone | undefined,
+  tabId: number,
+) {
+  let global = getGlobal();
+  const translatedIds = messageIds.filter((id) => {
+    const message = selectChatMessage(global, chatId, id);
+    return message?.content.text && !selectIsMessageProtected(global, message);
+  });
+  const response = translatedIds.length ? await translateTextsWithProvider(
+    translatedIds.map((id) => selectChatMessage(global, chatId, id)!.content.text!), toLanguageCode,
+  ) : undefined;
+
+  global = getGlobal();
+  global = updateMessageTranslations(global, chatId, messageIds, toLanguageCode, messageIds.map((id) => {
+    const text = response && !response.error ? response.texts[translatedIds.indexOf(id)] : undefined;
+    return text ? { text } : {};
+  }), requestId, tone);
+  setGlobal(global);
+
+  if (response?.error) {
+    getActions().showNotification({
+      localId: 'aiProviderTranslation', message: { key: getAiFailureKey(response.error) }, tabId,
+    });
+  }
+}
 
 addActionHandler('summarizeMessage', async (global, actions, payload): Promise<void> => {
   const {

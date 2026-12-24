@@ -4011,6 +4011,98 @@ export interface LangPair {
   'SettingsHideAds': undefined;
   'SettingsHideAdsInfo': undefined;
   'SettingsHideAdsPremiumInfo': undefined;
+  'TelegrumAiTools': undefined;
+  'TelegrumAiFix': undefined;
+  'TelegrumAiRephrase': undefined;
+  'TelegrumAiShorten': undefined;
+  'TelegrumAiExpand': undefined;
+  'TelegrumAiTranslate': undefined;
+  'TelegrumAiStyle': undefined;
+  'TelegrumAiBusiness': undefined;
+  'TelegrumAiFriendly': undefined;
+  'TelegrumAiOfficial': undefined;
+  'TelegrumAiHumorous': undefined;
+  'TelegrumAiRomantic': undefined;
+  'TelegrumAiCustom': undefined;
+  'TelegrumAiSummary': undefined;
+  'TelegrumAiReplies': undefined;
+  'TelegrumAiTranslateChat': undefined;
+  'TelegrumAiRepliesInfo': undefined;
+  'TelegrumAiSummaryCount': undefined;
+  'TelegrumAiLanguage': undefined;
+  'TelegrumAiResult': undefined;
+  'TelegrumAiApply': undefined;
+  'TelegrumAiInsert': undefined;
+  'TelegrumAiApplied': undefined;
+  'TelegrumAiRun': undefined;
+  'TelegrumAiRunAgain': undefined;
+  'TelegrumAiCustomPrompt': undefined;
+  'TelegrumAiConsentTitle': undefined;
+  'TelegrumAiConsentRemember': undefined;
+  'TelegrumAiConsentAllow': undefined;
+  'TelegrumAiTranslateChatUnavailable': undefined;
+  'TelegrumAiSettings': undefined;
+  'TelegrumAiProvider': undefined;
+  'TelegrumAiProviderInfo': undefined;
+  'TelegrumAiProviderOllama': undefined;
+  'TelegrumAiProviderCustom': undefined;
+  'TelegrumAiAddress': undefined;
+  'TelegrumAiKey': undefined;
+  'TelegrumAiKeySaved': undefined;
+  'TelegrumAiConnect': undefined;
+  'TelegrumAiCheck': undefined;
+  'TelegrumAiModel': undefined;
+  'TelegrumAiModelChoose': undefined;
+  'TelegrumAiDisconnect': undefined;
+  'TelegrumAiDisconnected': undefined;
+  'TelegrumAiDesktopOnly': undefined;
+  'TelegrumAiInstructions': undefined;
+  'TelegrumAiInstructionsPlaceholder': undefined;
+  'TelegrumAiInstructionsInfo': undefined;
+  'TelegrumAiErrorAddress': undefined;
+  'TelegrumAiErrorAuth': undefined;
+  'TelegrumAiErrorStorage': undefined;
+  'TelegrumAiErrorSettings': undefined;
+  'TelegrumAiErrorLimit': undefined;
+  'TelegrumAiErrorNetwork': undefined;
+  'TelegrumAiErrorRefusal': undefined;
+  'TelegrumAiErrorCutoff': undefined;
+  'TelegrumAiErrorProvider': undefined;
+  'TelegrumAiErrorTelegramLimit': undefined;
+  'TelegrumAiErrorTelegram': undefined;
+  'TelegrumAiErrorNoText': undefined;
+  'FormattingExpandableQuote': undefined;
+  'MessagePreviewTitle': undefined;
+  'MessagePreviewRegular': undefined;
+  'MessagePreviewRich': undefined;
+  'MessagePreviewSimplified': undefined;
+  'ChecklistMenuItem': undefined;
+  'ChecklistNew': undefined;
+  'ChecklistEdit': undefined;
+  'ChecklistDescription': undefined;
+  'ChecklistAssignee': undefined;
+  'ChecklistNoAssignee': undefined;
+  'ChecklistDeadline': undefined;
+  'ChecklistNoDeadline': undefined;
+  'ChecklistShared': undefined;
+  'ChecklistPersonal': undefined;
+  'ChecklistAllowOthers': undefined;
+  'ChecklistInfo': undefined;
+  'ChecklistSharedInfo': undefined;
+  'ChecklistOthersInfo': undefined;
+  'ChecklistPending': undefined;
+  'ChecklistEditExpired': undefined;
+  'ChecklistContinue': undefined;
+  'ChecklistTooLong': undefined;
+  'ChecklistRemind': undefined;
+  'ChecklistReminderInfo': undefined;
+  'ChecklistReminderSet': undefined;
+  'TelegrumFeatureAi': undefined;
+  'TelegrumFeatureAiText': undefined;
+  'TelegrumFeatureFormatting': undefined;
+  'TelegrumFeatureFormattingText': undefined;
+  'TelegrumFeatureChecklists': undefined;
+  'TelegrumFeatureChecklistsText': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6774,6 +6866,19 @@ export interface LangPairWithVariables<V = LangVariable> {
   'DesktopUpdateProgress': {
     'percent': V;
   };
+  'TelegrumAiEngineTelegram': {
+    'host': V;
+  };
+  'TelegrumAiEngineProvider': {
+    'host': V;
+  };
+  'TelegrumAiConsentText': {
+    'host': V;
+  };
+  'TelegrumAiConsentTranslation': {
+    'chat': V;
+    'host': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -7620,6 +7725,14 @@ export interface LangPairPluralWithVariables<V = LangVariable> {
   };
   'NotificationsExceptions': {
     'state': V;
+    'count': V;
+  };
+  'TelegrumAiConsentChat': {
+    'count': V;
+    'chat': V;
+    'host': V;
+  };
+  'TelegrumAiRevoke': {
     'count': V;
   };
 }
@@ -9371,6 +9484,18 @@ export interface LangKeyGroups {
       | 'DesktopDownloadPath';
     variables: 'path';
   };
+  'host': {
+    keys:
+      | 'TelegrumAiEngineTelegram'
+      | 'TelegrumAiEngineProvider'
+      | 'TelegrumAiConsentText';
+    variables: 'host';
+  };
+  'chat,host': {
+    keys:
+      | 'TelegrumAiConsentTranslation';
+    variables: 'chat' | 'host';
+  };
 }
 
 export interface LangPluralKeyGroups {
@@ -9577,7 +9702,8 @@ export interface LangPluralKeyGroups {
       | 'SeenByUsers'
       | 'PageTitleNotifications'
       | 'ShortMinutesAgo'
-      | 'ShortHoursAgo';
+      | 'ShortHoursAgo'
+      | 'TelegrumAiRevoke';
     variables: 'count';
   };
   'index': {
@@ -9779,6 +9905,11 @@ export interface LangPluralKeyGroups {
     keys:
       | 'NotificationsExceptions';
     variables: 'count' | 'state';
+  };
+  'chat,count,host': {
+    keys:
+      | 'TelegrumAiConsentChat';
+    variables: 'chat' | 'count' | 'host';
   };
 }
 

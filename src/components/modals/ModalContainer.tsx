@@ -26,6 +26,7 @@ import BotInviteModal from './botInvite/BotInviteModal.async';
 import BrowserModal from './browser/BrowserModal.async';
 import ChatInviteModal from './chatInvite/ChatInviteModal.async';
 import ChatlistModal from './chatlist/ChatlistModal.async';
+import ChecklistModal from './checklist/ChecklistModal.async';
 import CocoonModal from './cocoon/CocoonModal.async';
 import CollectibleInfoModal from './collectible/CollectibleInfoModal.async';
 import DeleteAccountModal from './deleteAccount/DeleteAccountModal.async';
@@ -70,6 +71,7 @@ import LeaveGroupModal from './leaveGroup/LeaveGroupModal.async';
 import LocationAccessModal from './locationAccess/LocationAccessModal.async';
 import MapModal from './map/MapModal.async';
 import MediaAccessModal from './mediaAccess/MediaAccessModal.async';
+import MessagePreviewModal from './messagePreview/MessagePreviewModal.async';
 import MusicPickerModal from './musicPicker/MusicPickerModal.async';
 import MyBotsModal from './myBots/MyBotsModal.async';
 import OneTimeMediaModal from './oneTimeMedia/OneTimeMediaModal.async';
@@ -101,6 +103,8 @@ import StealthModeModal from './storyStealthMode/StealthModeModal.async';
 import SuggestedPostApprovalModal from './suggestedPostApproval/SuggestedPostApprovalModal.async';
 import SuggestedStatusModal from './suggestedStatus/SuggestedStatusModal.async';
 import SuggestMessageModal from './suggestMessage/SuggestMessageModal.async';
+import TelegrumAiModal from './telegrumAi/TelegrumAiModal.async';
+import TelegrumAiSettingsModal from './telegrumAi/TelegrumAiSettingsModal.async';
 import TelegrumFeaturesModal from './telegrumFeatures/TelegrumFeaturesModal.async';
 import TwoFaCheckModal from './twoFaCheck/TwoFaCheckModal.async';
 import UrlAuthModal from './urlAuth/UrlAuthModal.async';
@@ -198,6 +202,10 @@ type ModalKey = keyof Pick<TabState,
   'aiTonePreviewModal' |
   'languageModal' |
   'autoDeleteTimerModal' |
+  'telegrumAiModal' |
+  'messagePreviewModal' |
+  'checklistModal' |
+  'isTelegrumAiSettingsModalOpen' |
   'botCreationModal' |
   'botInviteModal' |
   'myBotsModal' |
@@ -209,7 +217,8 @@ type ModalKey = keyof Pick<TabState,
 >;
 type WrappedModalKey = 'pollModal' | 'musicPicker' | 'mapModal' | 'safeLinkModalUrl' | 'autoDeleteTimerModal'
   | 'botCreationModal' | 'botInviteModal' | 'myBotsModal' | 'settingsConfirmation' | 'mediaAccessModal'
-  | 'joinGroupCallModal' | 'paidMessageConfirmModal';
+  | 'joinGroupCallModal' | 'paidMessageConfirmModal' | 'telegrumAiModal'
+  | 'isTelegrumAiSettingsModalOpen' | 'messagePreviewModal' | 'checklistModal';
 type LegacyModalKey = Exclude<ModalKey, WrappedModalKey>;
 
 type ModalStateProps = {
@@ -365,6 +374,10 @@ const WRAPPED_MODALS: WrappedModalRegistry = {
   mediaAccessModal: MediaAccessModal,
   joinGroupCallModal: JoinGroupCallModal,
   paidMessageConfirmModal: PaidMessageConfirmModal,
+  telegrumAiModal: TelegrumAiModal,
+  messagePreviewModal: MessagePreviewModal,
+  checklistModal: ChecklistModal,
+  isTelegrumAiSettingsModalOpen: TelegrumAiSettingsModal,
 };
 
 const LEGACY_MODAL_KEYS = Object.keys(LEGACY_MODALS) as LegacyModalKey[];

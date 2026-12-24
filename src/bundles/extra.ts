@@ -118,6 +118,12 @@ export { default as BrowserCloseConfirmationModal } from '../components/main/Bro
 export { default as FrozenAccountModal } from '../components/modals/frozenAccount/FrozenAccountModal';
 export { default as ProfileRatingModal } from '../components/modals/profileRating/ProfileRatingModal';
 export { default as DisableSharingAboutModal } from '../components/modals/disableSharing/DisableSharingAboutModal';
+export { default as ChecklistModal } from '../components/modals/checklist/ChecklistModal';
+export { default as MessagePreviewModal } from '../components/modals/messagePreview/MessagePreviewModal';
+export { default as TelegrumAiModal } from '../components/modals/telegrumAi/TelegrumAiModal';
+export {
+  default as TelegrumAiSettingsModal,
+} from '../components/modals/telegrumAi/TelegrumAiSettingsModal';
 export { default as AutoDeleteTimerModal } from '../components/modals/autoDeleteTimer/AutoDeleteTimerModal';
 export { default as SettingsConfirmationModal }
   from '../components/modals/settingsConfirmation/SettingsConfirmationModal';

@@ -7,7 +7,9 @@ Changes to the web client: runtime API credentials, custom accent color, app ico
 docked desktop layout, creating and managing bots in windows (`My Bots`), settings in their own window,
 switching photos with the mouse wheel, lighter default effects, four app designs (`src/util/designs.ts`,
 `src/styles/_designs.scss`), profile in a window or at the side, media tiles sized with Ctrl + wheel, one download folder
-with the path shown on each file, updates from GitHub releases, local folder tags, sending without Premium-only formatting instead of a dialog.
+with the path shown on each file, updates from GitHub releases, local folder tags, sending without Premium-only formatting instead of a dialog,
+AI tools (`ai.cjs`, `src/util/telegrumAi`), headings and lists on the selection toolbar, message preview,
+checklists kept as message text (`src/util/telegrumChecklist`), Russian and Uzbek texts (`src/assets/localization/telegrum.*.strings`).
 
 ## Build (Node 24, npm 12)
 

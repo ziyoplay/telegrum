@@ -43,6 +43,7 @@ import type {
   ThreadId,
 } from '../../types';
 import type { RegularLangKey } from '../../types/language';
+import type { TelegrumAiChatTool, TelegrumAiTextTool } from '../../util/telegrumAi/prompts';
 import type { ActiveRecording } from '../../util/voiceRecording';
 import type { MediaEditorResult } from '../ui/mediaEditor/MediaEditor';
 import type { RichEditorTooltipsConfig } from './tooltips/types';
@@ -235,6 +236,7 @@ import RecordModeMenu, { type RecordMode } from '../middle/composer/RecordModeMe
 import RoundVideoRecorder from '../middle/composer/RoundVideoRecorder';
 import SendAsMenu from '../middle/composer/SendAsMenu.async';
 import SymbolMenuButton from '../middle/composer/SymbolMenuButton';
+import TelegrumAiMenu from '../middle/composer/TelegrumAiMenu';
 import ToDoListModal from '../middle/composer/ToDoListModal.async';
 import VoiceLevelBars from '../middle/composer/VoiceLevelBars';
 import VoiceRecordBar from '../middle/composer/VoiceRecordBar';
@@ -594,6 +596,9 @@ const Composer = ({
     setIsRichInputExpanded,
     setSettingOption,
     openAiMessageEditorModal,
+    openTelegrumAiModal,
+    openMessagePreviewModal,
+    openChecklistModal,
     openStarsBalanceModal,
     setHiddenBotKeyboardId,
   } = getActions();
@@ -1199,19 +1204,33 @@ const Composer = ({
     if (!isInMessageList || !aiMessageEditorPendingResult) return;
 
     const {
-      content, shouldSendWithAttachments, shouldSend,
+      content, shouldSendWithAttachments, shouldSend, isUndo,
       chatId: resultChatId, threadId: resultThreadId,
     } = aiMessageEditorPendingResult;
 
     if (shouldSendWithAttachments) return;
     if (resultChatId !== chatId || resultThreadId !== threadId) return;
 
+    const previousMessage = richEditor.isEmpty() ? { blocks: [] } : richEditor.getValue();
+
     setAiMessageToSend(updateRichMessage(
       content.type === 'rich' ? content.richMessage : buildRichMessageFromFormatted(content.text), true,
     ));
 
-    if (!shouldSend) clearAiMessageEditorPendingResult();
-  }, [isInMessageList, aiMessageEditorPendingResult, chatId,
+    if (shouldSend) return;
+    clearAiMessageEditorPendingResult();
+    if (isUndo) return;
+    showNotification({
+      localId: 'aiResultApplied',
+      icon: 'ai',
+      message: { key: 'TelegrumAiApplied' },
+      actionText: { key: 'Undo' },
+      action: {
+        action: 'replaceInputContent',
+        payload: { chatId, threadId, content: { type: 'rich', richMessage: previousMessage }, isUndo: true },
+      },
+    });
+  }, [isInMessageList, aiMessageEditorPendingResult, chatId, richEditor,
     clearAiMessageEditorPendingResult, threadId, updateRichMessage]);
 
   const hasQuickReplies = Boolean(quickReplies && Object.keys(quickReplies).length);
@@ -2215,6 +2234,30 @@ const Composer = ({
       content: shouldUseRichApi ? { type: 'rich', richMessage: value }
         : { type: 'text', text: formattedText! },
     });
+  });
+
+  const handleAiTextToolSelect = useLastCallback((textTool: TelegrumAiTextTool) => {
+    const value = richEditor.getValue();
+    openTelegrumAiModal({
+      chatId,
+      threadId,
+      textTool,
+      isFromInput: true,
+      content: hasRichOnlyContent ? { type: 'rich', richMessage: value }
+        : { type: 'text', text: getRichInputAsFormatted(value)! },
+    });
+  });
+
+  const handleChecklistCreate = useLastCallback(() => {
+    openChecklistModal({ messageList: currentMessageList! });
+  });
+
+  const handlePreview = useLastCallback(() => {
+    openMessagePreviewModal({ richMessage: richEditor.getValue() });
+  });
+
+  const handleAiChatToolSelect = useLastCallback((chatTool: TelegrumAiChatTool) => {
+    openTelegrumAiModal({ chatId, threadId, chatTool });
   });
 
   const handleTodoListCreate = useLastCallback(() => {
@@ -3542,6 +3585,7 @@ const Composer = ({
               onFileSelect={isRichInputExpansionActive ? handleRichMediaSelect : handleFileSelect}
               onDateInsert={handleFormattedDateInsert}
               onTodoListCreate={handleTodoListCreate}
+              onChecklistCreate={isInMessageList && canSendPlainText ? handleChecklistCreate : undefined}
               isScheduled={isInScheduledList}
               attachBots={isInMessageList ? attachBots : undefined}
               canSendMoney={isInMessageList ? canSendMoney : undefined}
@@ -3601,20 +3645,6 @@ const Composer = ({
             disabled={isRichInputExpansionActive && hasRichMediaBlocking}
             onClick={isRichInputExpansionActive ? collapseRichInput : handleOpenRichInput}
           />
-          <Button
-            round
-            faded
-            size="smaller"
-            className={buildClassName(
-              'ai-composer-button',
-              (!shouldShowAiButton || isRichInputExpansionActive) && 'ai-composer-button-hidden',
-            )}
-            color="translucent"
-            ariaLabel={lang('AiMessageEditor')}
-            iconName="ai"
-            tabIndex={shouldShowAiButton && !isRichInputExpansionActive ? 0 : -1}
-            onClick={handleOpenAiEditor}
-          />
           <MessageInput
             ref={inputRef}
             id={inputId}
@@ -3634,6 +3664,7 @@ const Composer = ({
             onRichInputCollapse={collapseRichInput}
             onRichInputExpand={handleOpenRichInput}
             onOpenAiEditor={shouldShowAiButton ? handleOpenAiEditor : undefined}
+            onPreview={hasInputContent && isInMessageList ? handlePreview : undefined}
             onSend={onSend}
             onSuppressedFocus={closeSymbolMenu}
             onMediaEdit={handleRichMediaEdit}
@@ -3732,6 +3763,14 @@ const Composer = ({
                   </>
                 )}
               </Transition>
+              {!isComposerBlocked && !activeRecording && !hasAttachments && (
+                <TelegrumAiMenu
+                  hasText={hasInputContent && !hasRichMediaBlocking && !isAiRewriteActive}
+                  onTextToolSelect={handleAiTextToolSelect}
+                  onChatToolSelect={handleAiChatToolSelect}
+                  onEditorOpen={shouldShowAiButton ? handleOpenAiEditor : undefined}
+                />
+              )}
             </>
           )}
           {shouldRenderVoiceRecordBar && renderedRecording && (
@@ -3900,6 +3939,7 @@ const Composer = ({
           onSendSilent={!isChatWithSelf ? handleSendSilent : undefined}
           onSendSchedule={!isInScheduledList ? handleSendScheduled : undefined}
           onSendWhenOnline={handleSendWhenOnline}
+          onPreview={hasInputContent && isInMessageList ? handlePreview : undefined}
           onRemoveEffect={handleRemoveEffect}
           onSendAsWritten={willRewriteOnSend ? handleSendAsWritten : undefined}
           onTurnOffAiStyle={willRewriteOnSend ? handleTurnOffAiStyle : undefined}

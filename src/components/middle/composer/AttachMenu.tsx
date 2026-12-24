@@ -70,6 +70,7 @@ export type OwnProps = {
   onFileSelect: (files: File[], shouldSendAsFile?: boolean) => void;
   onDateInsert: (text: ApiFormattedText) => void;
   onTodoListCreate: NoneToVoidFunction;
+  onChecklistCreate?: NoneToVoidFunction;
   onRichInputExpand: NoneToVoidFunction;
   onMenuOpen: NoneToVoidFunction;
   onMenuClose: NoneToVoidFunction;
@@ -106,6 +107,7 @@ const AttachMenu = ({
   onMenuOpen,
   onMenuClose,
   onTodoListCreate,
+  onChecklistCreate,
   onRichInputExpand,
 }: OwnProps) => {
   const {
@@ -316,6 +318,9 @@ const AttachMenu = ({
             )}
             {canAttachToDoLists && !editingMessage && (
               <MenuItem icon="select" onClick={onTodoListCreate}>{lang('TitleToDoList')}</MenuItem>
+            )}
+            {onChecklistCreate && !editingMessage && (
+              <MenuItem icon="task-list" onClick={onChecklistCreate}>{lang('ChecklistMenuItem')}</MenuItem>
             )}
             {canInsertDate && !editingMessage && (
               <MenuItem icon="calendar" onClick={handleDateMenuClick}>{lang('GiftInfoDate')}</MenuItem>
