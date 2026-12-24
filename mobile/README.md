@@ -5,7 +5,7 @@ API keys, saving files, notifications, back button and the colors of the system 
 
 Put your keys in the git-ignored `../desktop/credentials.json` first, see `../desktop/README.md`.
 
-## Android (Android 10 and newer, Node 22+, JDK 21, Android SDK 37)
+## Android (Android 10 and newer, Node 24+, JDK 21, Android SDK 37)
 
 ```sh
 # in the root: npm install, then the web build command from desktop/README.md with BASE_URL=http://localhost/
@@ -15,6 +15,9 @@ cd android && ./gradlew assembleRelease   # app/build/outputs/apk/release
 
 The build is signed when `android/keystore.properties` (`storeFile`, `password`, `alias`) is there. Android installs an update only
 over an app with the same signature, so keep the key.
+
+Check a debug build on a phone or an emulator: `node smoke.mjs <file.apk> <folder for screenshots>`. GitHub does it for
+branches named `mobile-*` (`mobile-android.yml`).
 
 ## iPhone (iOS 17 and newer)
 

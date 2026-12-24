@@ -12,6 +12,7 @@ dev/perf/screenshot*
 .github/workflows/*
 !.github/workflows/package-and-publish.yml
 !.github/workflows/mobile-ios.yml
+!.github/workflows/mobile-android.yml
 
 dist/
 desktop/node_modules
@@ -22,3 +23,4 @@ mobile/node_modules
 mobile/www
 mobile/android/keystore.properties
 *.keystore
+mobile/ios/App/CapApp-SPM/symlinks
