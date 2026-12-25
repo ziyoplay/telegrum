@@ -34,6 +34,8 @@ export async function installNotifications(platform) {
           channelId: silent ? SILENT_CHANNEL : CHANNEL,
           threadIdentifier: tag,
           smallIcon: 'ic_notification',
+          // Otherwise the plugin first opens the alarm settings of Android, also for a notification to show at once
+          isExactNotification: false,
         }],
       }).catch(() => shown.delete(this.id));
     }
