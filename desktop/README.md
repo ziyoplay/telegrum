@@ -8,6 +8,7 @@ docked desktop layout, creating and managing bots in windows (`My Bots`), settin
 switching photos with the mouse wheel, lighter default effects, four app designs (`src/util/designs.ts`,
 `src/styles/_designs.scss`), profile in a window or at the side, media tiles sized with Ctrl + wheel, one download folder
 with the path shown on each file, a click on a downloaded file opens it, updates from GitHub releases, local folder tags, sending without Premium-only formatting instead of a dialog,
+higher priority for the window in use (`priority.cjs`), a local list of freezes (`freezes.cjs`, `%APPDATA%/telegrum/freezes.log`),
 AI tools (`ai.cjs`, `src/util/telegrumAi`), headings and lists on the selection toolbar, message preview,
 checklists kept as message text (`src/util/telegrumChecklist`), Russian and Uzbek texts (`src/assets/localization/telegrum.*.strings`).
 

@@ -163,6 +163,9 @@
 "SettingsHideAdsPremiumInfo" = "Telegram Premiumingizga kiradi. Bu hisob uchun barcha ilovalarda ishlaydi.";
 "ReleaseNotesTitle" = "Nimalar yangilandi";
 "ReleaseNotesText" = "Sizda Telegrum {version} oʻrnatilgan.";
+"ReleaseNote066Priority" = "Kompyuter band boʻlsa, ochiq Telegrum oynasi boshqa dasturlardan oldin ishlaydi va tezroq javob beradi.";
+"ReleaseNote066Log" = "Telegrum qotib qolsa, vaqti va sababini shu kompyuterdagi faylga yozadi. Chatlardan u yerga hech narsa tushmaydi.";
+"ReleaseNote066Stories" = "iPhone’da hikoyalar endi oʻzi ochilib ketmaydi.";
 "ReleaseNote065Phone" = "Telefonda ilova ekranga moslashadi: soat va klaviatura hech narsani yopmaydi, har bir dizaynning telefon koʻrinishi bor.";
 "ReleaseNote065Design" = "Ilova dizayni animatsiya bilan almashadi.";
 "ReleaseNote064Window" = "Har yangilanishdan keyin nima oʻzgargani shu oynada koʻrinadi. Uni Sozlamalarning pastidan qayta ochish mumkin.";

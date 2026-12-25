@@ -5477,6 +5477,9 @@
 "TelegrumFeatureChecklistsText" = "Assignees, deadlines, reminders and shared editing in groups. Only Telegrum shows the card, other apps show plain text.";
 "ReleaseNotesTitle" = "What's New";
 "ReleaseNotesText" = "You have Telegrum {version}.";
+"ReleaseNote066Priority" = "When the computer is busy, the open Telegrum window goes before the other apps, so it reacts faster.";
+"ReleaseNote066Log" = "If Telegrum freezes, it writes the time and the cause to a file on this computer. Nothing from your chats gets there.";
+"ReleaseNote066Stories" = "On iPhone, stories no longer open by themselves.";
 "ReleaseNote065Phone" = "On phones the app fits the screen: nothing hides under the clock or the keyboard, and every app design has a phone version.";
 "ReleaseNote065Design" = "The app design changes with an animation.";
 "ReleaseNote064Window" = "This window shows what changed after each update. Open it again at the bottom of Settings.";

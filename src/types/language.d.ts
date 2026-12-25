@@ -4107,6 +4107,9 @@ export interface LangPair {
   'TelegrumFeatureChecklists': undefined;
   'TelegrumFeatureChecklistsText': undefined;
   'ReleaseNotesTitle': undefined;
+  'ReleaseNote066Priority': undefined;
+  'ReleaseNote066Log': undefined;
+  'ReleaseNote066Stories': undefined;
   'ReleaseNote065Phone': undefined;
   'ReleaseNote065Design': undefined;
   'ReleaseNote064Window': undefined;

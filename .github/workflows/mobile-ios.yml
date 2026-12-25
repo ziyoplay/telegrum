@@ -86,6 +86,23 @@ jobs:
           setTimeout(() => document.activeElement.blur(), 50000);
           setTimeout(() => { document.querySelector('meta[name=theme-color]').content = '#212121'; }, 52000);
           setTimeout(() => report('end'), 56000);
+          // iOS shows a video over the whole screen when it starts by itself without `playsInline`
+          setTimeout(async () => {
+            const data = 'AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANhbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAC7gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAox0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAC7gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAu4AAAAAAABAAAAAAIEbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAeABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABr21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAW9zdGJsAAAAu3N0c2QAAAAAAAAAAQAAAKthdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFExhdmM2My4xLjEwMiBsaWJ4MjY0AAAAAAAAAAAAAAAAGP//AAAAMWF2Y0MBQsAK/+EAGGdCwAqmERCbARAAAAMAEAAAAwCg8SJhGAEABmjIQg8sgAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAAH1AAAAAAAAABhzdHRzAAAAAAAAAAEAAAAPAAAIAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAAPAAAAAQAAAFBzdHN6AAAAAAAAAAAAAAAPAAAAIwAAAAoAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAAFHN0Y28AAAAAAAAAAQAAA5EAAABhdWR0YQAAAFltZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAACxpbHN0AAAAJKl0b28AAAAcZGF0YQAAAAEAAAAATGF2ZjYzLjEuMTAyAAAACGZyZWUAAADEbWRhdAAAAB9liIICPiMUAAUk44AAkcxwABbWvvvrrrrrrrrrrrrwAAAABkGaHAR8IwAAAAdBmioBHwjAAAAAB0GaOwEfCMAAAAAHQZpJAEfCMAAAAAdBmllAR8IwAAAAB0GaaYBHwjAAAAAHQZp5wEfCMAAAAAdBmoiAEfCMAAAAB0GamJAR8IwAAAAHQZqooBHwjAAAAAdBmriwEfCMAAAAB0GayMAR8IwAAAAHQZrY0BDwjAAAAAdBmujgP8Iw';
+            const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'video/mp4' }));
+            for (const playsInline of [true, false]) {
+              const video = document.createElement('video');
+              let isFullscreen = false;
+              video.addEventListener('webkitbeginfullscreen', () => { isFullscreen = true; });
+              Object.assign(video, { preload: 'auto', src: url, muted: true, autoplay: true, playsInline });
+              video.style.display = 'none';
+              document.head.appendChild(video);
+              video.load();
+              await new Promise((resolve) => { setTimeout(resolve, 2500); });
+              console.log(`VIDEO playsInline=${playsInline} played=${video.currentTime > 0} fullscreen=${isFullscreen}`);
+              video.remove();
+            }
+          }, 70000);
           JS
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           DEVICE=$(xcrun simctl list devices available -j | node -e "
@@ -95,6 +112,7 @@ jobs:
           xcrun simctl install "$DEVICE" "$APP"
           xcrun simctl launch --console-pty "$DEVICE" uz.telegrum.mobile > "$RUNNER_TEMP/console.txt" 2>&1 &
           for step in start keyboard end; do sleep 23; xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screen-$step.png"; done
+          sleep 25
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
         if: always()
