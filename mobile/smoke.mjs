@@ -54,7 +54,7 @@ async function waitFor(run, message) {
 const checks = {
   async 'opens and connects to Telegram'(evaluate) {
     console.log(adb('shell', 'dumpsys', 'webviewupdate').match(/Current WebView package.*/)?.[0]);
-    assert.equal(await evaluate('window.isCompatTestPassed'), true);
+    await waitFor(() => evaluate('window.isCompatTestPassed'), 'the page');
     await waitFor(() => evaluate('Boolean(document.querySelector("#auth-qr-form canvas, #auth-qr-form svg, #sign-in-phone-number"))'), 'sign-in page');
     await pause(5000);
     screenshot('sign-in');
@@ -71,15 +71,13 @@ const checks = {
     })`);
     assert.equal(result.state, 'completed');
     assert.match(result.path, /^Download\/Telegrum\/[^/]*Hisobot 1\.pdf$/);
-    const saved = execFileSync('adb', ['exec-out', 'cat', `'/sdcard/${result.path}'`], { maxBuffer: 2 ** 26 });
+    const saved = execFileSync('adb', ['exec-out', `cat '/sdcard/${result.path}'`], { maxBuffer: 2 ** 26 });
     assert.equal(saved.length, 2500000);
     assert.ok(saved.every((byte, i) => byte === i % 251));
     assert.equal(await evaluate('window.telegrumMobile.openFile("Download/Telegrum/yoq.pdf")'), false);
     assert.equal(await evaluate(`window.telegrumMobile.openFile(${JSON.stringify(result.path)})`), true);
     await pause(3000);
     screenshot('opened-file');
-    adb('shell', 'am', 'start', '-n', `${APP}/.MainActivity`);
-    await pause(2000);
   },
   async 'stays connected in the background and shows a notification'(evaluate) {
     adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
@@ -92,8 +90,6 @@ const checks = {
     await pause(3000);
     screenshot('notification');
     adb('shell', 'cmd', 'statusbar', 'collapse');
-    adb('shell', 'am', 'start', '-n', `${APP}/.MainActivity`);
-    await pause(3000);
   },
   async 'keeps the text field above the keyboard'(evaluate) {
     const before = await evaluate('window.innerHeight');
@@ -119,6 +115,8 @@ const checks = {
 };
 
 mkdirSync(folder, { recursive: true });
+// The system UI of a slow emulator hangs at times, and its window covers the app
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
 adb('install', '-r', '-g', apk);
 adb('logcat', '-c');
 adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
@@ -126,6 +124,8 @@ let evaluate = await waitFor(connect, 'the web view');
 let failed = 0;
 for (const [name, check] of Object.entries(checks)) {
   try {
+    adb('shell', 'am', 'start', '-n', `${APP}/.MainActivity`);
+    await pause(3000);
     evaluate = await waitFor(connect, 'the web view');
     await check(evaluate);
     console.log(`ok    ${name}`);
