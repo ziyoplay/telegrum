@@ -174,6 +174,7 @@ const AttachmentModalItem = ({
                 src={trimStart ? `${attachment.blobUrl}#t=${trimStart}` : attachment.blobUrl}
                 autoPlay
                 muted
+                playsInline
                 loop={trimEnd === undefined}
                 disablePictureInPicture
               />

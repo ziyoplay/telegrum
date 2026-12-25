@@ -5479,6 +5479,7 @@
 "ReleaseNotesText" = "You have Telegrum {version}.";
 "ReleaseNote065Phone" = "On phones the app fits the screen: nothing hides under the clock or the keyboard, and every app design has a phone version.";
 "ReleaseNote065Design" = "The app design changes with an animation.";
+"ReleaseNote066Stories" = "On iPhone, stories no longer open by themselves.";
 "ReleaseNote064Window" = "This window shows what changed after each update. Open it again at the bottom of Settings.";
 "ReleaseNote063Open" = "Click a downloaded file to open the file itself, not its folder.";
 "ReleaseNote063Folder" = "To see the folder, click the small icon next to the path.";

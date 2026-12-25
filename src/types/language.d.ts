@@ -4109,6 +4109,7 @@ export interface LangPair {
   'ReleaseNotesTitle': undefined;
   'ReleaseNote065Phone': undefined;
   'ReleaseNote065Design': undefined;
+  'ReleaseNote066Stories': undefined;
   'ReleaseNote064Window': undefined;
   'ReleaseNote063Open': undefined;
   'ReleaseNote063Folder': undefined;
