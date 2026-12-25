@@ -29,7 +29,13 @@ async function connect() {
     waiting.get(id)?.(error ? { exceptionDetails: error } : result);
     waiting.delete(id);
   };
+  // Otherwise the script waits for an answer that never comes and ends without a log
+  socket.onclose = () => {
+    waiting.forEach((resolve) => resolve({ exceptionDetails: 'The page is gone' }));
+    waiting.clear();
+  };
   return async (expression) => {
+    if (socket.readyState !== WebSocket.OPEN) throw new Error('The page is gone');
     const id = ++lastId;
     const response = await new Promise((resolve) => {
       waiting.set(id, resolve);
@@ -132,6 +138,9 @@ for (const [name, check] of Object.entries(checks)) {
   } catch (err) {
     failed++;
     console.log(`FAIL  ${name}\n${err.stack}`);
+    console.log(adb('logcat', '-d', '-b', 'crash,events,main,system').split('\n')
+      .filter((line) => /am_(kill|crash|proc_died|anr|low_memory)|lowmemorykiller|Render process|FATAL|Fatal signal/.test(line))
+      .slice(-25).join('\n'));
     screenshot(`fail-${failed}`);
   }
 }
