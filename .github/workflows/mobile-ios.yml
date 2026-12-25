@@ -68,14 +68,33 @@ jobs:
             CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO build | tail -5
           APP="$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/App.app"
           # Not a real key: enough to connect to Telegram and to show the sign-in page
-          echo "window.telegrumCredentials = { apiId: 1, apiHash: '00000000000000000000000000000000' };" > "$APP/public/credentials.js"
+          # The page prints where it lies on the screen, then opens the keyboard and prints that again
+          cat > "$APP/public/credentials.js" <<'JS'
+          window.telegrumCredentials = { apiId: 1, apiHash: '00000000000000000000000000000000' };
+          const report = (step) => {
+            const probe = document.body.appendChild(document.createElement('div'));
+            probe.style.cssText = 'position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+            const { paddingTop, paddingBottom } = getComputedStyle(probe);
+            probe.remove();
+            console.log(`LAYOUT ${step} screen=${screen.height} page=${innerHeight} visible=${visualViewport.height} `
+              + `scroll=${scrollY} top=${paddingTop} bottom=${paddingBottom} `
+              + `color=${document.querySelector('meta[name=theme-color]').content}`);
+          };
+          setTimeout(() => report('start'), 20000);
+          setTimeout(() => document.querySelector('#sign-in-phone-number, input')?.focus(), 30000);
+          setTimeout(() => report('keyboard'), 36000);
+          setTimeout(() => document.activeElement.blur(), 50000);
+          setTimeout(() => { document.querySelector('meta[name=theme-color]').content = '#212121'; }, 52000);
+          setTimeout(() => report('end'), 56000);
+          JS
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           DEVICE=$(xcrun simctl list devices available -j | node -e "
             const { devices } = JSON.parse(require('fs').readFileSync(0));
             console.log(Object.values(devices).flat().filter((d) => d.name.startsWith('iPhone')).pop().udid)")
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$APP"
           xcrun simctl launch --console-pty "$DEVICE" uz.telegrum.mobile > "$RUNNER_TEMP/console.txt" 2>&1 &
-          for second in 15 45; do sleep 25; xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screen-$second.png"; done
+          for step in start keyboard end; do sleep 23; xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screen-$step.png"; done
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
         if: always()

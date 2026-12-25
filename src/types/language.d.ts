@@ -3996,6 +3996,7 @@ export interface LangPair {
   'PremiumFormattingHasMedia': undefined;
   'SettingsDesign': undefined;
   'SettingsDesignDesktop': undefined;
+  'SettingsDesignStandard': undefined;
   'SettingsDesignClassic': undefined;
   'SettingsDesignCards': undefined;
   'SettingsDesignMinimal': undefined;
@@ -4106,6 +4107,8 @@ export interface LangPair {
   'TelegrumFeatureChecklists': undefined;
   'TelegrumFeatureChecklistsText': undefined;
   'ReleaseNotesTitle': undefined;
+  'ReleaseNote065Phone': undefined;
+  'ReleaseNote065Design': undefined;
   'ReleaseNote064Window': undefined;
   'ReleaseNote063Open': undefined;
   'ReleaseNote063Folder': undefined;

@@ -9,7 +9,7 @@ const DECORATIVE_COLOR_PROPERTIES = new Set(['--color-default-shadow', '--color-
 const REGISTERED_COLOR_PROPERTIES = new Set<string>();
 
 type ThemeColorOverrides = Record<string, string>;
-type BrowserThemeColors = { top: string; bottom: string };
+type BrowserThemeColors = { top: string; bottom: string } | 'secondary';
 type ThemeStyleState = {
   variables: ThemeColorOverrides;
   transition: string;
@@ -22,6 +22,7 @@ const THEME_STYLE_STATES = new WeakMap<HTMLElement, ThemeStyleState>();
 let isInitialized = false;
 let browserThemeColors: BrowserThemeColors | undefined;
 let baseBrowserColor = '#ffffff';
+let secondaryBrowserColor = '#f4f4f5';
 
 export default function switchTheme(
   theme: ThemeKey,
@@ -40,6 +41,7 @@ export default function switchTheme(
     root.classList.toggle('theme-light', !isDarkTheme);
     root.classList.toggle('theme-dark', isDarkTheme);
     baseBrowserColor = overrides['--color-background'] || colors['--color-background'];
+    secondaryBrowserColor = overrides['--color-background-secondary'] || colors['--color-background-secondary'];
     applyBrowserThemeColors();
     isInitialized = true;
   });
@@ -52,16 +54,18 @@ export function updateBrowserThemeColors(colors?: BrowserThemeColors) {
 
 function applyBrowserThemeColors() {
   const root = document.documentElement;
-  root.classList.toggle('has-browser-colors', Boolean(browserThemeColors));
-  if (browserThemeColors) {
-    root.style.setProperty('--browser-top-color', browserThemeColors.top);
-    root.style.setProperty('--browser-bottom-color', browserThemeColors.bottom);
+  const browserColors = browserThemeColors === 'secondary'
+    ? { top: secondaryBrowserColor, bottom: secondaryBrowserColor } : browserThemeColors;
+  root.classList.toggle('has-browser-colors', Boolean(browserColors));
+  if (browserColors) {
+    root.style.setProperty('--browser-top-color', browserColors.top);
+    root.style.setProperty('--browser-bottom-color', browserColors.bottom);
   } else {
     root.style.removeProperty('--browser-top-color');
     root.style.removeProperty('--browser-bottom-color');
   }
   const themeColorTag = document.querySelector('meta[name="theme-color"]');
-  themeColorTag?.setAttribute('content', browserThemeColors?.top || baseBrowserColor);
+  themeColorTag?.setAttribute('content', browserColors?.top || baseBrowserColor);
 }
 
 export function applyThemeStyle(

@@ -132,7 +132,7 @@
 "NotificationsPreviewName" = "Имя";
 "NotificationsPreviewText" = "Текст";
 "NotificationsPreviewSample" = "В Токио уже утро 😎";
-"NotificationsPreviewInfo" = "Что показывает уведомление на этом компьютере";
+"NotificationsPreviewInfo" = "Что показывает уведомление на этом устройстве";
 "NotificationsFromChats" = "Уведомления из чатов";
 "NotificationsOn" = "Вкл.";
 "NotificationsOff" = "Выкл.";
@@ -148,14 +148,15 @@
 "PremiumFormattingHasMedia" = "Для фото и файлов внутри текста нужен Telegram Premium. Отправьте их вложениями.";
 "SettingsDesign" = "Дизайн приложения";
 "SettingsDesignDesktop" = "Десктоп";
+"SettingsDesignStandard" = "Обычный";
 "SettingsDesignClassic" = "Стекло (0.1)";
 "SettingsDesignCards" = "Карточки";
 "SettingsDesignMinimal" = "Минимальный";
-"SettingsDesignInfo" = "Стеклянный дизайн размывает фон, поэтому на слабых компьютерах он медленнее";
+"SettingsDesignInfo" = "Стеклянный дизайн размывает фон, поэтому на слабых устройствах он медленнее";
 "FolderLabelTitle" = "Тег папки";
 "FolderLabelPlaceholder" = "Тег, например: работа";
 "FolderLabelColor" = "Цвет {number}";
-"FolderLabelInfo" = "Тег виден рядом с названием папки только в этом приложении на этом компьютере. Telegram Premium не нужен";
+"FolderLabelInfo" = "Тег виден рядом с названием папки только в этом приложении на этом устройстве. Telegram Premium не нужен";
 "DesktopUpdateCheck" = "Проверить обновления";
 "DesktopUpdateRestart" = "Перезапустить и обновить до {version}";
 "DesktopUpdateProgress" = "Загрузка обновления: {percent}%";
@@ -168,6 +169,8 @@
 "SettingsHideAdsPremiumInfo" = "Входит в ваш Telegram Premium. Действует для этого аккаунта во всех приложениях.";
 "ReleaseNotesTitle" = "Что нового";
 "ReleaseNotesText" = "У вас Telegrum {version}.";
+"ReleaseNote065Phone" = "На телефоне приложение подстраивается под экран: часы и клавиатура ничего не закрывают, а у каждого дизайна есть вид для телефона.";
+"ReleaseNote065Design" = "Дизайн приложения меняется с анимацией.";
 "ReleaseNote064Window" = "После каждого обновления это окно показывает, что изменилось. Открыть его снова можно внизу настроек.";
 "ReleaseNote063Open" = "По нажатию на загруженный файл открывается сам файл, а не папка.";
 "ReleaseNote063Folder" = "Чтобы открыть папку, нажмите маленький значок рядом с путём.";

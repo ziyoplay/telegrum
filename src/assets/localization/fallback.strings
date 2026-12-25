@@ -5340,7 +5340,7 @@
 "NotificationsPreviewName" = "Name";
 "NotificationsPreviewText" = "Text";
 "NotificationsPreviewSample" = "It's morning in Tokyo 😎";
-"NotificationsPreviewInfo" = "What a notification on this computer shows";
+"NotificationsPreviewInfo" = "What a notification on this device shows";
 "NotificationsFromChats" = "Notifications from Chats";
 "NotificationsOn" = "On";
 "NotificationsOff" = "Off";
@@ -5354,14 +5354,15 @@
 "PremiumFormattingHasMedia" = "Photos and files inside the text need Telegram Premium. Send them as attachments instead.";
 "SettingsDesign" = "App Design";
 "SettingsDesignDesktop" = "Desktop";
+"SettingsDesignStandard" = "Standard";
 "SettingsDesignClassic" = "Glass (0.1)";
 "SettingsDesignCards" = "Cards";
 "SettingsDesignMinimal" = "Minimal";
-"SettingsDesignInfo" = "The glass design blurs what is behind it, so it is slower on weak computers";
+"SettingsDesignInfo" = "The glass design blurs what is behind it, so it is slower on weak devices";
 "FolderLabelTitle" = "Folder Tag";
 "FolderLabelPlaceholder" = "Tag, for example: work";
 "FolderLabelColor" = "Color {number}";
-"FolderLabelInfo" = "The tag is shown next to the folder name, only in this app on this computer. Telegram Premium is not needed";
+"FolderLabelInfo" = "The tag is shown next to the folder name, only in this app on this device. Telegram Premium is not needed";
 "TelegrumFeatureDownloads" = "Downloads";
 "TelegrumFeatureDownloadsText" = "Files go to one folder, and the message shows where each file is. Click the path to open the file.";
 "DesktopUpdateCheck" = "Check for Updates";
@@ -5476,6 +5477,8 @@
 "TelegrumFeatureChecklistsText" = "Assignees, deadlines, reminders and shared editing in groups. Only Telegrum shows the card, other apps show plain text.";
 "ReleaseNotesTitle" = "What's New";
 "ReleaseNotesText" = "You have Telegrum {version}.";
+"ReleaseNote065Phone" = "On phones the app fits the screen: nothing hides under the clock or the keyboard, and every app design has a phone version.";
+"ReleaseNote065Design" = "The app design changes with an animation.";
 "ReleaseNote064Window" = "This window shows what changed after each update. Open it again at the bottom of Settings.";
 "ReleaseNote063Open" = "Click a downloaded file to open the file itself, not its folder.";
 "ReleaseNote063Folder" = "To see the folder, click the small icon next to the path.";

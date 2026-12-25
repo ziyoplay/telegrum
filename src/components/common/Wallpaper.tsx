@@ -18,6 +18,8 @@ import useChatBackground from '../../hooks/useChatBackground';
 
 import backgroundStyles from '../../styles/_patternBackground.module.scss';
 
+export type BrowserColorMode = 'wallpaper' | 'surface' | 'secondary' | 'black';
+
 type OwnProps = {
   children?: TeactNode;
   containerRef?: ElementRef<HTMLDivElement>;
@@ -31,7 +33,7 @@ type OwnProps = {
   // Previews don't animate: draw the same gradient once on a 2D canvas instead of a live WebGL renderer.
   isStatic?: boolean;
   backgroundMode?: 'default' | 'lockScreen';
-  browserColorMode?: 'wallpaper' | 'surface';
+  browserColorMode?: BrowserColorMode;
   shouldExtendChatWallpaper?: boolean;
   withSnapshot?: boolean;
   chatId?: string;
@@ -105,7 +107,9 @@ const Wallpaper = ({
   useLayoutEffect(() => {
     if (!browserColorMode) return undefined;
 
-    updateBrowserThemeColors(browserTopColor ? { top: browserTopColor, bottom: browserBottomColor! } : undefined);
+    updateBrowserThemeColors(browserColorMode === 'secondary' ? 'secondary'
+      : browserColorMode === 'black' ? { top: '#000000', bottom: '#000000' }
+        : browserTopColor ? { top: browserTopColor, bottom: browserBottomColor! } : undefined);
     return () => updateBrowserThemeColors();
   }, [browserColorMode, browserTopColor, browserBottomColor]);
 

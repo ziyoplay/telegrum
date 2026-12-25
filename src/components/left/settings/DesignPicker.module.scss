@@ -132,6 +132,41 @@
   }
 }
 
+// Small phones instead of small windows
+@media (max-width: 600px) {
+  .root {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .item {
+    min-width: 0;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .preview {
+    flex-direction: column;
+    height: 8.5rem;
+    border-radius: 0.875rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .list {
+    width: auto;
+    margin: 0 !important;
+    padding: 0.625rem 0.5rem;
+  }
+
+  .middle {
+    padding: 0.5rem 0.375rem;
+  }
+}
+
 .minimal {
   .sidebar,
   .middle {
@@ -140,6 +175,11 @@
 
   .list {
     border-inline: 1px solid var(--color-borders);
+
+    @media (max-width: 600px) {
+      border-block-end: 1px solid var(--color-borders);
+      border-inline: 0;
+    }
   }
 
   .chat,

@@ -5,9 +5,12 @@ import type { AppDesign, PerformanceType } from '../../../types';
 import type { RegularLangKey } from '../../../types/language';
 
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
+import { VTT_DESIGN } from '../../../util/animations/viewTransitionTypes';
 import buildClassName from '../../../util/buildClassName';
-import { DEFAULT_DESIGN, DESIGNS } from '../../../util/designs';
+import { DEFAULT_DESIGN, DESIGNS, waitForDesign } from '../../../util/designs';
 
+import { useViewTransition } from '../../../hooks/animations/useViewTransition';
+import useAppLayout from '../../../hooks/useAppLayout';
 import useLang from '../../../hooks/useLang';
 
 import Island, { IslandDescription, IslandTitle } from '../../gili/layout/Island';
@@ -26,17 +29,39 @@ const TITLE_KEYS: Record<AppDesign, RegularLangKey> = {
   minimal: 'SettingsDesignMinimal',
 };
 
+const REVEAL_DURATION = 500;
+
 const DesignPicker = ({ design, performance }: StateProps) => {
   const { setSharedSettingOption } = getActions();
   const lang = useLang();
+  const { isMobile } = useAppLayout();
+  const { startViewTransition } = useViewTransition();
 
-  function handleSelect(newDesign: AppDesign) {
+  function handleSelect(newDesign: AppDesign, element: HTMLElement) {
     if (newDesign === design) return;
-    setSharedSettingOption({
-      design: newDesign,
-      // The glass belongs to the look of the first version, the others are drawn for opaque surfaces
-      performance: { ...performance, glassEffect: newDesign === 'classic' },
-      wasAnimationLevelSetManually: true,
+
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    startViewTransition(VTT_DESIGN, () => {
+      setSharedSettingOption({
+        design: newDesign,
+        // The glass belongs to the look of the first version, the others are drawn for opaque surfaces
+        performance: { ...performance, glassEffect: newDesign === 'classic' },
+        wasAnimationLevelSetManually: true,
+      }, { forceOnHeavyAnimation: true });
+      return waitForDesign(newDesign);
+    }, undefined, () => {
+      // The new look grows out of the chosen preview
+      document.documentElement.animate({
+        clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+      }, {
+        duration: REVEAL_DURATION,
+        easing: 'ease-in-out',
+        pseudoElement: '::view-transition-new(root)',
+      });
     });
   }
 
@@ -51,7 +76,7 @@ const DesignPicker = ({ design, performance }: StateProps) => {
               type="button"
               className={buildClassName(styles.item, name === design && styles.selected)}
               aria-pressed={name === design}
-              onClick={() => handleSelect(name)}
+              onClick={(e) => handleSelect(name, e.currentTarget)}
             >
               <span className={buildClassName(styles.preview, styles[name])} aria-hidden>
                 <span className={styles.sidebar} />
@@ -65,7 +90,7 @@ const DesignPicker = ({ design, performance }: StateProps) => {
                   <span className={buildClassName(styles.message, styles.own)} />
                 </span>
               </span>
-              {lang(TITLE_KEYS[name])}
+              {lang(isMobile && name === 'desktop' ? 'SettingsDesignStandard' : TITLE_KEYS[name])}
             </button>
           ))}
         </div>

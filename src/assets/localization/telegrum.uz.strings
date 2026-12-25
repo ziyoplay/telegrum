@@ -128,7 +128,7 @@
 "NotificationsPreviewName" = "Ism";
 "NotificationsPreviewText" = "Matn";
 "NotificationsPreviewSample" = "Tokioda tong otdi 😎";
-"NotificationsPreviewInfo" = "Bu kompyuterda bildirishnoma nimani koʻrsatadi";
+"NotificationsPreviewInfo" = "Bu qurilmada bildirishnoma nimani koʻrsatadi";
 "NotificationsFromChats" = "Chatlardan bildirishnomalar";
 "NotificationsOn" = "Yoqilgan";
 "NotificationsOff" = "Oʻchirilgan";
@@ -142,14 +142,15 @@
 "PremiumFormattingHasMedia" = "Matn ichidagi rasm va fayllarga Telegram Premium kerak. Ularni ilova qilib yuboring.";
 "SettingsDesign" = "Ilova dizayni";
 "SettingsDesignDesktop" = "Desktop";
+"SettingsDesignStandard" = "Standart";
 "SettingsDesignClassic" = "Shisha (0.1)";
 "SettingsDesignCards" = "Kartalar";
 "SettingsDesignMinimal" = "Minimal";
-"SettingsDesignInfo" = "Shisha dizayn orqa fonni xiralashtiradi, shuning uchun kuchsiz kompyuterlarda sekinroq";
+"SettingsDesignInfo" = "Shisha dizayn orqa fonni xiralashtiradi, shuning uchun kuchsiz qurilmalarda sekinroq";
 "FolderLabelTitle" = "Jild tegi";
 "FolderLabelPlaceholder" = "Teg, masalan: ish";
 "FolderLabelColor" = "{number}-rang";
-"FolderLabelInfo" = "Teg jild nomi yonida faqat shu kompyuterdagi shu ilovada koʻrinadi. Telegram Premium kerak emas";
+"FolderLabelInfo" = "Teg jild nomi yonida faqat shu qurilmadagi shu ilovada koʻrinadi. Telegram Premium kerak emas";
 "DesktopUpdateCheck" = "Yangilanishni tekshirish";
 "DesktopUpdateRestart" = "Qayta ishga tushirib, {version} ga yangilash";
 "DesktopUpdateProgress" = "Yangilanish yuklanmoqda: {percent}%";
@@ -162,6 +163,8 @@
 "SettingsHideAdsPremiumInfo" = "Telegram Premiumingizga kiradi. Bu hisob uchun barcha ilovalarda ishlaydi.";
 "ReleaseNotesTitle" = "Nimalar yangilandi";
 "ReleaseNotesText" = "Sizda Telegrum {version} oʻrnatilgan.";
+"ReleaseNote065Phone" = "Telefonda ilova ekranga moslashadi: soat va klaviatura hech narsani yopmaydi, har bir dizaynning telefon koʻrinishi bor.";
+"ReleaseNote065Design" = "Ilova dizayni animatsiya bilan almashadi.";
 "ReleaseNote064Window" = "Har yangilanishdan keyin nima oʻzgargani shu oynada koʻrinadi. Uni Sozlamalarning pastidan qayta ochish mumkin.";
 "ReleaseNote063Open" = "Yuklangan faylni bossangiz, jild emas, faylning oʻzi ochiladi.";
 "ReleaseNote063Folder" = "Jildni koʻrish uchun yoʻl yonidagi kichik belgini bosing.";
