@@ -102,6 +102,7 @@ import { useViewTransition } from '../../hooks/animations/useViewTransition';
 import { useVtn } from '../../hooks/animations/useVtn.ts';
 import usePeerStoriesPolling from '../../hooks/polling/usePeerStoriesPolling';
 import useTopOverscroll from '../../hooks/scroll/useTopOverscroll.tsx';
+import useAppLayout from '../../hooks/useAppLayout';
 import useCurrentOrPrev from '../../hooks/useCurrentOrPrev';
 import useEffectWithPrevDeps from '../../hooks/useEffectWithPrevDeps';
 import useFlag from '../../hooks/useFlag';
@@ -135,6 +136,7 @@ import Island from '../gili/layout/Island';
 import Row, { RowDividerInset } from '../gili/layout/Row';
 import Surface from '../gili/layout/Surface';
 import ChatList from '../left/main/ChatList';
+import HeaderActions from '../middle/HeaderActions';
 import MediaStory from '../story/MediaStory';
 import Button from '../ui/Button';
 import FloatingActionButton from '../ui/FloatingActionButton';
@@ -392,6 +394,7 @@ const Profile = ({
   const shouldSkipTransitionRef = useRef(false);
 
   const lang = useLang();
+  const { isPhoneUi } = useAppLayout();
 
   const [isGiftTransitionEnabled, enableGiftTransition, disableGiftTransition] = useFlag();
 
@@ -1477,6 +1480,9 @@ const Profile = ({
           isForMonoforum={Boolean(monoforumChannel)}
           onExpand={handleExpandProfile}
         />
+        {isPhoneUi && !isOwnProfile && !isSavedDialog && !isTopicInfo && (
+          <HeaderActions chatId={profileId} threadId={MAIN_THREAD_ID} messageListType="thread" isMobile isInProfile />
+        )}
         {linkedCommunity && (
           <Island className={styles.linkedCommunityIsland}>
             <Row
@@ -1582,7 +1588,7 @@ const Profile = ({
                 : resolveTransitionName('slideOptimized', animationLevel, undefined, lang.isRtl)}
               activeKey={activeKey}
               renderCount={tabs.length}
-              className="shared-media-transition"
+              className={buildClassName('shared-media-transition', !isFirstTab && 'no-swipe-back')}
               contentSelector={shouldUseTransitionForContent ? NESTED_CONTENT_SELECTOR : undefined}
             >
               {renderContent()}

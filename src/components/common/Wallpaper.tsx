@@ -125,6 +125,7 @@ const Wallpaper = ({
       <div
         className={buildClassName(backgroundStyles.frame, shouldExtendWallpaper && backgroundStyles.chatWallpaperFrame)}
         style={background.backgroundStyle}
+        data-chat-background={id === 'Main' || undefined}
       >
         <div
           className={buildClassName(background.backgroundClassNames,

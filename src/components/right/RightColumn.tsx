@@ -21,6 +21,7 @@ import buildClassName from '../../util/buildClassName';
 import captureEscKeyListener from '../../util/captureEscKeyListener';
 import { resolveTransitionName } from '../../util/resolveTransitionName.ts';
 
+import { getIsPhoneUi } from '../../hooks/useAppLayout';
 import useCurrentOrPrev from '../../hooks/useCurrentOrPrev';
 import useFlag from '../../hooks/useFlag';
 import useHistoryBack from '../../hooks/useHistoryBack';
@@ -87,6 +88,8 @@ const RightColumn: FC<OwnProps & StateProps> = ({
   hasProfileBackground,
 }) => {
   const {
+    openChat,
+    disableHistoryAnimations,
     toggleChatInfo,
     toggleManagement,
     closePollResults,
@@ -200,6 +203,11 @@ const RightColumn: FC<OwnProps & StateProps> = ({
         if (isScrolledDown && shouldScrollUp && !isSavedMessages) {
           setProfileState(ProfileState.Profile);
           break;
+        }
+        // On phones the own profile opens from the settings and goes back to them, not to the chat under it
+        if (getIsPhoneUi() && isOwnProfile) {
+          disableHistoryAnimations();
+          openChat({ id: undefined });
         }
         toggleChatInfo({ force: false }, { forceSyncOnIOs: true });
         break;

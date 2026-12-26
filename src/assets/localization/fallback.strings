@@ -5477,9 +5477,11 @@
 "TelegrumFeatureChecklistsText" = "Assignees, deadlines, reminders and shared editing in groups. Only Telegrum shows the card, other apps show plain text.";
 "ReleaseNotesTitle" = "What's New";
 "ReleaseNotesText" = "You have Telegrum {version}.";
+"ReleaseNote066Priority" = "When the computer is busy, the open Telegrum window goes before the other apps, so it reacts faster.";
+"ReleaseNote066Log" = "If Telegrum freezes, it writes the time and the cause to a file on this computer. Nothing from your chats gets there.";
+"ReleaseNote066Stories" = "On iPhone, stories no longer open by themselves.";
 "ReleaseNote065Phone" = "On phones the app fits the screen: nothing hides under the clock or the keyboard, and every app design has a phone version.";
 "ReleaseNote065Design" = "The app design changes with an animation.";
-"ReleaseNote066Stories" = "On iPhone, stories no longer open by themselves.";
 "ReleaseNote064Window" = "This window shows what changed after each update. Open it again at the bottom of Settings.";
 "ReleaseNote063Open" = "Click a downloaded file to open the file itself, not its folder.";
 "ReleaseNote063Folder" = "To see the folder, click the small icon next to the path.";
@@ -5490,3 +5492,14 @@
 "ReleaseNote060Formatting" = "The panel over selected text has headings, lists and quotes.";
 "ReleaseNote060Checklists" = "Checklists with assignees and deadlines work without Premium.";
 "ReleaseNote064Status" = "Settings show the update status, and Telegrum checks again when you reconnect.";
+"PhoneRead" = "Read";
+"PhoneUnread" = "Unread";
+"PhonePin" = "Pin";
+"PhoneUnpin" = "Unpin";
+"PhoneCallsMissed" = "Missed";
+"PhoneNoCalls" = "You have no recent calls.";
+"PhoneRecentCalls" = "Recent Calls";
+"PhoneDeleteChatsTitle" = "Delete Chats";
+"PhoneDeleteChatsText" = "The selected chats will be deleted for you, and you will leave the selected groups and channels. This can’t be undone.";
+"ReleaseNote067Phone" = "On phones, Telegrum now looks and works like Telegram for iPhone: tabs at the bottom, a Calls screen, new settings, chat and list screens.";
+"ReleaseNote067Gestures" = "Swipe right to go back from a chat. Swipe a chat in the list to read, pin, mute, delete or archive it.";

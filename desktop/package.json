@@ -1,7 +1,7 @@
 {
   "name": "telegrum",
   "productName": "Telegrum",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "Telegrum, an unofficial client that uses the Telegram API",
   "author": "Telegrum",
   "license": "GPL-3.0-or-later",

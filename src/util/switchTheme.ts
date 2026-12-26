@@ -2,6 +2,7 @@ import type { ThemeKey } from '../types';
 
 import { getPhase, requestMeasure, requestMutation } from '../lib/fasterdom/fasterdom';
 import themeColors from '../styles/themes.json';
+import { buildPhoneSurfaces, IS_PHONE_PALETTE } from './phoneColors';
 
 export const THEME_SWITCH_DURATION_MS = 200;
 const MESSAGE_DURATION_PROPERTY = '--message-color-transition-duration';
@@ -36,11 +37,16 @@ export default function switchTheme(
     property, values[isDarkTheme ? 1 : 0],
   ]));
 
+  if (IS_PHONE_PALETTE) {
+    Object.assign(colors, buildPhoneSurfaces(overrides['--color-background'] || colors['--color-background']));
+  }
+
   applyThemeStyle(root, { ...colors, ...overrides }, isInitialized && withAnimation, shouldSnapMessageColors);
   requestMutation(() => {
     root.classList.toggle('theme-light', !isDarkTheme);
     root.classList.toggle('theme-dark', isDarkTheme);
-    baseBrowserColor = overrides['--color-background'] || colors['--color-background'];
+    baseBrowserColor = colors['--phone-list-background']
+      || overrides['--color-background'] || colors['--color-background'];
     secondaryBrowserColor = overrides['--color-background-secondary'] || colors['--color-background-secondary'];
     applyBrowserThemeColors();
     isInitialized = true;

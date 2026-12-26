@@ -357,6 +357,7 @@ export enum LeftColumnContent {
   NewGroupStep1,
   NewGroupStep2,
   News,
+  Calls,
 }
 
 export enum GlobalSearchContent {

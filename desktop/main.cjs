@@ -6,6 +6,8 @@ const path = require('path');
 const { createAi } = require('./ai.cjs');
 const { APP_ICONS, parseCredentials, readConfig } = require('./config.cjs');
 const { isProgram, trackDownloads } = require('./downloads.cjs');
+const { createFreezeLog } = require('./freezes.cjs');
+const { trackPriority } = require('./priority.cjs');
 const { createServer } = require('./server.cjs');
 const { createUpdates } = require('./updates.cjs');
 
@@ -199,8 +201,14 @@ if (app.requestSingleInstanceLock()) {
     window.focus();
   });
   app.on('window-all-closed', () => app.quit());
+  trackPriority(app);
 
   void app.whenReady().then(() => {
+    const freezeLog = createFreezeLog(path.join(app.getPath('userData'), 'freezes.log'));
+    ipcMain.on('freeze', (event, freeze) => {
+      if (event.senderFrame?.origin === ORIGIN) freezeLog.addFromPage(freeze);
+    });
+
     session.defaultSession.setPermissionRequestHandler((_contents, permission, callback, details) => {
       callback(getOrigin(details.requestingUrl) === ORIGIN && ALLOWED_PERMISSIONS.has(permission));
     });

@@ -4,7 +4,7 @@ import {
 import { getActions, withGlobal } from '../../global';
 
 import type {
-  ApiChat, ApiSticker, ApiTypingStatus,
+  ApiChat, ApiPeer, ApiSticker, ApiTypingStatus,
 } from '../../api/types';
 import type { GlobalState } from '../../global/types';
 import type { Signal } from '../../util/signals';
@@ -48,7 +48,9 @@ import useModuleLoader from '../../hooks/useModuleLoader';
 import usePreviousDeprecated from '../../hooks/usePreviousDeprecated';
 import useWindowSize from '../../hooks/window/useWindowSize';
 
+import Avatar from '../common/Avatar';
 import GroupChatInfo from '../common/GroupChatInfo';
+import Icon from '../common/icons/Icon';
 import PrivateChatInfo from '../common/PrivateChatInfo';
 import UnreadCounter from '../common/UnreadCounter';
 import Button from '../ui/Button';
@@ -74,6 +76,7 @@ type OwnProps = {
 
 type StateProps = {
   chat?: ApiChat;
+  peer?: ApiPeer;
   isSavedDialog?: boolean;
   typingStatusByPeerId?: Record<string, ApiTypingStatus>;
   isSelectModeActive?: boolean;
@@ -100,6 +103,7 @@ const MiddleHeader = ({
   isSelectModeActive,
   isLeftColumnShown,
   chat,
+  peer,
   messagesCount,
   isComments,
   isChatWithSelf,
@@ -131,7 +135,10 @@ const MiddleHeader = ({
   const lang = useLang();
 
   const isBackButtonActiveRef = useRef(true);
-  const { isTablet } = useAppLayout();
+  const { isTablet, isPhoneUi } = useAppLayout();
+  // As in Telegram for iPhone, the avatar on the right opens the profile, and the actions of the chat are there
+  const isProfileInHeader = isPhoneUi && Boolean(peer) && messageListType === 'thread' && !isSelectModeActive
+    && threadId === MAIN_THREAD_ID && !isChatWithSelf && !chat?.isMonoforum;
 
   const { width: windowWidth } = useWindowSize();
 
@@ -370,7 +377,8 @@ const MiddleHeader = ({
           testId="chat-back"
           ariaLabel={lang(asClose ? 'Close' : 'Back')}
         >
-          <div className={buildClassName('animated-close-icon', !asClose && 'state-back')} />
+          {isPhoneUi && !asClose ? <Icon name="previous" />
+            : <div className={buildClassName('animated-close-icon', !asClose && 'state-back')} />}
         </Button>
         {withUnreadCounter && <UnreadCounter />}
       </div>
@@ -379,7 +387,11 @@ const MiddleHeader = ({
 
   return (
     <div
-      className={buildClassName('MiddleHeader', isMiddleSearchActive && isMiddleSearchLoaded && 'search-active')}
+      className={buildClassName(
+        'MiddleHeader',
+        isMiddleSearchActive && isMiddleSearchLoaded && 'search-active',
+        isProfileInHeader && 'with-phone-avatar',
+      )}
       ref={componentRef}
       data-tauri-drag-region={IS_TAURI && IS_MAC_OS ? true : undefined}
     >
@@ -397,7 +409,13 @@ const MiddleHeader = ({
           threadId={threadId}
           messageListType={messageListType}
           isMobile={isMobile}
+          noMenuButton={isProfileInHeader}
         />
+        {isProfileInHeader && (
+          <div className="phone-header-avatar" data-testid="chat-header-avatar" onClick={handleOpenChat}>
+            <Avatar peer={peer} size="medium" />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -438,6 +456,7 @@ export default memo(withGlobal<OwnProps>(
       isRightColumnShown: selectIsRightColumnShown(global, isMobile),
       isSelectModeActive: selectIsInSelectMode(global),
       chat,
+      peer,
       messagesCount,
       isChatWithSelf: selectIsChatWithSelf(global, chatId),
       shouldSkipHistoryAnimations,

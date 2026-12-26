@@ -21,3 +21,16 @@ if (config) {
     onDownloadDone: (callback) => ipcRenderer.on('download-done', (_event, download) => callback(download)),
   });
 }
+
+// Long frames, for the list of freezes
+new PerformanceObserver((list) => {
+  list.getEntries().filter(({ duration }) => duration > 1000).forEach(({ duration, blockingDuration, scripts }) => {
+    ipcRenderer.send('freeze', {
+      duration,
+      blocking: blockingDuration,
+      scripts: scripts.map((script) => [
+        script.sourceURL.split('/').pop(), script.sourceFunctionName || script.invokerType, Math.round(script.duration),
+      ].join(' ')),
+    });
+  });
+}).observe({ type: 'long-animation-frame' });

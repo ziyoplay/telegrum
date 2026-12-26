@@ -10,7 +10,7 @@ import { getActions, getGlobal, withGlobal } from '../../global';
 
 import type { ApiChatFolder, ApiLimitTypeWithModal, ApiStarGiftAuctionState, ApiUser } from '../../api/types';
 import type { TabState } from '../../global/types';
-import { LeftColumnContent } from '../../types';
+import { LeftColumnContent, RightColumnContent } from '../../types';
 
 import { BASE_EMOJI_KEYWORD_LANG, DEBUG, FOLDERS_POSITION_LEFT } from '../../config';
 import { requestNextMutation } from '../../lib/fasterdom/fasterdom';
@@ -24,12 +24,14 @@ import {
   selectIsCurrentUserFrozen,
   selectIsCurrentUserPremium,
   selectIsForwardModalOpen,
+  selectIsInSelectMode,
   selectIsMediaViewerOpen,
   selectIsReactionPickerOpen,
   selectIsRightColumnModal,
   selectIsRightColumnShown,
   selectIsStoryViewerOpen,
   selectPerformanceSettingsValue,
+  selectRightColumnContentKey,
   selectTabSelectedGiftAuction,
   selectTabState,
   selectUser,
@@ -44,6 +46,7 @@ import { startCacheCleanup } from '../../util/cacheApi';
 import { waitForTransitionEnd } from '../../util/cssAnimationEndListeners';
 import { processDeepLink } from '../../util/deeplink';
 import { Bundles, loadBundle } from '../../util/moduleLoader';
+import { capturePhoneSwipeBack } from '../../util/phoneSwipeBack';
 import { parseInitialLocationHash, parseLocationHash } from '../../util/routing';
 import { reconcileCanceledStoryUploads } from '../../util/storyUploadQueue';
 import updateIcon from '../../util/updateIcon';
@@ -291,6 +294,10 @@ const Main = ({
     loadGiftAuction,
     loadPromoData,
     loadActiveGiftAuctions,
+    openChat,
+    openPreviousChat,
+    disableHistoryAnimations,
+    setShouldCloseRightColumn,
   } = getActions();
 
   if (DEBUG && !DEBUG_isLogged) {
@@ -323,7 +330,7 @@ const Main = ({
   const containerRef = useRef<HTMLDivElement>();
   const leftColumnRef = useRef<HTMLDivElement>();
 
-  const { isDesktop } = useAppLayout();
+  const { isDesktop, isPhoneUi } = useAppLayout();
   useEffect(() => {
     if (!isLeftColumnOpen && !isMiddleColumnOpen && !isDesktop) {
       // Always display at least one column
@@ -528,6 +535,34 @@ const Main = ({
     }
   }, []);
 
+  useEffect(() => {
+    if (!isPhoneUi) return undefined;
+
+    return capturePhoneSwipeBack(containerRef.current!, {
+      getCanStart: () => {
+        const global = getGlobal();
+        return !selectIsInSelectMode(global) && !selectTabState(global).richMediaUploadBlockingCount;
+      },
+      getIsChatUncovering: () => selectTabState(getGlobal()).messageLists.length <= 1,
+      getIsInfoUncovering: () => (
+        selectRightColumnContentKey(getGlobal(), true) === RightColumnContent.ChatInfo
+        && !selectTabState(getGlobal()).chatInfo.isOwnProfile
+      ),
+      onChatBack: () => {
+        if (selectTabState(getGlobal()).messageLists.length > 1) {
+          openPreviousChat();
+          return;
+        }
+        disableHistoryAnimations();
+        openChat({ id: undefined });
+      },
+      onInfoBack: () => {
+        if (selectRightColumnContentKey(getGlobal(), true) === RightColumnContent.ChatInfo) disableHistoryAnimations();
+        setShouldCloseRightColumn({ value: true });
+      },
+    });
+  }, [isPhoneUi]);
+
   useShowTransition({
     ref: containerRef,
     isOpen: isLeftColumnOpen,
@@ -578,7 +613,8 @@ const Main = ({
       return;
     }
 
-    if (!prevIsMiddleColumnOpen || noRightColumnAnimation) {
+    // Without a chat the column goes away at once and never ends a transition
+    if (!prevIsMiddleColumnOpen || !isMiddleColumnOpen || noRightColumnAnimation) {
       setIsNarrowMessageList(isRightColumnOpen);
       return;
     }

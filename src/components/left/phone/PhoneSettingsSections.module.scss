@@ -1,0 +1,40 @@
+.root {
+  padding: 1rem 1rem 6.5rem;
+}
+
+.row.row {
+  min-height: 3.25rem;
+  padding-inline: 1rem;
+  font-size: 1.0625rem;
+}
+
+.iconSlot.iconSlot {
+  margin-inline-end: 0.875rem;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 0.5rem;
+
+  font-size: 1.25rem;
+  color: white;
+}
+
+.after {
+  gap: 0.25rem;
+  font-size: 1.0625rem;
+  color: var(--phone-chevron);
+
+  > :global(.icon) {
+    font-size: 1.25rem;
+  }
+}
+
+.value {
+  color: var(--color-text-secondary);
+}
