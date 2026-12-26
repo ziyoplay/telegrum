@@ -173,9 +173,10 @@ public class ShellPlugin extends Plugin {
     }
 
     private void copy(String from, File to, boolean isFile) throws IOException {
-        String[] children = isFile ? new File(from).list() : getContext().getAssets().list(from);
-        // The list of an asset that is a file is empty
-        if (children != null && children.length > 0) {
+        // Only folders have no dot in the name. Asking the assets about each of 11,000 images takes minutes
+        if (!to.getName().contains(".")) {
+            String[] children = isFile ? new File(from).list() : getContext().getAssets().list(from);
+            if (children == null) throw new IOException("No folder " + from);
             to.mkdirs();
             for (String child : children) copy(from + "/" + child, new File(to, child), isFile);
             return;
