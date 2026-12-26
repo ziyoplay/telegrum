@@ -316,6 +316,45 @@
     }
   }
 
+  // The new page comes over the old one, which moves away slower. Transparent pages, as on glass, set
+  // `--settings-slide-behind` to `-100%` to push each other instead
+  &-settingsSlide,
+  &-settingsSlideBackwards {
+    --settings-slide: 420ms cubic-bezier(0.32, 0.72, 0, 1);
+
+    overflow: hidden;
+
+    > .Transition_slide {
+      background-color: var(--settings-slide-background, var(--color-background-secondary));
+    }
+  }
+
+  &-settingsSlide {
+    > .Transition_slide-to {
+      z-index: 1;
+      transform: translateX(100%);
+      box-shadow: var(--settings-slide-shadow, 0 0 1.5rem var(--color-default-shadow));
+      animation: slide-in var(--settings-slide);
+    }
+
+    > .Transition_slide-from {
+      animation: settings-slide-behind var(--settings-slide);
+    }
+  }
+
+  &-settingsSlideBackwards {
+    > .Transition_slide-to {
+      transform: translateX(var(--settings-slide-behind, -28%));
+      animation: settings-slide-behind-backwards var(--settings-slide);
+    }
+
+    > .Transition_slide-from {
+      z-index: 1;
+      box-shadow: var(--settings-slide-shadow, 0 0 1.5rem var(--color-default-shadow));
+      animation: slide-in-backwards var(--settings-slide);
+    }
+  }
+
   &-pushSlide {
     --slide-background-color: var(--color-background);
 
@@ -634,6 +673,24 @@
   100% {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+
+@keyframes settings-slide-behind {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(var(--settings-slide-behind, -28%));
+  }
+}
+
+@keyframes settings-slide-behind-backwards {
+  0% {
+    transform: translateX(var(--settings-slide-behind, -28%));
+  }
+  100% {
+    transform: translateX(0);
   }
 }
 

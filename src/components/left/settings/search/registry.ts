@@ -315,8 +315,8 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
 
   ...buildEntries(SettingsScreens.General, ['TextSize'], { keywordsKey: 'SettingsKeywordsTextSize' }),
   ...buildEntries(SettingsScreens.General, [
-    'SettingsAccentColor', 'SettingsDesign', 'SettingsDesignDesktop', 'SettingsDesignClassic', 'SettingsDesignCards',
-    'SettingsDesignMinimal',
+    'SettingsAccentColor', 'SettingsDesign', 'SettingsDesignDesktop', 'SettingsDesignClassic', 'SettingsDesignAurora',
+    'SettingsDesignNeon', 'SettingsDesignCards', 'SettingsDesignMinimal',
   ]),
   ...buildEntries(SettingsScreens.General, window.telegrum ? ['SettingsAppIcon'] : []),
   ...buildEntries(SettingsScreens.General, ['ColorTheme'], { keywordsKey: 'SettingsKeywordsTheme' }),

@@ -8,8 +8,8 @@ import type { AnimationLevel, SettingsHighlight } from '../../../types';
 import type { SettingsSearchItem } from './search/searchSettings';
 import { SettingsScreens } from '../../../types';
 
+import { ANIMATION_LEVEL_MIN } from '../../../config';
 import { selectTabState } from '../../../global/selectors';
-import { resolveTransitionName } from '../../../util/resolveTransitionName';
 
 import useTwoFaReducer from '../../../hooks/reducers/useTwoFaReducer';
 import useLastCallback from '../../../hooks/useLastCallback';
@@ -52,7 +52,7 @@ import SettingsTwoFa from './twoFa/SettingsTwoFa';
 import './Settings.scss';
 
 const TRANSITION_RENDER_COUNT = Object.keys(SettingsScreens).length / 2;
-const TRANSITION_DURATION = 200;
+const TRANSITION_DURATION = 450;
 
 const TWO_FA_SCREENS = [
   SettingsScreens.TwoFaDisabled,
@@ -608,7 +608,7 @@ const Settings = ({
     <Transition
       ref={containerRef}
       id="Settings"
-      name={resolveTransitionName('layers', animationLevel, shouldSkipTransition)}
+      name={shouldSkipTransition || animationLevel === ANIMATION_LEVEL_MIN ? 'none' : 'settingsSlide'}
       activeKey={currentScreen}
       renderCount={TRANSITION_RENDER_COUNT}
       shouldWrap

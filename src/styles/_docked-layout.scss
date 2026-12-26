@@ -1,3 +1,5 @@
+@use "mixins";
+
 // Desktop layout with columns, headers and composer docked edge to edge instead of floating as islands.
 // The classic design keeps the floating islands of the base layout.
 // Narrower windows keep the sliding columns of the base layout.
@@ -36,35 +38,7 @@
       }
     }
 
-    // Icons of the sidebar are white for its dark glass, so they take the regular colors on the docked surface
-    #FoldersSidebar .icon,
-    #FoldersSidebar [class*="Folder-module__title"] {
-      color: var(--color-text-secondary);
-    }
-
-    #FoldersSidebar {
-      [class*="FoldersSidebar-module__pill"] {
-        background: var(--color-primary-opacity);
-      }
-
-      [class*="Folder-module__folder"]::before {
-        background: var(--color-chat-hover);
-      }
-
-      [class*="Folder-module__active"] :is(.icon, [class*="Folder-module__title"]) {
-        color: var(--color-primary);
-      }
-
-      [class*="FoldersSidebar-module__divider"] {
-        background-color: var(--color-borders);
-      }
-
-      [class*="FoldersSidebar-module__menuButton"] {
-        --ripple-color: var(--color-chat-hover);
-        --button-active-background-color: var(--color-chat-hover);
-        --button-no-ripple-background-color: var(--color-chat-hover);
-      }
-    }
+    @include mixins.docked-folders-sidebar-colors;
 
     #LeftColumn {
       border-inline-end: 1px solid var(--color-borders);

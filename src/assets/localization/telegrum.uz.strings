@@ -105,7 +105,7 @@
 "TelegrumFeatureBots" = "Botlar";
 "TelegrumFeatureBotsText" = "BotFather chatini ochmasdan bot yarating, uning rasmi, matnlari va buyruqlarini oʻzgartiring, tokenini oling yoki botni oʻchiring.";
 "TelegrumFeatureLook" = "Oʻz koʻrinishingiz";
-"TelegrumFeatureLookText" = "Sozlamalar > Umumiy boʻlimida toʻrtta dizayndan birini, istalgan urgʻu rangini va ilova belgisini tanlang.";
+"TelegrumFeatureLookText" = "Sozlamalar > Umumiy boʻlimida oltita dizayndan birini, istalgan urgʻu rangini va ilova belgisini tanlang.";
 "TelegrumFeatureFolders" = "Jildlar joylashuvi";
 "TelegrumFeatureFoldersText" = "Chat jildlari chapda yoki tepada turishi mumkin. Jildni oʻng tugma bilan bosing yoki Sozlamalar > Jildlar boʻlimini oching. Jildga rangli teg qoʻyish mumkin.";
 "TelegrumFeatureSpeed" = "Tezkor interfeys";
@@ -143,7 +143,9 @@
 "SettingsDesign" = "Ilova dizayni";
 "SettingsDesignDesktop" = "Desktop";
 "SettingsDesignStandard" = "Standart";
-"SettingsDesignClassic" = "Shisha (0.1)";
+"SettingsDesignClassic" = "Shisha";
+"SettingsDesignAurora" = "Shafaq";
+"SettingsDesignNeon" = "Neon";
 "SettingsDesignCards" = "Kartalar";
 "SettingsDesignMinimal" = "Minimal";
 "SettingsDesignInfo" = "Shisha dizayn orqa fonni xiralashtiradi, shuning uchun kuchsiz qurilmalarda sekinroq";
@@ -189,5 +191,7 @@
 "PhoneDeleteChatsTitle" = "Chatlarni oʻchirish";
 "PhoneDeleteChatsText" = "Tanlangan chatlar sizda oʻchadi, tanlangan guruh va kanallardan chiqasiz. Buni qaytarib boʻlmaydi.";
 "ReleaseNote068Update" = "Telefonda Telegrum endi yangi versiyalarni GitHubdan oʻzi yuklab oladi. Har bir versiyani fayldan oʻrnatish shart emas.";
+"ReleaseNote069Designs" = "Sozlamalar > Umumiy boʻlimida ikkita yangi dizayn bor: Shafaq va Neon. Shisha tiniqroq va yorqinroq boʻldi, Desktop, Kartalar va Minimal ham yangilandi.";
+"ReleaseNote069Settings" = "Sozlamalar sahifalari endi bir-birining ustiga silliq suriladi.";
 "ReleaseNote067Phone" = "Telefonda Telegrum endi iPhone’dagi Telegram kabi koʻrinadi va ishlaydi: pastda boʻlimlar, qoʻngʻiroqlar ekrani, yangi sozlamalar, chat va roʻyxat ekranlari.";
 "ReleaseNote067Gestures" = "Chatdan chiqish uchun oʻngga suring. Roʻyxatdagi chatni surib, uni oʻqilgan qiling, qadang, ovozini oʻchiring, oʻchiring yoki arxivlang.";

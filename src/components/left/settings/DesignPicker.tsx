@@ -25,6 +25,8 @@ type StateProps = {
 const TITLE_KEYS: Record<AppDesign, RegularLangKey> = {
   desktop: 'SettingsDesignDesktop',
   classic: 'SettingsDesignClassic',
+  aurora: 'SettingsDesignAurora',
+  neon: 'SettingsDesignNeon',
   cards: 'SettingsDesignCards',
   minimal: 'SettingsDesignMinimal',
 };

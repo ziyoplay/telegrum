@@ -1928,7 +1928,7 @@
 "TelegrumFeatureBots" = "Bots";
 "TelegrumFeatureBotsText" = "Create a bot, change its photo, texts and commands, get its token or delete it without opening the BotFather chat.";
 "TelegrumFeatureLook" = "Your look";
-"TelegrumFeatureLookText" = "Pick one of four app designs, any accent color and an app icon in Settings > General.";
+"TelegrumFeatureLookText" = "Pick one of six app designs, any accent color and an app icon in Settings > General.";
 "TelegrumFeatureFolders" = "Folder position";
 "TelegrumFeatureFoldersText" = "Keep chat folders on the left or on top. Right-click a folder or open Settings > Folders. A folder can have its own colored tag.";
 "TelegrumFeatureSpeed" = "Fast layout";
@@ -5355,7 +5355,9 @@
 "SettingsDesign" = "App Design";
 "SettingsDesignDesktop" = "Desktop";
 "SettingsDesignStandard" = "Standard";
-"SettingsDesignClassic" = "Glass (0.1)";
+"SettingsDesignClassic" = "Glass";
+"SettingsDesignAurora" = "Aurora";
+"SettingsDesignNeon" = "Neon";
 "SettingsDesignCards" = "Cards";
 "SettingsDesignMinimal" = "Minimal";
 "SettingsDesignInfo" = "The glass design blurs what is behind it, so it is slower on weak devices";
@@ -5503,5 +5505,7 @@
 "PhoneDeleteChatsTitle" = "Delete Chats";
 "PhoneDeleteChatsText" = "The selected chats will be deleted for you, and you will leave the selected groups and channels. This can’t be undone.";
 "ReleaseNote068Update" = "On phones, Telegrum now downloads new versions from GitHub itself. You no longer install every version from a file.";
+"ReleaseNote069Designs" = "Two new app designs, Aurora and Neon, in Settings > General. Glass is more transparent and brighter, and Desktop, Cards and Minimal are redrawn.";
+"ReleaseNote069Settings" = "Pages in Settings slide over each other smoothly.";
 "ReleaseNote067Phone" = "On phones, Telegrum now looks and works like Telegram for iPhone: tabs at the bottom, a Calls screen, new settings, chat and list screens.";
 "ReleaseNote067Gestures" = "Swipe right to go back from a chat. Swipe a chat in the list to read, pin, mute, delete or archive it.";

@@ -3998,6 +3998,8 @@ export interface LangPair {
   'SettingsDesignDesktop': undefined;
   'SettingsDesignStandard': undefined;
   'SettingsDesignClassic': undefined;
+  'SettingsDesignAurora': undefined;
+  'SettingsDesignNeon': undefined;
   'SettingsDesignCards': undefined;
   'SettingsDesignMinimal': undefined;
   'SettingsDesignInfo': undefined;
@@ -4108,18 +4110,6 @@ export interface LangPair {
   'TelegrumFeatureChecklists': undefined;
   'TelegrumFeatureChecklistsText': undefined;
   'ReleaseNotesTitle': undefined;
-  'PhoneRead': undefined;
-  'PhoneUnread': undefined;
-  'PhonePin': undefined;
-  'PhoneUnpin': undefined;
-  'PhoneCallsMissed': undefined;
-  'PhoneNoCalls': undefined;
-  'PhoneRecentCalls': undefined;
-  'PhoneDeleteChatsTitle': undefined;
-  'PhoneDeleteChatsText': undefined;
-  'ReleaseNote068Update': undefined;
-  'ReleaseNote067Phone': undefined;
-  'ReleaseNote067Gestures': undefined;
   'ReleaseNote066Priority': undefined;
   'ReleaseNote066Log': undefined;
   'ReleaseNote066Stories': undefined;
@@ -4135,6 +4125,20 @@ export interface LangPair {
   'ReleaseNote060Formatting': undefined;
   'ReleaseNote060Checklists': undefined;
   'ReleaseNote064Status': undefined;
+  'PhoneRead': undefined;
+  'PhoneUnread': undefined;
+  'PhonePin': undefined;
+  'PhoneUnpin': undefined;
+  'PhoneCallsMissed': undefined;
+  'PhoneNoCalls': undefined;
+  'PhoneRecentCalls': undefined;
+  'PhoneDeleteChatsTitle': undefined;
+  'PhoneDeleteChatsText': undefined;
+  'ReleaseNote068Update': undefined;
+  'ReleaseNote069Designs': undefined;
+  'ReleaseNote069Settings': undefined;
+  'ReleaseNote067Phone': undefined;
+  'ReleaseNote067Gestures': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {

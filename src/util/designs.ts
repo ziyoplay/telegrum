@@ -3,7 +3,7 @@ import type { AppDesign } from '../types';
 import { pause } from './schedulers';
 
 export const DEFAULT_DESIGN: AppDesign = 'desktop';
-export const DESIGNS: AppDesign[] = ['desktop', 'classic', 'cards', 'minimal'];
+export const DESIGNS: AppDesign[] = ['desktop', 'classic', 'aurora', 'neon', 'cards', 'minimal'];
 
 export function applyDesign(design: AppDesign = DEFAULT_DESIGN) {
   DESIGNS.forEach((name) => {

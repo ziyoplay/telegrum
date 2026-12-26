@@ -848,7 +848,7 @@ export default memo(withGlobal<OwnProps>(
       hasCurrentUser: Boolean(selectUser(global, currentUserId!)),
       isLeftColumnOpen: isLeftColumnShown,
       isInSettings: contentKey === LeftColumnContent.Settings,
-      isWallpaperHidden: design === 'minimal',
+      isWallpaperHidden: design === 'minimal' || design === 'aurora' || design === 'neon',
       isMiddleColumnOpen: Boolean(chatId),
       isRightColumnOpen: selectIsRightColumnShown(global, isMobile) && !selectIsRightColumnModal(global, isMobile),
       isMediaViewerOpen: selectIsMediaViewerOpen(global),

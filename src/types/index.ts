@@ -161,7 +161,7 @@ export type LangCode = (
 
 export type TimeFormat = '24h' | '12h';
 
-export type AppDesign = 'desktop' | 'classic' | 'cards' | 'minimal';
+export type AppDesign = 'desktop' | 'classic' | 'aurora' | 'neon' | 'cards' | 'minimal';
 
 export type FolderLabel = {
   text: string;
