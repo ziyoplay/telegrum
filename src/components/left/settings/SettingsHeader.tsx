@@ -41,7 +41,7 @@ const SettingsHeader = ({
   } = getActions();
 
   const lang = useLang();
-  const { isMobile } = useAppLayout();
+  const { isMobile, isPhoneUi } = useAppLayout();
 
   const isWindowRoot = !isMobile && currentScreen === SettingsScreens.Main;
 
@@ -313,15 +313,18 @@ const SettingsHeader = ({
         ? 'left-header' : 'left-header secondary'}
       data-testid="settings-header"
     >
-      <Button
-        round
-        size="smaller"
-        color="translucent"
-        onClick={onReset}
-        ariaLabel={lang(isWindowRoot ? 'Close' : 'AccDescrGoBack')}
-        iconName={isWindowRoot ? 'close' : 'arrow-left'}
-        testId="settings-back"
-      />
+      {/* The main screen is a tab on phones */}
+      {!(isPhoneUi && currentScreen === SettingsScreens.Main) && (
+        <Button
+          round
+          size="smaller"
+          color="translucent"
+          onClick={onReset}
+          ariaLabel={lang(isWindowRoot ? 'Close' : 'AccDescrGoBack')}
+          iconName={isWindowRoot ? 'close' : 'arrow-left'}
+          testId="settings-back"
+        />
+      )}
       {renderHeaderContent()}
     </div>
   );

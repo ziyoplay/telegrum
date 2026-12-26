@@ -1,5 +1,5 @@
 import type { TeactNode } from '@teact';
-import { memo, useEffect, useMemo, useRef, useState } from '@teact';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from '@teact';
 import { getActions, getGlobal, withGlobal } from '../../global';
 
 import type {
@@ -26,8 +26,10 @@ import { MAIN_THREAD_ID } from '../../api/types';
 import { LoadMoreDirection, MediaViewerOrigin, NewChatMembersProgress } from '../../types';
 
 import {
-  MEMBERS_SLICE, PROFILE_POLLS_SLICE, PROFILE_SENSITIVE_AREA, SHARED_MEDIA_SLICE, SLIDE_TRANSITION_DURATION,
+  MEMBERS_SLICE, PROFILE_POLLS_SLICE, PROFILE_SENSITIVE_AREA, SHARED_MEDIA_COLUMNS_DEFAULT, SHARED_MEDIA_COLUMNS_RANGE,
+  SHARED_MEDIA_SLICE, SLIDE_TRANSITION_DURATION,
 } from '../../config';
+import { requestForcedReflow } from '../../lib/fasterdom/fasterdom';
 import {
   getHasAdminRight,
   getIsDownloading,
@@ -87,6 +89,8 @@ import { captureEvents, SwipeDirection } from '../../util/captureEvents';
 import { isUserId } from '../../util/entities/ids';
 import { getGridCornerClassName } from '../../util/gridCorners';
 import { buildCollectionByKey } from '../../util/iteratees.ts';
+import { formatDateTime, secondsToDate } from '../../util/localization/dateFormat';
+import { buildMonthCells } from '../../util/mediaMonths';
 import { MEMO_EMPTY_ARRAY } from '../../util/memo';
 import { resolveTransitionName } from '../../util/resolveTransitionName.ts';
 import { openStoryMediaPicker } from '../../util/storyPosting';
@@ -98,6 +102,7 @@ import { useViewTransition } from '../../hooks/animations/useViewTransition';
 import { useVtn } from '../../hooks/animations/useVtn.ts';
 import usePeerStoriesPolling from '../../hooks/polling/usePeerStoriesPolling';
 import useTopOverscroll from '../../hooks/scroll/useTopOverscroll.tsx';
+import useAppLayout from '../../hooks/useAppLayout';
 import useCurrentOrPrev from '../../hooks/useCurrentOrPrev';
 import useEffectWithPrevDeps from '../../hooks/useEffectWithPrevDeps';
 import useFlag from '../../hooks/useFlag';
@@ -131,6 +136,7 @@ import Island from '../gili/layout/Island';
 import Row, { RowDividerInset } from '../gili/layout/Row';
 import Surface from '../gili/layout/Surface';
 import ChatList from '../left/main/ChatList';
+import HeaderActions from '../middle/HeaderActions';
 import MediaStory from '../story/MediaStory';
 import Button from '../ui/Button';
 import FloatingActionButton from '../ui/FloatingActionButton';
@@ -199,6 +205,7 @@ type StateProps = {
   chatInfo: TabState['chatInfo'];
   animationLevel: AnimationLevel;
   shouldWarnAboutFiles?: boolean;
+  mediaColumns: number;
   similarChannels?: string[];
   similarBots?: string[];
   botPreviewMedia?: ApiBotPreviewMedia[];
@@ -253,6 +260,7 @@ const NON_ISLAND_TABS = new Set<ProfileTabType>([
 const MESSAGE_BASED_TABS = new Set<ProfileTabType>([
   'media', 'gif', 'documents', 'links', 'audio', 'voice', 'polls',
 ]);
+const MEDIA_ZOOM_WHEEL_STEP = 80;
 const VIRTUALIZED_TABS = new Set<ProfileTabType>([
   'media', 'gif', 'documents', 'links', 'audio',
   'voice', 'polls', 'members', 'commonChats', 'stories', 'storiesArchive',
@@ -334,6 +342,7 @@ const Profile = ({
   isChatProtected,
   animationLevel,
   shouldWarnAboutFiles,
+  mediaColumns,
   similarChannels,
   similarBots,
   isCurrentUserPremium,
@@ -376,6 +385,7 @@ const Profile = ({
     openDeleteMemberModal,
     loadFullCommunity,
     openCommunityPanel,
+    setSharedSettingOption,
   } = getActions();
 
   const containerRef = useRef<HTMLDivElement>();
@@ -384,6 +394,7 @@ const Profile = ({
   const shouldSkipTransitionRef = useRef(false);
 
   const lang = useLang();
+  const { isPhoneUi } = useAppLayout();
 
   const [isGiftTransitionEnabled, enableGiftTransition, disableGiftTransition] = useFlag();
 
@@ -644,7 +655,7 @@ const Profile = ({
     setScrollToTopKey(scrollToTopKey + 1);
   });
 
-  const [resultType, viewportIds, getMore, noProfileInfo] = useProfileViewportIds({
+  const [resultType, viewportIds, getMore, noProfileInfo, gridKeys, gridOffset = 0] = useProfileViewportIds({
     loadMoreMembers: handleLoadMoreMembers,
     searchMessages: searchSharedMediaMessages,
     loadStories: handleLoadPeerStories,
@@ -668,10 +679,53 @@ const Profile = ({
     similarChannels,
     similarBots,
     scrollToTopKey,
+    mediaColumns,
   });
 
   const shouldWrapInIsland = !NON_ISLAND_TABS.has(resultType);
   const isVirtualized = VIRTUALIZED_TABS.has(resultType);
+  const isMediaGrid = resultType === 'media' || resultType === 'gif';
+
+  const zoomAnchorRef = useRef<{ element: Element; top: number }>();
+
+  // As in Telegram Desktop, Ctrl with the wheel changes the size of the tiles
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !isMediaGrid) return undefined;
+
+    let delta = 0;
+    const handleWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+
+      delta += e.deltaY;
+      if (Math.abs(delta) < MEDIA_ZOOM_WHEEL_STEP) return;
+
+      const [min, max] = SHARED_MEDIA_COLUMNS_RANGE;
+      const newColumns = Math.min(Math.max(mediaColumns + Math.sign(delta), min), max);
+      delta = 0;
+      if (newColumns === mediaColumns) return;
+
+      const element = (e.target as Element).closest('.Media');
+      zoomAnchorRef.current = element ? { element, top: element.getBoundingClientRect().top } : undefined;
+      setSharedSettingOption({ sharedMediaColumns: newColumns });
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false });
+    return () => container.removeEventListener('wheel', handleWheel);
+  }, [isMediaGrid, mediaColumns]);
+
+  // The photo under the pointer stays in place while the tiles around it change their size
+  useLayoutEffect(() => {
+    const anchor = zoomAnchorRef.current;
+    zoomAnchorRef.current = undefined;
+    if (!anchor) return;
+
+    requestForcedReflow(() => {
+      const shift = anchor.element.isConnected ? anchor.element.getBoundingClientRect().top - anchor.top : 0;
+      return shift ? () => containerRef.current!.scrollBy(0, shift) : undefined;
+    });
+  }, [mediaColumns]);
 
   useEffect(() => {
     if (getMore && !viewportIds && isSynced) {
@@ -1054,6 +1108,41 @@ const Profile = ({
     });
   }
 
+  function renderMediaGrid() {
+    const dates = (gridKeys || []).map((key) => messagesById?.[parseSharedMediaKey(key).messageId]?.date || 0);
+    const cells = buildMonthCells(dates, gridOffset, viewportIds!.length, mediaColumns);
+
+    return getViewportMediaItems().flatMap(({ key, message, mediaIndex }, i) => {
+      const { monthDate, columnStart } = cells[i] || {};
+
+      const mediaEl = (
+        <Media
+          key={key}
+          message={message}
+          mediaIndex={mediaIndex}
+          columnStart={columnStart}
+          isProtected={isChatProtected || message.isProtected}
+          canAutoPlay={canAutoPlayGifs}
+          observeIntersection={observeIntersectionForMedia}
+          onClick={handleSelectMedia}
+          contextActions={getMessageContextActions(message)}
+        />
+      );
+      if (monthDate === undefined) return mediaEl;
+
+      return [
+        <h4 key={`month_${key}`} className={styles.mediaMonth} dir="auto">
+          {formatDateTime(lang, secondsToDate(monthDate), {
+            date: 'long',
+            includeDay: false,
+            includeYear: secondsToDate(monthDate).getFullYear() !== new Date().getFullYear(),
+          })}
+        </h4>,
+        mediaEl,
+      ];
+    });
+  }
+
   function renderSpinnerOrContentBase(noContent: boolean, noSpinner: boolean) {
     if (noContent) {
       const forceRenderHiddenMembers = Boolean(resultType === 'members' && areMembersHidden);
@@ -1134,24 +1223,11 @@ const Profile = ({
           shouldShowContentPanel && styles.showContentPanel,
           noTransition && styles.noTransition,
         )}
-        dir={lang.isRtl && (resultType === 'media' || resultType === 'gif') ? 'rtl' : undefined}
+        dir={lang.isRtl && isMediaGrid ? 'rtl' : undefined}
+        style={isMediaGrid ? `--media-columns: ${mediaColumns}` : undefined}
         teactFastList
       >
-        {resultType === 'media' || resultType === 'gif' ? (
-          getViewportMediaItems().map(({ key, message, mediaIndex }, i, items) => (
-            <Media
-              key={key}
-              message={message}
-              mediaIndex={mediaIndex}
-              className={getGridCornerClassName(i, items.length)}
-              isProtected={isChatProtected || message.isProtected}
-              canAutoPlay={canAutoPlayGifs}
-              observeIntersection={observeIntersectionForMedia}
-              onClick={handleSelectMedia}
-              contextActions={getMessageContextActions(message)}
-            />
-          ))
-        ) : (resultType === 'stories' || resultType === 'storiesArchive') ? (
+        {isMediaGrid ? renderMediaGrid() : (resultType === 'stories' || resultType === 'storiesArchive') ? (
           (viewportIds as number[]).filter((id) => Boolean(storyByIds?.[id])).map((id, i, ids) => (
             <MediaStory
               teactOrderKey={i}
@@ -1404,6 +1480,9 @@ const Profile = ({
           isForMonoforum={Boolean(monoforumChannel)}
           onExpand={handleExpandProfile}
         />
+        {isPhoneUi && !isOwnProfile && !isSavedDialog && !isTopicInfo && (
+          <HeaderActions chatId={profileId} threadId={MAIN_THREAD_ID} messageListType="thread" isMobile isInProfile />
+        )}
         {linkedCommunity && (
           <Island className={styles.linkedCommunityIsland}>
             <Row
@@ -1509,7 +1588,7 @@ const Profile = ({
                 : resolveTransitionName('slideOptimized', animationLevel, undefined, lang.isRtl)}
               activeKey={activeKey}
               renderCount={tabs.length}
-              className="shared-media-transition"
+              className={buildClassName('shared-media-transition', !isFirstTab && 'no-swipe-back')}
               contentSelector={shouldUseTransitionForContent ? NESTED_CONTENT_SELECTOR : undefined}
             >
               {renderContent()}
@@ -1570,7 +1649,9 @@ export default memo(withGlobal<OwnProps>(
     const { chatInfo, savedGifts } = tabState;
     const { isOwnProfile } = chatInfo;
 
-    const { animationLevel, shouldWarnAboutFiles } = selectSharedSettings(global);
+    const {
+      animationLevel, shouldWarnAboutFiles, sharedMediaColumns: mediaColumns = SHARED_MEDIA_COLUMNS_DEFAULT,
+    } = selectSharedSettings(global);
 
     const { currentType: mediaSearchType, resultsByType } = selectCurrentSharedMediaSearch(global) || {};
     const { foundIds } = (resultsByType && mediaSearchType && resultsByType[mediaSearchType]) || {};
@@ -1692,6 +1773,7 @@ export default memo(withGlobal<OwnProps>(
       chatInfo,
       animationLevel,
       shouldWarnAboutFiles,
+      mediaColumns,
       similarChannels: similarChannelIds,
       similarBots: similarBotsIds,
       botPreviewMedia,

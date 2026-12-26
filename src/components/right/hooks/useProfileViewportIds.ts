@@ -6,7 +6,7 @@ import type {
 import type { ProfileTabType, SharedMediaType, ThreadId } from '../../../types';
 
 import {
-  MEMBERS_SLICE, MESSAGE_SEARCH_SLICE, PROFILE_POLLS_SLICE, SHARED_MEDIA_SLICE,
+  MEMBERS_SLICE, MESSAGE_SEARCH_SLICE, PROFILE_POLLS_SLICE, SHARED_MEDIA_COLUMNS_DEFAULT, SHARED_MEDIA_SLICE,
 } from '../../../config';
 import { getSharedMediaKeys, type SharedMediaKey, sortUserIds } from '../../../global/helpers';
 import sortChatIds from '../../common/helpers/sortChatIds';
@@ -40,6 +40,7 @@ export default function useProfileViewportIds({
   similarChannels,
   similarBots,
   scrollToTopKey,
+  mediaColumns,
 }: {
   loadMoreMembers: AnyToVoidFunction;
   loadCommonChats: AnyToVoidFunction;
@@ -64,6 +65,7 @@ export default function useProfileViewportIds({
   similarChannels?: string[];
   similarBots?: string[];
   scrollToTopKey: number;
+  mediaColumns: number;
 }) {
   const resultType = mediaSearchType && SHARED_MEDIA_TYPES.includes(tabType as SharedMediaType)
     ? mediaSearchType : tabType;
@@ -96,12 +98,12 @@ export default function useProfileViewportIds({
     shouldResetToTop, loadMoreMembers, memberIds,
   );
 
-  const [mediaViewportIds, getMoreMedia] = useInfiniteScrollForSharedMedia(
-    'media', shouldResetToTop, resultType, searchMessages, chatMessages, foundIds, threadId,
+  const [mediaViewportIds, getMoreMedia, mediaKeys, mediaOffset] = useInfiniteScrollForSharedMedia(
+    'media', shouldResetToTop, resultType, searchMessages, chatMessages, foundIds, threadId, mediaColumns,
   );
 
-  const [gifViewportIds, getMoreGifs] = useInfiniteScrollForSharedMedia(
-    'gif', shouldResetToTop, resultType, searchMessages, chatMessages, foundIds, threadId,
+  const [gifViewportIds, getMoreGifs, gifKeys, gifOffset] = useInfiniteScrollForSharedMedia(
+    'gif', shouldResetToTop, resultType, searchMessages, chatMessages, foundIds, threadId, mediaColumns,
   );
 
   const [documentViewportIds, getMoreDocuments] = useInfiniteScrollForSharedMedia(
@@ -210,7 +212,9 @@ export default function useProfileViewportIds({
 
   const noProfileInfo = resultType === 'dialogs';
 
-  return [resultType, viewportIds, getMore, noProfileInfo] as const;
+  const [gridKeys, gridOffset] = resultType === 'gif' ? [gifKeys, gifOffset] : [mediaKeys, mediaOffset];
+
+  return [resultType, viewportIds, getMore, noProfileInfo, gridKeys, gridOffset] as const;
 }
 
 function useInfiniteScrollForLoadableItems<ListId extends string | number>(
@@ -235,6 +239,7 @@ function useInfiniteScrollForSharedMedia(
   chatMessages?: Record<number, ApiMessage>,
   foundIds?: number[],
   threadId?: ThreadId,
+  columns?: number,
 ) {
   const mediaKeysRef = useRef<SharedMediaKey[]>();
 
@@ -252,21 +257,28 @@ function useInfiniteScrollForSharedMedia(
     }
   }, [chatMessages, foundIds, currentResultType, forSharedMediaType]);
 
-  return useInfiniteScroll(
+  const [viewportIds, getMore, offset] = useInfiniteScroll(
     handleLoadMore,
     mediaKeysRef.current,
     undefined,
-    getListSlice(forSharedMediaType),
+    getListSlice(forSharedMediaType, columns),
     shouldResetToTop ? mediaKeysRef.current?.[0] : undefined,
   );
+
+  return [viewportIds, getMore, mediaKeysRef.current, offset] as const;
 }
 
-function getListSlice(type: SharedMediaType) {
+function getListSlice(type: SharedMediaType, columns = SHARED_MEDIA_COLUMNS_DEFAULT) {
+  // Smaller tiles are both shorter and more in a row
+  const scale = Math.max(1, (columns / SHARED_MEDIA_COLUMNS_DEFAULT) ** 2);
+
   switch (type) {
     case 'polls':
       return PROFILE_POLLS_SLICE;
     case 'media':
-      return SHARED_MEDIA_SLICE;
+      return Math.ceil(SHARED_MEDIA_SLICE * scale);
+    case 'gif':
+      return Math.ceil(MESSAGE_SEARCH_SLICE * scale);
     default:
       return MESSAGE_SEARCH_SLICE;
   }

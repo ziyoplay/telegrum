@@ -41,6 +41,12 @@ async function processQueue() {
 }
 
 function downloadOne({ url, filename, onStart }: PendingDownload) {
+  if (window.telegrumMobile) {
+    window.telegrumMobile.saveFile(url, filename);
+    onStart?.();
+    return;
+  }
+
   const link = document.createElement('a');
   link.href = url;
   link.target = '_blank';

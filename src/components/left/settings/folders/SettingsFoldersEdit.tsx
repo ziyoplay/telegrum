@@ -44,6 +44,7 @@ import FloatingActionButton from '../../../ui/FloatingActionButton';
 import InputText from '../../../ui/InputText';
 import ListItem from '../../../ui/ListItem';
 import FolderIconPickerMenu from './FolderIconPickerMenu';
+import FolderLabelEditor from './FolderLabelEditor';
 
 import styles from './SettingsFolders.module.scss';
 
@@ -465,6 +466,8 @@ const SettingsFoldersEdit = ({
             </Island>
           </>
         )}
+
+        {state.folderId !== undefined && <FolderLabelEditor folderId={state.folderId} colors={FOLDER_COLORS} />}
 
         <IslandTitle className="color-picker-header" dir={lang.isRtl ? 'rtl' : undefined}>
           <span className="color-picker-title-text">{lang('FilterColorTitle')}</span>

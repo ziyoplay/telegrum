@@ -118,6 +118,12 @@ export { default as BrowserCloseConfirmationModal } from '../components/main/Bro
 export { default as FrozenAccountModal } from '../components/modals/frozenAccount/FrozenAccountModal';
 export { default as ProfileRatingModal } from '../components/modals/profileRating/ProfileRatingModal';
 export { default as DisableSharingAboutModal } from '../components/modals/disableSharing/DisableSharingAboutModal';
+export { default as ChecklistModal } from '../components/modals/checklist/ChecklistModal';
+export { default as MessagePreviewModal } from '../components/modals/messagePreview/MessagePreviewModal';
+export { default as TelegrumAiModal } from '../components/modals/telegrumAi/TelegrumAiModal';
+export {
+  default as TelegrumAiSettingsModal,
+} from '../components/modals/telegrumAi/TelegrumAiSettingsModal';
 export { default as AutoDeleteTimerModal } from '../components/modals/autoDeleteTimer/AutoDeleteTimerModal';
 export { default as SettingsConfirmationModal }
   from '../components/modals/settingsConfirmation/SettingsConfirmationModal';
@@ -130,6 +136,7 @@ export { default as TwoFaCheckModal } from '../components/modals/twoFaCheck/TwoF
 export { default as QuickChatPickerModal } from '../components/modals/quickChatPicker/QuickChatPickerModal';
 export { default as RequestPeerModal } from '../components/modals/requestPeer/RequestPeerModal';
 export { default as MyBotsModal } from '../components/modals/myBots/MyBotsModal';
+export { default as ReleaseNotesModal } from '../components/modals/releaseNotes/ReleaseNotesModal';
 export { default as TelegrumFeaturesModal } from '../components/modals/telegrumFeatures/TelegrumFeaturesModal';
 export { default as BotCreationModal } from '../components/modals/botCreation/BotCreationModal';
 export { default as BotInviteModal } from '../components/modals/botInvite/BotInviteModal';

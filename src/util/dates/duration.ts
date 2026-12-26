@@ -4,7 +4,7 @@ import {
   DAY, getDays, HOUR, MINUTE, MONTH, WEEK, YEAR,
 } from './units';
 
-const HUNDREDTH_IN_MS = 10;
+const TENTH_IN_MS = 100;
 const TWO_DIGIT_MINUTES = 10;
 const MILLISECONDS_IN_SECOND = 1000;
 const DAYS_IN_SHORT_YEAR = 360;
@@ -136,14 +136,14 @@ export function formatShortHoursMinutes(lang: LangFn, durationInSeconds: number)
 }
 
 export function formatVoiceRecordDuration(durationInMs: number) {
-  const hundredths = Math.floor((durationInMs % MILLISECONDS_IN_SECOND) / HUNDREDTH_IN_MS);
+  const tenths = Math.floor((durationInMs % MILLISECONDS_IN_SECOND) / TENTH_IN_MS);
   const duration = Math.floor(durationInMs / MILLISECONDS_IN_SECOND);
   const seconds = duration % MINUTE;
   const minutes = Math.floor(duration / MINUTE) % MINUTE;
   const hours = Math.floor(duration / HOUR) % MINUTE;
   const minuteText = String(minutes).padStart(hours > 0 ? 2 : 1, '0');
   const hourText = hours > 0 ? `${String(hours).padStart(2, '0')}:` : '';
-  return `${hourText}${minuteText}:${String(seconds).padStart(2, '0')},${String(hundredths).padStart(2, '0')}`;
+  return `${hourText}${minuteText}:${String(seconds).padStart(2, '0')},${tenths}`;
 }
 
 export function formatShortDuration(lang: LangFn, duration: number, hoursPriority?: boolean) {

@@ -11,14 +11,17 @@ import {
   selectAreActiveChatsLoaded,
   selectCurrentMessageList,
   selectIsChatWithSelf,
+  selectIsRightColumnModal,
   selectPeerHasProfileBackground,
   selectRightColumnContentKey,
   selectTabState,
 } from '../../global/selectors';
 import { selectSharedSettings } from '../../global/selectors/sharedState.ts';
+import buildClassName from '../../util/buildClassName';
 import captureEscKeyListener from '../../util/captureEscKeyListener';
 import { resolveTransitionName } from '../../util/resolveTransitionName.ts';
 
+import { getIsPhoneUi } from '../../hooks/useAppLayout';
 import useCurrentOrPrev from '../../hooks/useCurrentOrPrev';
 import useFlag from '../../hooks/useFlag';
 import useHistoryBack from '../../hooks/useHistoryBack';
@@ -51,6 +54,7 @@ interface OwnProps {
 
 type StateProps = {
   contentKey?: RightColumnContent;
+  isModal: boolean;
   chatId?: string;
   threadId?: ThreadId;
   isChatSelected: boolean;
@@ -69,6 +73,7 @@ const MANAGEMENT_SCREENS_COUNT = Object.keys(ManagementScreens).length / 2;
 
 const RightColumn: FC<OwnProps & StateProps> = ({
   contentKey,
+  isModal,
   chatId,
   threadId,
   isMobile,
@@ -83,6 +88,8 @@ const RightColumn: FC<OwnProps & StateProps> = ({
   hasProfileBackground,
 }) => {
   const {
+    openChat,
+    disableHistoryAnimations,
     toggleChatInfo,
     toggleManagement,
     closePollResults,
@@ -127,7 +134,9 @@ const RightColumn: FC<OwnProps & StateProps> = ({
   const isAddingChatMembers = contentKey === RightColumnContent.AddingMembers;
   const isCreatingTopic = contentKey === RightColumnContent.CreateTopic;
   const isEditingTopic = contentKey === RightColumnContent.EditTopic;
-  const isOverlaying = windowWidth <= MIN_SCREEN_WIDTH_FOR_STATIC_RIGHT_COLUMN;
+  // The place is kept while the column closes
+  const isShownAsModal = useCurrentOrPrev(isOpen ? isModal : undefined, true) ?? isModal;
+  const isOverlaying = isShownAsModal || windowWidth <= MIN_SCREEN_WIDTH_FOR_STATIC_RIGHT_COLUMN;
   const isContentScrolledRef = useRef(false);
 
   const hasStaticHeader = isSavedMessages || isAddingChatMembers || isCreatingTopic || isEditingTopic
@@ -194,6 +203,11 @@ const RightColumn: FC<OwnProps & StateProps> = ({
         if (isScrolledDown && shouldScrollUp && !isSavedMessages) {
           setProfileState(ProfileState.Profile);
           break;
+        }
+        // On phones the own profile opens from the settings and goes back to them, not to the chat under it
+        if (getIsPhoneUi() && isOwnProfile) {
+          disableHistoryAnimations();
+          openChat({ id: undefined });
         }
         toggleChatInfo({ force: false }, { forceSyncOnIOs: true });
         break;
@@ -278,7 +292,7 @@ const RightColumn: FC<OwnProps & StateProps> = ({
     if (contentKey === RightColumnContent.BotProfileWidget) {
       toggleChatInfo({ force: false }, { forceSyncOnIOs: true });
     } else {
-      close();
+      close(false);
     }
   });
 
@@ -309,7 +323,7 @@ const RightColumn: FC<OwnProps & StateProps> = ({
 
   // Close Right Column when it transforms into overlayed state on screen resize
   useEffect(() => {
-    if (isOpen && isOverlaying) {
+    if (isOpen && isOverlaying && !isShownAsModal) {
       closeColumn();
     }
     // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps
@@ -406,12 +420,14 @@ const RightColumn: FC<OwnProps & StateProps> = ({
   return (
     <div
       id="RightColumn-wrapper"
-      className={!isChatSelected ? 'is-hidden' : undefined}
+      className={buildClassName(
+        !isChatSelected && 'is-hidden', isShownAsModal && 'is-modal', isShownAsModal && isOpen && 'is-modal-open',
+      )}
     >
       {isOverlaying && (
         <div className="overlay-backdrop" onClick={closeColumn} />
       )}
-      <div id="RightColumn">
+      <div id="RightColumn" role={isShownAsModal ? 'dialog' : undefined}>
         <RightHeader
           chatId={chatId}
           threadId={threadId}
@@ -474,6 +490,7 @@ export default memo(withGlobal<OwnProps>(
 
     return {
       contentKey: selectRightColumnContentKey(global, isMobile),
+      isModal: selectIsRightColumnModal(global, isMobile),
       chatId,
       threadId,
       isChatSelected: Boolean(chatId && areActiveChatsLoaded),

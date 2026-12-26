@@ -9,6 +9,7 @@ import { normalizeButtonText } from '../../../global/helpers/buttons';
 import { formatLinkUrl } from '../../../util/browser/url';
 import buildClassName from '../../../util/buildClassName';
 import stopEvent from '../../../util/stopEvent';
+import { BLOCKQUOTE_COLLAPSED_ATTR } from '../../../util/tiptap/constants';
 import { EMPTY_RICH_BUTTON } from '../../../util/tiptap/richButton';
 import { hasCustomEmoji, isRichEditorBlockquoteActive } from './richEditorFormatting';
 import { buildRichTextFromTiptapContent, buildTiptapInlineContentFromRichText } from './richText';
@@ -67,6 +68,8 @@ const MARK_NAME_BY_TEXT_FORMAT: Partial<Record<SelectedTextFormat, string>> = {
   superscript: 'superscript',
 };
 
+const HEADING_LEVELS = [1, 2, 3] as const;
+
 const TextFormatter = ({
   editor,
   range,
@@ -87,6 +90,7 @@ const TextFormatter = ({
     hasFormatting: hasSelectedTextFormatting,
   } = getSelectedEditorTextState(editor, range, Boolean(isRichInputExpanded));
   const selectedLinkHref = getSelectedLinkHref(editor, range);
+  const blockState = getSelectedBlockState(editor, range);
 
   useEffect(() => {
     if (!isLinkControlOpen) {
@@ -168,6 +172,30 @@ const TextFormatter = ({
     } else {
       chain.toggleSelectionBlockquote().run();
     }
+  });
+
+  const handleExpandableQuote = useLastCallback(() => {
+    if (!restoreEditorSelection()) {
+      return;
+    }
+
+    if (!selectedTextFormats.blockquote) editor.commands.toggleSelectionBlockquote();
+    editor.commands.updateAttributes('blockquote', {
+      [BLOCKQUOTE_COLLAPSED_ATTR]: !blockState.isQuoteCollapsed,
+    });
+  });
+
+  const handleHeading = useLastCallback((level: typeof HEADING_LEVELS[number]) => {
+    if (restoreEditorSelection()) editor.commands.toggleHeading({ level });
+  });
+
+  const handleList = useLastCallback((type: 'bulletList' | 'orderedList') => {
+    if (!restoreEditorSelection()) {
+      return;
+    }
+
+    if (type === 'bulletList') editor.commands.toggleBulletList();
+    else editor.commands.toggleOrderedList();
   });
 
   const handleOpenLinkControl = useLastCallback(() => {
@@ -259,6 +287,14 @@ const TextFormatter = ({
           iconName="blockquote"
           onClick={() => handleStructuralText('blockquote')}
         />
+        {capabilities === 'full' && (
+          <FormatButton
+            ariaLabel={lang('FormattingExpandableQuote')}
+            className={blockState.isQuoteCollapsed ? 'active' : undefined}
+            iconName="details-block"
+            onClick={handleExpandableQuote}
+          />
+        )}
         <FormatButton
           ariaLabel={lang('FormattingSpoilerAria')}
           shortcutId="spoiler"
@@ -321,6 +357,32 @@ const TextFormatter = ({
           iconName="link"
           onClick={handleOpenLinkControl}
         />
+        {capabilities === 'full' && (
+          <>
+            <div className={styles.divider} />
+            {HEADING_LEVELS.map((level) => (
+              <FormatButton
+                key={level}
+                ariaLabel={lang('RichEditorHeadingLevel', { level })}
+                className={blockState.headingLevel === level ? 'active' : undefined}
+                iconName={`heading-${level}`}
+                onClick={() => handleHeading(level)}
+              />
+            ))}
+            <FormatButton
+              ariaLabel={lang('RichEditorBulletList')}
+              className={blockState.listType === 'bulletList' ? 'active' : undefined}
+              iconName="bullet-list"
+              onClick={() => handleList('bulletList')}
+            />
+            <FormatButton
+              ariaLabel={lang('RichEditorOrderedList')}
+              className={blockState.listType === 'orderedList' ? 'active' : undefined}
+              iconName="numbered-list"
+              onClick={() => handleList('orderedList')}
+            />
+          </>
+        )}
         {capabilities === 'full' && isRichInputExpanded && (
           <>
             <FormatButton ariaLabel={lang('RichButtonInline')} iconName="button" onClick={handleInsertButton} />
@@ -449,6 +511,18 @@ function getSelectedLinkHref(editor: Editor, range: EditorRange) {
     }
   });
   return href;
+}
+
+function getSelectedBlockState(editor: Editor, range: EditorRange) {
+  let headingLevel: number | undefined;
+  let listType: string | undefined;
+  let isQuoteCollapsed: boolean | undefined;
+  editor.state.doc.nodesBetween(range.from, range.to, ({ type, attrs }) => {
+    if (type.name === 'heading') headingLevel = attrs.level;
+    if (type.name === 'bulletList' || type.name === 'orderedList') listType = type.name;
+    if (type.name === 'blockquote') isQuoteCollapsed = Boolean(attrs[BLOCKQUOTE_COLLAPSED_ATTR]);
+  });
+  return { headingLevel, listType, isQuoteCollapsed };
 }
 
 function getSelectedEditorTextState(editor: Editor, range: EditorRange, isRichInputExpanded: boolean) {

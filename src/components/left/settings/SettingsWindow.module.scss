@@ -17,6 +17,7 @@
   // Outside the left column the screens have no glass to lie on
   --color-island: var(--color-background);
   --left-column-glass-tint: 100%;
+  --row-inline-padding: 1.25rem;
 
   position: relative;
 
@@ -24,8 +25,119 @@
 
   width: min(27rem, 100vw - 2rem);
   height: min(46rem, 100vh - 4rem);
-  border-radius: var(--border-radius-modal);
+  border: 1px solid var(--color-borders);
+  border-radius: 0.875rem;
 
   background-color: var(--color-background-secondary);
   box-shadow: 0 0.25rem 1.5rem var(--color-default-shadow);
+
+  // As in Telegram Desktop, sections take the full width, with strips of the darker surface between them
+  :global(.settings-content),
+  [class*="SettingsMain-module__menuSection"],
+  [class*="SettingsMain-module__selfProfile"] {
+    scrollbar-gutter: auto;
+    padding-inline: 0;
+  }
+
+  [class*="SettingsMain-module__selfProfile"] {
+    padding-bottom: 0;
+
+    :global(.ProfileInfo) {
+      margin-inline: 0;
+    }
+  }
+
+  [class*="SettingsMain-module__menuSection"] {
+    padding-top: 0.625rem;
+  }
+
+  [class*="Island-module__island"] {
+    padding: 0.375rem 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  [class*="Island-module__title"] {
+    padding: 0.875rem var(--row-inline-padding) 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--color-primary);
+    background-color: var(--color-island);
+  }
+
+  [class*="Island-module__description"] {
+    margin-top: 0;
+    padding: 0.625rem var(--row-inline-padding) 0.75rem;
+  }
+
+  [class*="Island-module__island"] + [class*="Island-module__island"],
+  [class*="Island-module__island"] + [class*="Island-module__title"] {
+    margin-top: 0.625rem;
+  }
+
+  [class*="Island-module__title"] + [class*="Island-module__island"],
+  [class*="Island-module__description"] + [class*="Island-module__title"],
+  [class*="Island-module__description"] + [class*="Island-module__island"] {
+    margin-top: 0;
+  }
+
+  [class*="Row-module__root"],
+  :global(.settings-switch) {
+    min-height: 2.875rem;
+    padding-inline: var(--row-inline-padding);
+    border-radius: 0;
+  }
+
+  // Plain line icons instead of colored squares
+  [class*="Row-module__rowIcon"] {
+    margin-inline-end: 1.25rem;
+    color: var(--color-text-secondary);
+  }
+
+  [class*="IconBackdrop-module__root"] {
+    background: none;
+
+    &::after {
+      content: none;
+    }
+
+    > :global(.icon) {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  [class*="Control-module__controlBefore"] {
+    margin-inline-end: 1.25rem;
+  }
+
+  [class*="Control-module__controlIcon"] {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-text-secondary);
+  }
+
+  [class*="Control-module__controlIconGlyph"] {
+    font-size: 1.5rem;
+  }
+
+  :global(.settings-item__current-value) {
+    font-size: 1rem;
+    color: var(--color-primary);
+  }
+
+  :global(.color-picker) {
+    padding: 0.25rem var(--row-inline-padding) 0.5rem;
+  }
+
+  :global(.input-group),
+  :global(.RangeSlider) {
+    width: auto;
+    margin-inline: var(--row-inline-padding);
+  }
+
+  :global(.Checkbox),
+  :global(.Radio),
+  :global(.ListItem) {
+    margin-inline: 0;
+    border-radius: 0;
+  }
 }

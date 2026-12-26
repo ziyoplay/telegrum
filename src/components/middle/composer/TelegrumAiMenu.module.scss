@@ -1,0 +1,38 @@
+.root {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  align-self: flex-end;
+
+  height: var(--action-button-size, 3rem);
+  margin-inline: 0.25rem;
+}
+
+.trigger,
+.triggerOpen {
+  --ripple-color: rgb(255 255 255 / 20%);
+
+  width: 2rem !important;
+  height: 2rem !important;
+  border-radius: 0.6875rem !important;
+
+  color: #ffffff !important;
+
+  background-image: linear-gradient(145deg, #5fdc8c 0%, #22b45f 55%, #0f9a6b 100%);
+  box-shadow: 0 0.125rem 0.5rem rgb(34 180 95 / 30%);
+
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out;
+
+  &:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 0.1875rem 0.75rem rgb(34 180 95 / 45%);
+  }
+}
+
+.triggerOpen {
+  transform: rotate(12deg) scale(1.05);
+}
+
+.triggerIcon {
+  font-size: 1.25rem !important;
+}

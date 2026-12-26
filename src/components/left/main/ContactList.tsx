@@ -44,7 +44,7 @@ const ContactList = ({
   } = getActions();
 
   const lang = useLang();
-  const { isMobile } = useAppLayout();
+  const { isMobile, isPhoneUi } = useAppLayout();
 
   useHistoryBack({
     isActive,
@@ -95,7 +95,7 @@ const ContactList = ({
       )}
       <FloatingActionButton
         key="create-new-contact"
-        isShown
+        isShown={!isPhoneUi}
         onClick={openNewContactDialog}
         ariaLabel={lang('CreateNewContact')}
         iconName="add-user-filled"

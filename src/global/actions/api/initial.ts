@@ -99,9 +99,9 @@ addActionHandler('initApi', async (global, actions): Promise<void> => {
       .filter(Boolean);
 
     void initApi(actions.apiUpdate, {
-      // The desktop shell supplies the user's own credentials at runtime
-      apiId: window.telegrum?.apiId || TELEGRAM_API_ID,
-      apiHash: window.telegrum?.apiHash || TELEGRAM_API_HASH!,
+      // The desktop and mobile shells supply the user's own credentials at runtime
+      apiId: window.telegrum?.apiId || window.telegrumMobile?.apiId || TELEGRAM_API_ID,
+      apiHash: window.telegrum?.apiHash || window.telegrumMobile?.apiHash || TELEGRAM_API_HASH!,
       userAgent: navigator.userAgent,
       platform: PLATFORM_ENV,
       sessionData: loadStoredSession(),
@@ -117,7 +117,7 @@ addActionHandler('initApi', async (global, actions): Promise<void> => {
       isTestServerRequested: hasTestParam,
       accountIds,
       // Passkeys are bound to telegram.org and fail on the shell's localhost origin
-      hasPasskeySupport: IS_WEBAUTHN_SUPPORTED && !window.telegrum,
+      hasPasskeySupport: IS_WEBAUTHN_SUPPORTED && !window.telegrum && !window.telegrumMobile,
     });
 
     void setShouldEnableDebugLog(Boolean(shouldCollectDebugLogs));

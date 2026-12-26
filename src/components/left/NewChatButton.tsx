@@ -8,6 +8,7 @@ import buildClassName from '../../util/buildClassName';
 import { openStoryMediaPicker } from '../../util/storyPosting';
 
 import useSelector from '../../hooks/data/useSelector';
+import useAppLayout from '../../hooks/useAppLayout';
 import useLang from '../../hooks/useLang';
 import useLastCallback from '../../hooks/useLastCallback';
 
@@ -36,6 +37,7 @@ const NewChatButton = ({
   const {
     openFrozenAccountModal, checkCanPostStory, openStoryDrafts, startBotCreation,
   } = getActions();
+  const { isPhoneUi } = useAppLayout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const canPostStories = useSelector(selectCanPostOwnStories);
 
@@ -101,13 +103,13 @@ const NewChatButton = ({
         ariaLabel={lang(isMenuOpen ? 'Close' : 'NewMessageTitle')}
         tabIndex={-1}
       >
-        <Icon name="new-chat-filled" />
+        <Icon name={isPhoneUi ? 'edit' : 'new-chat-filled'} />
         <Icon name="close" />
       </Button>
       <Menu
         isOpen={isMenuOpen}
         positionX={lang.isRtl ? 'left' : 'right'}
-        positionY="bottom"
+        positionY={isPhoneUi ? 'top' : 'bottom'}
         autoClose
         onClose={handleClose}
       >

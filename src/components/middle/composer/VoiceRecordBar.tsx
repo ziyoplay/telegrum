@@ -46,7 +46,7 @@ type OwnProps = {
 };
 
 const ICON_SWAP_ANIMATION_MS = 400;
-const TIMER_UPDATE_THROTTLE_MS = 30;
+const TIMER_UPDATE_THROTTLE_MS = 90;
 
 const VoiceRecordBar = ({
   ref,

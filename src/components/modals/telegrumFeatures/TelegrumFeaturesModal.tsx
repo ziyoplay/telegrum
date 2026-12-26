@@ -20,10 +20,14 @@ const TelegrumFeaturesModal = ({ modal }: OwnProps) => {
   const lang = useLang();
 
   const listItemData = useMemo<TableAboutData>(() => [
+    ['ai', lang('TelegrumFeatureAi'), lang('TelegrumFeatureAiText')],
+    ['text', lang('TelegrumFeatureFormatting'), lang('TelegrumFeatureFormattingText')],
+    ['task-list', lang('TelegrumFeatureChecklists'), lang('TelegrumFeatureChecklistsText')],
     ['bots', lang('TelegrumFeatureBots'), lang('TelegrumFeatureBotsText')],
     ['palette', lang('TelegrumFeatureLook'), lang('TelegrumFeatureLookText')],
     ['folder', lang('TelegrumFeatureFolders'), lang('TelegrumFeatureFoldersText')],
     ['bolt', lang('TelegrumFeatureSpeed'), lang('TelegrumFeatureSpeedText')],
+    ['download', lang('TelegrumFeatureDownloads'), lang('TelegrumFeatureDownloadsText')],
     ['zoom-in', lang('TelegrumFeatureMedia'), lang('TelegrumFeatureMediaText')],
   ], [lang]);
 

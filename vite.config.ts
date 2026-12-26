@@ -216,7 +216,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
     css: {
       modules: {
         localsConvention: 'camelCase',
-        generateScopedName: isProductionApp ? '[hash:base64:8]' : '[name]__[local]',
+        generateScopedName: '[name]__[local]',
       },
     },
     server: {

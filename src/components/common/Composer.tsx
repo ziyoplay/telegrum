@@ -43,6 +43,7 @@ import type {
   ThreadId,
 } from '../../types';
 import type { RegularLangKey } from '../../types/language';
+import type { TelegrumAiChatTool, TelegrumAiTextTool } from '../../util/telegrumAi/prompts';
 import type { ActiveRecording } from '../../util/voiceRecording';
 import type { MediaEditorResult } from '../ui/mediaEditor/MediaEditor';
 import type { RichEditorTooltipsConfig } from './tooltips/types';
@@ -235,6 +236,7 @@ import RecordModeMenu, { type RecordMode } from '../middle/composer/RecordModeMe
 import RoundVideoRecorder from '../middle/composer/RoundVideoRecorder';
 import SendAsMenu from '../middle/composer/SendAsMenu.async';
 import SymbolMenuButton from '../middle/composer/SymbolMenuButton';
+import TelegrumAiMenu from '../middle/composer/TelegrumAiMenu';
 import ToDoListModal from '../middle/composer/ToDoListModal.async';
 import VoiceLevelBars from '../middle/composer/VoiceLevelBars';
 import VoiceRecordBar from '../middle/composer/VoiceRecordBar';
@@ -254,7 +256,6 @@ import AutoDeleteOutlinedIcon from './icons/AutoDeleteOutlinedIcon';
 import Icon from './icons/Icon';
 import PaymentMessageConfirmDialog from './PaymentMessageConfirmDialog';
 import ReactionAnimatedEmoji from './reactions/ReactionAnimatedEmoji';
-import RemoveFormattingModal from './RemoveFormattingModal';
 
 import './Composer.scss';
 
@@ -594,8 +595,10 @@ const Composer = ({
     applyDefaultAttachmentsCompression,
     setIsRichInputExpanded,
     setSettingOption,
-    openPremiumModal,
     openAiMessageEditorModal,
+    openTelegrumAiModal,
+    openMessagePreviewModal,
+    openChecklistModal,
     openStarsBalanceModal,
     setHiddenBotKeyboardId,
   } = getActions();
@@ -636,12 +639,6 @@ const Composer = ({
   const sendMessageAction = useSendMessageAction(chatId, threadId);
   const [isInputHasFocus, markInputHasFocus, unmarkInputHasFocus] = useFlag();
   const [isAttachMenuOpen, onAttachMenuOpen, onAttachMenuClose] = useFlag();
-  const [
-    isRemoveFormattingModalOpen,
-    openRemoveFormattingModal,
-    closeRemoveFormattingModal,
-  ] = useFlag();
-  const shouldFocusAfterFormattingRemovalRef = useRef(false);
   const [
     isRemoveUnsupportedDialogOpen,
     openRemoveUnsupportedDialog,
@@ -849,24 +846,15 @@ const Composer = ({
       return true;
     }
 
-    openRemoveFormattingModal();
-    return false;
-  });
+    // Files would be lost with the formatting, so the message stays in the input
+    if (getRichMessageUsage(currentValue).mediaCount) {
+      showNotification({ message: { key: 'PremiumFormattingHasMedia' } });
+      return false;
+    }
 
-  const handleCloseRemoveFormattingModal = useLastCallback(() => {
-    shouldFocusAfterFormattingRemovalRef.current = false;
-    closeRemoveFormattingModal();
-  });
-
-  const handleRemoveFormatting = useLastCallback(() => {
-    const currentValue = richEditor.getValue();
-    const formattedValue = getRichInputAsFormatted(
-      currentValue,
-      APPROXIMATE_RICH_INPUT_FORMAT_OPTIONS,
-    )!;
-    richEditor.replaceValue(buildRichMessageFromFormatted(formattedValue));
-    shouldFocusAfterFormattingRemovalRef.current = true;
-    closeRemoveFormattingModal();
+    richEditor.replaceValue(buildRichMessageFromFormatted(approximateValue));
+    showNotification({ message: { key: 'PremiumFormattingRemoved' } });
+    return true;
   });
 
   // The message is not sent right away, so the user can review what remains
@@ -874,25 +862,6 @@ const Composer = ({
     richEditor.replaceValue(removeUnsupportedRichBlocks(richEditor.getValue()));
     closeRemoveUnsupportedDialog();
   });
-
-  const handleSubscribeToPremium = useLastCallback(() => {
-    shouldFocusAfterFormattingRemovalRef.current = false;
-    closeRemoveFormattingModal();
-    openPremiumModal();
-  });
-
-  const handleRemoveFormattingModalCloseAnimationEnd = useLastCallback(() => {
-    if (!shouldFocusAfterFormattingRemovalRef.current) {
-      return;
-    }
-
-    shouldFocusAfterFormattingRemovalRef.current = false;
-    richEditor.focus();
-  });
-
-  useEffect(() => {
-    handleCloseRemoveFormattingModal();
-  }, [chatId, threadId, isCurrentUserPremium, handleCloseRemoveFormattingModal]);
 
   useEffect(() => {
     if (!attachments.length || !attachments) {
@@ -1235,19 +1204,33 @@ const Composer = ({
     if (!isInMessageList || !aiMessageEditorPendingResult) return;
 
     const {
-      content, shouldSendWithAttachments, shouldSend,
+      content, shouldSendWithAttachments, shouldSend, isUndo,
       chatId: resultChatId, threadId: resultThreadId,
     } = aiMessageEditorPendingResult;
 
     if (shouldSendWithAttachments) return;
     if (resultChatId !== chatId || resultThreadId !== threadId) return;
 
+    const previousMessage = richEditor.isEmpty() ? { blocks: [] } : richEditor.getValue();
+
     setAiMessageToSend(updateRichMessage(
       content.type === 'rich' ? content.richMessage : buildRichMessageFromFormatted(content.text), true,
     ));
 
-    if (!shouldSend) clearAiMessageEditorPendingResult();
-  }, [isInMessageList, aiMessageEditorPendingResult, chatId,
+    if (shouldSend) return;
+    clearAiMessageEditorPendingResult();
+    if (isUndo) return;
+    showNotification({
+      localId: 'aiResultApplied',
+      icon: 'ai',
+      message: { key: 'TelegrumAiApplied' },
+      actionText: { key: 'Undo' },
+      action: {
+        action: 'replaceInputContent',
+        payload: { chatId, threadId, content: { type: 'rich', richMessage: previousMessage }, isUndo: true },
+      },
+    });
+  }, [isInMessageList, aiMessageEditorPendingResult, chatId, richEditor,
     clearAiMessageEditorPendingResult, threadId, updateRichMessage]);
 
   const hasQuickReplies = Boolean(quickReplies && Object.keys(quickReplies).length);
@@ -1833,7 +1816,9 @@ const Composer = ({
       const richEditorValue = richEditor.getValue();
       const currentRichMessage = richEditorValue.blocks.length ? richEditorValue : undefined;
       const formattedRichMessage = currentRichMessage ? getRichInputAsFormatted(currentRichMessage) : undefined;
-      const richMessageToSend = hasRichOnlyContent ? currentRichMessage : undefined;
+      // Without Premium the formatting may have been removed just now, before `hasRichOnlyContent` is updated
+      const shouldSendRich = isCurrentUserPremium ? hasRichOnlyContent : !formattedRichMessage;
+      const richMessageToSend = shouldSendRich ? currentRichMessage : undefined;
       const { text, entities } = richMessageToSend
         ? { text: '' }
         : formattedRichMessage || { text: '' };
@@ -2066,6 +2051,12 @@ const Composer = ({
       return;
     }
 
+    if (editingMessage && hasRichOnlyContent && getRichInputAsFormatted(richEditor.getValue())
+      && !isCurrentUserPremium) {
+      handleEditComplete();
+      return;
+    }
+
     handleActionWithPaymentConfirmation(
       handleSend, isSilent, scheduledAt, scheduleRepeatPeriod, shouldSkipWebPagePreview, shouldSkipAiRewrite,
     );
@@ -2243,6 +2234,30 @@ const Composer = ({
       content: shouldUseRichApi ? { type: 'rich', richMessage: value }
         : { type: 'text', text: formattedText! },
     });
+  });
+
+  const handleAiTextToolSelect = useLastCallback((textTool: TelegrumAiTextTool) => {
+    const value = richEditor.getValue();
+    openTelegrumAiModal({
+      chatId,
+      threadId,
+      textTool,
+      isFromInput: true,
+      content: hasRichOnlyContent ? { type: 'rich', richMessage: value }
+        : { type: 'text', text: getRichInputAsFormatted(value)! },
+    });
+  });
+
+  const handleChecklistCreate = useLastCallback(() => {
+    openChecklistModal({ messageList: currentMessageList! });
+  });
+
+  const handlePreview = useLastCallback(() => {
+    openMessagePreviewModal({ richMessage: richEditor.getValue() });
+  });
+
+  const handleAiChatToolSelect = useLastCallback((chatTool: TelegrumAiChatTool) => {
+    openTelegrumAiModal({ chatId, threadId, chatTool });
   });
 
   const handleTodoListCreate = useLastCallback(() => {
@@ -3570,6 +3585,7 @@ const Composer = ({
               onFileSelect={isRichInputExpansionActive ? handleRichMediaSelect : handleFileSelect}
               onDateInsert={handleFormattedDateInsert}
               onTodoListCreate={handleTodoListCreate}
+              onChecklistCreate={isInMessageList && canSendPlainText ? handleChecklistCreate : undefined}
               isScheduled={isInScheduledList}
               attachBots={isInMessageList ? attachBots : undefined}
               canSendMoney={isInMessageList ? canSendMoney : undefined}
@@ -3629,20 +3645,6 @@ const Composer = ({
             disabled={isRichInputExpansionActive && hasRichMediaBlocking}
             onClick={isRichInputExpansionActive ? collapseRichInput : handleOpenRichInput}
           />
-          <Button
-            round
-            faded
-            size="smaller"
-            className={buildClassName(
-              'ai-composer-button',
-              (!shouldShowAiButton || isRichInputExpansionActive) && 'ai-composer-button-hidden',
-            )}
-            color="translucent"
-            ariaLabel={lang('AiMessageEditor')}
-            iconName="ai"
-            tabIndex={shouldShowAiButton && !isRichInputExpansionActive ? 0 : -1}
-            onClick={handleOpenAiEditor}
-          />
           <MessageInput
             ref={inputRef}
             id={inputId}
@@ -3662,6 +3664,7 @@ const Composer = ({
             onRichInputCollapse={collapseRichInput}
             onRichInputExpand={handleOpenRichInput}
             onOpenAiEditor={shouldShowAiButton ? handleOpenAiEditor : undefined}
+            onPreview={hasInputContent && isInMessageList ? handlePreview : undefined}
             onSend={onSend}
             onSuppressedFocus={closeSymbolMenu}
             onMediaEdit={handleRichMediaEdit}
@@ -3760,6 +3763,14 @@ const Composer = ({
                   </>
                 )}
               </Transition>
+              {!isComposerBlocked && !activeRecording && !hasAttachments && (
+                <TelegrumAiMenu
+                  hasText={hasInputContent && !hasRichMediaBlocking && !isAiRewriteActive}
+                  onTextToolSelect={handleAiTextToolSelect}
+                  onChatToolSelect={handleAiChatToolSelect}
+                  onEditorOpen={shouldShowAiButton ? handleOpenAiEditor : undefined}
+                />
+              )}
             </>
           )}
           {shouldRenderVoiceRecordBar && renderedRecording && (
@@ -3928,6 +3939,7 @@ const Composer = ({
           onSendSilent={!isChatWithSelf ? handleSendSilent : undefined}
           onSendSchedule={!isInScheduledList ? handleSendScheduled : undefined}
           onSendWhenOnline={handleSendWhenOnline}
+          onPreview={hasInputContent && isInMessageList ? handlePreview : undefined}
           onRemoveEffect={handleRemoveEffect}
           onSendAsWritten={willRewriteOnSend ? handleSendAsWritten : undefined}
           onTurnOffAiStyle={willRewriteOnSend ? handleTurnOffAiStyle : undefined}
@@ -3985,15 +3997,6 @@ const Composer = ({
         confirmHandler={handleRemoveUnsupported}
         onClose={closeRemoveUnsupportedDialog}
       />
-      {isInMessageList && (
-        <RemoveFormattingModal
-          isOpen={isRemoveFormattingModalOpen}
-          onClose={handleCloseRemoveFormattingModal}
-          onCloseAnimationEnd={handleRemoveFormattingModalCloseAnimationEnd}
-          onRemoveFormatting={handleRemoveFormatting}
-          onSubscribeToPremium={handleSubscribeToPremium}
-        />
-      )}
     </div>
   );
 

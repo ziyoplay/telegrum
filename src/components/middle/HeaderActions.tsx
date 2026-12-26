@@ -1,13 +1,15 @@
+import type { ElementRef } from '../../lib/teact/teact';
 import {
   memo, useCallback, useMemo, useRef, useState,
 } from '../../lib/teact/teact';
 import { getActions, withGlobal } from '../../global';
 
 import type { IAnchorPosition, MessageListType, ThreadId, TranslationTone } from '../../types';
+import type { IconName } from '../../types/icons';
 import { MAIN_THREAD_ID } from '../../api/types';
 import { ManagementScreens } from '../../types';
 
-import { COCOON_EMOJI_ID } from '../../config';
+import { COCOON_EMOJI_ID, UNMUTE_TIMESTAMP } from '../../config';
 import { requestMeasure, requestNextMutation } from '../../lib/fasterdom/fasterdom';
 import {
   getHasAdminRight,
@@ -15,6 +17,7 @@ import {
   isAnonymousForwardsChat,
   isChatChannel, isChatSuperGroup,
 } from '../../global/helpers';
+import { getIsChatMuted } from '../../global/helpers/notifications';
 import {
   selectBot,
   selectCanAnimateInterface,
@@ -25,14 +28,18 @@ import {
   selectIsChatWithSelf,
   selectIsCurrentUserFrozen,
   selectIsInSelectMode,
+  selectIsRightColumnModal,
   selectIsRightColumnShown,
   selectLanguageCode,
+  selectNotifyDefaults,
+  selectNotifyException,
   selectRequestedChatTranslationLanguage,
   selectRequestedChatTranslationTone,
   selectTranslationLanguage,
   selectUserFullInfo,
 } from '../../global/selectors';
 import { ARE_CALLS_SUPPORTED } from '../../util/browser/windowEnvironment';
+import buildClassName from '../../util/buildClassName';
 import { isUserId } from '../../util/entities/ids';
 import focusNoScroll from '../../util/focusNoScroll';
 
@@ -43,6 +50,7 @@ import useLastCallback from '../../hooks/useLastCallback';
 
 import CustomEmoji from '../common/CustomEmoji';
 import Icon from '../common/icons/Icon';
+import MuteChatModal from '../left/MuteChatModal.async';
 import Button from '../ui/Button';
 import DropdownMenu from '../ui/DropdownMenu';
 import Link from '../ui/Link';
@@ -51,11 +59,16 @@ import MenuSeparator from '../ui/MenuSeparator';
 import NestedMenuItem from '../ui/NestedMenuItem';
 import HeaderMenuContainer from './HeaderMenuContainer.async';
 
+import styles from './HeaderActions.module.scss';
+
 interface OwnProps {
   chatId: string;
   threadId: ThreadId;
   messageListType: MessageListType;
   isForForum?: boolean;
+  // The row of round buttons in the profile, where Telegram for iPhone keeps the actions of a chat
+  isInProfile?: boolean;
+  noMenuButton?: boolean;
   isMobile?: boolean;
   onTopicSearch?: NoneToVoidFunction;
 }
@@ -64,10 +77,12 @@ interface StateProps {
   noMenu?: boolean;
   isChannel?: boolean;
   isRightColumnShown?: boolean;
+  isSidebarShown?: boolean;
   canSubscribe?: boolean;
   canSearch?: boolean;
   canCall?: boolean;
   canMute?: boolean;
+  isMuted?: boolean;
   canViewStatistics?: boolean;
   canViewMonetization?: boolean;
   canViewBoosts?: boolean;
@@ -108,7 +123,11 @@ const HeaderActions = ({
   channelMonoforumId,
   pendingJoinRequests,
   isRightColumnShown,
+  isSidebarShown,
   isForForum,
+  isInProfile,
+  noMenuButton,
+  isMuted,
   noAnimation,
   canTranslate,
   isTranslating,
@@ -134,6 +153,9 @@ const HeaderActions = ({
     setViewForumAsMessages,
     openFrozenAccountModal,
     openCocoonModal,
+    toggleSidebar,
+    toggleChatInfo,
+    updateChatMutedState,
   } = getActions();
   const menuButtonRef = useRef<HTMLButtonElement>();
 
@@ -141,6 +163,7 @@ const HeaderActions = ({
   const searchLabel = useKeyboardShortcutHint(lang('ConversationSearchPlaceholder'), 'searchInChat');
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMuteModalOpen, setIsMuteModalOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<IAnchorPosition | undefined>(undefined);
 
   const handleHeaderMenuOpen = useLastCallback(() => {
@@ -176,6 +199,7 @@ const HeaderActions = ({
       return;
     }
 
+    if (isInProfile) toggleChatInfo({ force: false });
     openMiddleSearch();
 
     if (noAnimation) {
@@ -199,6 +223,26 @@ const HeaderActions = ({
       return;
     }
     requestMasterAndRequestCall({ userId: chatId });
+  });
+
+  const handleRequestVideoCall = useLastCallback(() => {
+    if (isAccountFrozen) {
+      openFrozenAccountModal();
+      return;
+    }
+    requestMasterAndRequestCall({ userId: chatId, isVideo: true });
+  });
+
+  const handleMuteToggle = useLastCallback(() => {
+    if (isAccountFrozen) {
+      openFrozenAccountModal();
+      return;
+    }
+    if (isMuted) {
+      updateChatMutedState({ chatId, mutedUntil: UNMUTE_TIMESTAMP });
+    } else {
+      setIsMuteModalOpen(true);
+    }
   });
 
   const getTextWithLanguage = useCallback((
@@ -269,6 +313,68 @@ const HeaderActions = ({
       />
     );
   }, [isRightColumnShown, lang]);
+
+  const menu = menuAnchor && (
+    <HeaderMenuContainer
+      chatId={chatId}
+      threadId={threadId}
+      isOpen={isMenuOpen}
+      anchor={menuAnchor}
+      isChannel={isChannel}
+      canSubscribe={isForForum ? canSubscribe : undefined}
+      canSearch={canSearch}
+      canCall={canCall}
+      canMute={canMute}
+      canViewStatistics={canViewStatistics}
+      canViewBoosts={canViewBoosts}
+      canViewMonetization={canViewMonetization}
+      canShowBoostModal={canShowBoostModal}
+      canLeave={canLeave}
+      canEnterVoiceChat={canEnterVoiceChat}
+      canCreateVoiceChat={canCreateVoiceChat}
+      pendingJoinRequests={pendingJoinRequests}
+      onJoinRequestsClick={handleJoinRequestsClick}
+      withForumActions={isForForum}
+      channelMonoforumId={channelMonoforumId}
+      onSearchClick={handleSearchClick}
+      onAsMessagesClick={handleAsMessagesClick}
+      onClose={handleHeaderMenuClose}
+      onCloseAnimationEnd={handleHeaderMenuHide}
+    />
+  );
+
+  function renderProfileButton(
+    icon: IconName, title: string, onClick: NoneToVoidFunction, ref?: ElementRef<HTMLButtonElement>,
+  ) {
+    return (
+      <button ref={ref} type="button" className={styles.button} onClick={onClick}>
+        <Icon name={icon} className={styles.icon} />
+        <span className={styles.title}>{title}</span>
+      </button>
+    );
+  }
+
+  if (isInProfile) {
+    if (noMenu) return undefined;
+
+    return (
+      <div className={styles.root}>
+        {canCall && renderProfileButton('phone-filled', lang('Call'), handleRequestCall)}
+        {canCall && renderProfileButton('video', lang('AttachVideo'), handleRequestVideoCall)}
+        {canMute && renderProfileButton(
+          isMuted ? 'unmute' : 'mute', lang(isMuted ? 'ChatsUnmute' : 'ChatsMute'), handleMuteToggle,
+        )}
+        {canSearch && renderProfileButton('search', lang('Search'), handleSearchClick)}
+        {renderProfileButton('more', lang('MenuMore'), handleHeaderMenuOpen, menuButtonRef)}
+        <MuteChatModal
+          isOpen={isMuteModalOpen}
+          onClose={() => setIsMuteModalOpen(false)}
+          chatId={chatId}
+        />
+        {menu}
+      </div>
+    );
+  }
 
   return (
     <div className="HeaderActions">
@@ -361,6 +467,16 @@ const HeaderActions = ({
               iconName="phone"
             />
           )}
+          <Button
+            round
+            color="translucent"
+            size="smaller"
+            className={buildClassName('sidebar-button', isSidebarShown && 'active')}
+            disabled={noMenu}
+            onClick={() => toggleSidebar()}
+            ariaLabel={lang('AriaToggleSidebar')}
+            iconName="sidebar"
+          />
         </>
       )}
       {!isForForum && Boolean(pendingJoinRequests) && (
@@ -377,46 +493,21 @@ const HeaderActions = ({
           <div className="badge">{pendingJoinRequests}</div>
         </Button>
       )}
-      <Button
-        ref={menuButtonRef}
-        className={isMenuOpen ? 'active' : ''}
-        round
-        ripple={!isMobile}
-        size="smaller"
-        color="translucent"
-        disabled={noMenu}
-        ariaLabel={lang('AccDescrMoreOptions')}
-        onClick={handleHeaderMenuOpen}
-        iconName="more"
-      />
-      {menuAnchor && (
-        <HeaderMenuContainer
-          chatId={chatId}
-          threadId={threadId}
-          isOpen={isMenuOpen}
-          anchor={menuAnchor}
-          isChannel={isChannel}
-          canSubscribe={isForForum ? canSubscribe : undefined}
-          canSearch={canSearch}
-          canCall={canCall}
-          canMute={canMute}
-          canViewStatistics={canViewStatistics}
-          canViewBoosts={canViewBoosts}
-          canViewMonetization={canViewMonetization}
-          canShowBoostModal={canShowBoostModal}
-          canLeave={canLeave}
-          canEnterVoiceChat={canEnterVoiceChat}
-          canCreateVoiceChat={canCreateVoiceChat}
-          pendingJoinRequests={pendingJoinRequests}
-          onJoinRequestsClick={handleJoinRequestsClick}
-          withForumActions={isForForum}
-          channelMonoforumId={channelMonoforumId}
-          onSearchClick={handleSearchClick}
-          onAsMessagesClick={handleAsMessagesClick}
-          onClose={handleHeaderMenuClose}
-          onCloseAnimationEnd={handleHeaderMenuHide}
+      {!noMenuButton && (
+        <Button
+          ref={menuButtonRef}
+          className={isMenuOpen ? 'active' : ''}
+          round
+          ripple={!isMobile}
+          size="smaller"
+          color="translucent"
+          disabled={noMenu}
+          ariaLabel={lang('AccDescrMoreOptions')}
+          onClick={handleHeaderMenuOpen}
+          iconName="more"
         />
       )}
+      {menu}
     </div>
   );
 };
@@ -485,10 +576,12 @@ export default memo(withGlobal<OwnProps>(
       noMenu: false,
       isChannel,
       isRightColumnShown,
+      isSidebarShown: isRightColumnShown && !selectIsRightColumnModal(global, isMobile),
       canSubscribe,
       canSearch,
       canCall,
       canMute,
+      isMuted: getIsChatMuted(chat, selectNotifyDefaults(global), selectNotifyException(global, chat.id)),
       canViewStatistics,
       canViewMonetization,
       canViewBoosts,

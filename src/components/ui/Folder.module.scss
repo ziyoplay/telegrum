@@ -54,6 +54,12 @@
     overflow-wrap: anywhere;
   }
 
+  .label {
+    max-width: calc(var(--folders-sidebar-width) - 0.75rem);
+    margin-top: 0.1875rem;
+    font-size: 0.5625rem;
+  }
+
   .icon {
     --emoji-size: 2rem;
     --custom-emoji-size: 2rem;

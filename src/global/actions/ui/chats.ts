@@ -19,6 +19,8 @@ import {
   selectCanOpenMessageList, selectChat, selectCurrentMessageList, selectTabState,
 } from '../../selectors';
 
+import { getIsMobile } from '../../../hooks/useAppLayout';
+
 addActionHandler('openDeleteMemberModal', (global, actions, payload): ActionReturnType => {
   const { chatId, peerId, tabId = getCurrentTabId() } = payload;
 
@@ -96,8 +98,15 @@ addActionHandler('processOpenChatOrThread', (global, actions, payload): ActionRe
       // Reset chat info state for new chat
       chatInfo: {
         isOpen: tabState.chatInfo.isOpen,
+        isInSidebar: tabState.chatInfo.isInSidebar,
       },
     }, tabId);
+  }
+
+  const { chatInfo } = selectTabState(global, tabId);
+  if (chatInfo.isOpen && !chatInfo.isInSidebar && !getIsMobile()) {
+    // The window with a profile gives way to the chat opened from it
+    global = updateTabState(global, { chatInfo: { ...chatInfo, isOpen: false } }, tabId);
   }
 
   if (chatId) {
@@ -189,12 +198,13 @@ function processChatInfoState<T extends GlobalState>({
       ...selectTabState(global, tabId),
       chatInfo: {
         isOpen: true,
+        isInSidebar: currentChatInfo.isOpen ? currentChatInfo.isInSidebar : undefined,
         profileTab: newProfileTab,
         forceScrollProfileTab: newForceScrollProfileTab,
         isOwnProfile: newIsOwnProfile,
       },
     }, tabId);
-    global = { ...global, lastIsChatInfoShown: true };
+    global = { ...global, lastIsChatInfoShown: selectTabState(global, tabId).chatInfo.isInSidebar };
     setGlobal(global);
   });
 }

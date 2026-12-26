@@ -31,12 +31,14 @@
   > .Button {
     @include mixins.glass-accent-button;
 
+    .icon-edit,
     .icon-new-chat-filled,
     .icon-close {
       position: absolute;
     }
 
     &:not(.active) {
+      .icon-edit,
       .icon-new-chat-filled {
         animation: grow-icon 0.4s ease-out;
       }
@@ -51,6 +53,7 @@
         animation: grow-icon 0.4s ease-out;
       }
 
+      .icon-edit,
       .icon-new-chat-filled {
         animation: hide-icon 0.4s forwards ease-out;
       }
