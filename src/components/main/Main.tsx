@@ -10,6 +10,7 @@ import { getActions, getGlobal, withGlobal } from '../../global';
 
 import type { ApiChatFolder, ApiLimitTypeWithModal, ApiStarGiftAuctionState, ApiUser } from '../../api/types';
 import type { TabState } from '../../global/types';
+import { LeftColumnContent, RightColumnContent } from '../../types';
 
 import { BASE_EMOJI_KEYWORD_LANG, DEBUG, FOLDERS_POSITION_LEFT } from '../../config';
 import { requestNextMutation } from '../../lib/fasterdom/fasterdom';
@@ -23,23 +24,29 @@ import {
   selectIsCurrentUserFrozen,
   selectIsCurrentUserPremium,
   selectIsForwardModalOpen,
+  selectIsInSelectMode,
   selectIsMediaViewerOpen,
   selectIsReactionPickerOpen,
+  selectIsRightColumnModal,
   selectIsRightColumnShown,
   selectIsStoryViewerOpen,
   selectPerformanceSettingsValue,
+  selectRightColumnContentKey,
   selectTabSelectedGiftAuction,
   selectTabState,
   selectUser,
 } from '../../global/selectors';
 import { selectSharedSettings } from '../../global/selectors/sharedState';
 import { IS_TAURI } from '../../util/browser/globalEnvironment';
-import { IS_ANDROID, IS_IOS, IS_MAC_OS, IS_WAVE_TRANSFORM_SUPPORTED } from '../../util/browser/windowEnvironment';
+import {
+  IS_ANDROID, IS_MAC_OS, IS_MOBILE, IS_WAVE_TRANSFORM_SUPPORTED,
+} from '../../util/browser/windowEnvironment';
 import buildClassName from '../../util/buildClassName';
 import { startCacheCleanup } from '../../util/cacheApi';
 import { waitForTransitionEnd } from '../../util/cssAnimationEndListeners';
 import { processDeepLink } from '../../util/deeplink';
 import { Bundles, loadBundle } from '../../util/moduleLoader';
+import { capturePhoneSwipeBack } from '../../util/phoneSwipeBack';
 import { parseInitialLocationHash, parseLocationHash } from '../../util/routing';
 import { reconcileCanceledStoryUploads } from '../../util/storyUploadQueue';
 import updateIcon from '../../util/updateIcon';
@@ -69,7 +76,7 @@ import CustomEmojiSetsModal from '../common/CustomEmojiSetsModal.async';
 import DeleteMessageModal from '../common/DeleteMessageModal.async';
 import StickerSetModal from '../common/StickerSetModal.async';
 import UnreadCount from '../common/UnreadCounter';
-import Wallpaper from '../common/Wallpaper';
+import Wallpaper, { type BrowserColorMode } from '../common/Wallpaper';
 import LeftColumn from '../left/LeftColumn';
 import MediaViewer from '../mediaViewer/MediaViewer.async';
 import ReactionPicker from '../middle/message/reactions/ReactionPicker.async';
@@ -115,6 +122,8 @@ type StateProps = {
   currentUserId?: string;
   hasCurrentUser?: boolean;
   isLeftColumnOpen: boolean;
+  isInSettings: boolean;
+  isWallpaperHidden: boolean;
   isMiddleColumnOpen: boolean;
   isRightColumnOpen: boolean;
   isMediaViewerOpen: boolean;
@@ -172,6 +181,8 @@ const Main = ({
   isMobile,
   chatId,
   isLeftColumnOpen,
+  isInSettings,
+  isWallpaperHidden,
   isMiddleColumnOpen,
   isRightColumnOpen,
   isMediaViewerOpen,
@@ -283,6 +294,10 @@ const Main = ({
     loadGiftAuction,
     loadPromoData,
     loadActiveGiftAuctions,
+    openChat,
+    openPreviousChat,
+    disableHistoryAnimations,
+    setShouldCloseRightColumn,
   } = getActions();
 
   if (DEBUG && !DEBUG_isLogged) {
@@ -315,7 +330,7 @@ const Main = ({
   const containerRef = useRef<HTMLDivElement>();
   const leftColumnRef = useRef<HTMLDivElement>();
 
-  const { isDesktop } = useAppLayout();
+  const { isDesktop, isPhoneUi } = useAppLayout();
   useEffect(() => {
     if (!isLeftColumnOpen && !isMiddleColumnOpen && !isDesktop) {
       // Always display at least one column
@@ -520,6 +535,34 @@ const Main = ({
     }
   }, []);
 
+  useEffect(() => {
+    if (!isPhoneUi) return undefined;
+
+    return capturePhoneSwipeBack(containerRef.current!, {
+      getCanStart: () => {
+        const global = getGlobal();
+        return !selectIsInSelectMode(global) && !selectTabState(global).richMediaUploadBlockingCount;
+      },
+      getIsChatUncovering: () => selectTabState(getGlobal()).messageLists.length <= 1,
+      getIsInfoUncovering: () => (
+        selectRightColumnContentKey(getGlobal(), true) === RightColumnContent.ChatInfo
+        && !selectTabState(getGlobal()).chatInfo.isOwnProfile
+      ),
+      onChatBack: () => {
+        if (selectTabState(getGlobal()).messageLists.length > 1) {
+          openPreviousChat();
+          return;
+        }
+        disableHistoryAnimations();
+        openChat({ id: undefined });
+      },
+      onInfoBack: () => {
+        if (selectRightColumnContentKey(getGlobal(), true) === RightColumnContent.ChatInfo) disableHistoryAnimations();
+        setShouldCloseRightColumn({ value: true });
+      },
+    });
+  }, [isPhoneUi]);
+
   useShowTransition({
     ref: containerRef,
     isOpen: isLeftColumnOpen,
@@ -570,7 +613,8 @@ const Main = ({
       return;
     }
 
-    if (!prevIsMiddleColumnOpen || noRightColumnAnimation) {
+    // Without a chat the column goes away at once and never ends a transition
+    if (!prevIsMiddleColumnOpen || !isMiddleColumnOpen || noRightColumnAnimation) {
       setIsNarrowMessageList(isRightColumnOpen);
       return;
     }
@@ -647,6 +691,16 @@ const Main = ({
   useBeforeUnload(handleBlur);
   usePreventPinchZoomGesture(isMediaViewerOpen || isStoryViewerOpen);
 
+  // The system bars of a phone continue the screen that is shown
+  let browserColorMode: BrowserColorMode | undefined;
+  if (IS_MOBILE && isMobile) {
+    if (isMediaViewerOpen || isStoryViewerOpen) browserColorMode = 'black';
+    else if (isRightColumnOpen) browserColorMode = 'secondary';
+    else if (isLeftColumnOpen) browserColorMode = isInSettings ? 'secondary' : 'surface';
+    else if (isMiddleColumnOpen) browserColorMode = isWallpaperHidden ? 'secondary' : 'wallpaper';
+    else browserColorMode = 'surface';
+  }
+
   return (
     <Wallpaper
       chatId={chatId}
@@ -656,8 +710,7 @@ const Main = ({
       bgClassName={bgClassName}
       shouldExtendChatWallpaper={!isMobile}
       withSnapshot
-      browserColorMode={!IS_IOS || !isMobile ? undefined
-        : isMiddleColumnOpen && !isLeftColumnOpen && !isRightColumnOpen ? 'wallpaper' : 'surface'}
+      browserColorMode={browserColorMode}
     >
       {IS_TAURI && IS_MAC_OS && (
         <div className="tauri-drag-region" data-tauri-drag-region />
@@ -777,7 +830,8 @@ export default memo(withGlobal<OwnProps>(
 
     const selectedGiftAuction = selectTabSelectedGiftAuction(global);
 
-    const { wasTimeFormatSetManually, foldersPosition } = selectSharedSettings(global);
+    const { wasTimeFormatSetManually, foldersPosition, design } = selectSharedSettings(global);
+    const { contentKey } = selectTabState(global).leftColumn;
 
     const gameMessage = openedGame && selectChatMessage(global, openedGame.chatId, openedGame.messageId);
     const gameTitle = gameMessage?.content.game?.title;
@@ -793,8 +847,10 @@ export default memo(withGlobal<OwnProps>(
       currentUserId,
       hasCurrentUser: Boolean(selectUser(global, currentUserId!)),
       isLeftColumnOpen: isLeftColumnShown,
+      isInSettings: contentKey === LeftColumnContent.Settings,
+      isWallpaperHidden: design === 'minimal' || design === 'aurora' || design === 'neon',
       isMiddleColumnOpen: Boolean(chatId),
-      isRightColumnOpen: selectIsRightColumnShown(global, isMobile),
+      isRightColumnOpen: selectIsRightColumnShown(global, isMobile) && !selectIsRightColumnModal(global, isMobile),
       isMediaViewerOpen: selectIsMediaViewerOpen(global),
       isStoryViewerOpen: selectIsStoryViewerOpen(global),
       isStoryPublisherOpen: Boolean(selectTabState(global).storyPublisher),

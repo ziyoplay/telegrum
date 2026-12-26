@@ -90,6 +90,7 @@ import { isUserId } from '../../../util/entities/ids';
 import { getTranslationCacheKey, parseTranslationCacheKey } from '../../../util/keys/translationKey';
 import { MEMO_EMPTY_ARRAY } from '../../../util/memo';
 import { getServerTime } from '../../../util/serverTime';
+import { parseChecklistText } from '../../../util/telegrumChecklist/format';
 import { getStarGiftOnchainOfferStatus } from '../../common/helpers/gifts';
 import { getSelectionAsFormattedText } from './helpers/getSelectionAsFormattedText';
 import { getSelectionAsRichQuote } from './helpers/getSelectionAsRichQuote';
@@ -150,6 +151,7 @@ type StateProps = {
   canUnfaveSticker?: boolean;
   canCopy?: boolean;
   canTranslate?: boolean;
+  canUseAiTools?: boolean;
   canShowOriginal?: boolean;
   isMessageTranslated?: boolean;
   canSelectLanguage?: boolean;
@@ -247,6 +249,7 @@ const ContextMenuContainer = ({
   canShowSeenBy,
   canScheduleUntilOnline,
   canTranslate,
+  canUseAiTools,
   isMessageTranslated,
   canShowOriginal,
   canSelectLanguage,
@@ -297,6 +300,8 @@ const ContextMenuContainer = ({
     closePoll,
     toggleReaction,
     requestMessageTranslation,
+    openTelegrumAiModal,
+    openChecklistModal,
     showOriginalMessage,
     openChatLanguageModal,
     openMessageReactionPicker,
@@ -578,6 +583,11 @@ const ContextMenuContainer = ({
         chatId: message.chatId,
         messageId: message.id,
       });
+    } else if (parseChecklistText(message.content.text)) {
+      openChecklistModal({
+        messageList: { chatId: message.chatId, threadId, type: messageListType },
+        messageId: message.id,
+      });
     } else {
       const messageId = message.isInAlbum ? selectAlbumMessageIdToEdit(getGlobal(), message) : message.id;
       startEditingMessage({ messageId });
@@ -776,6 +786,13 @@ const ContextMenuContainer = ({
     openMessageReactionPicker({ chatId: message.chatId, messageId: message.id, position });
   });
 
+  const handleAiTools = useLastCallback(() => {
+    openTelegrumAiModal({
+      chatId: message.chatId, threadId, content: { type: 'text', text: message.content.text! },
+    });
+    closeMenu();
+  });
+
   const handleTranslate = useLastCallback(() => {
     requestMessageTranslation({
       chatId: message.chatId,
@@ -927,6 +944,7 @@ const ContextMenuContainer = ({
         onShowReactors={handleOpenReactorListModal}
         onReactionPickerOpen={handleReactionPickerOpen}
         onTranslate={handleTranslate}
+        onAiTools={canUseAiTools ? handleAiTools : undefined}
         onTranslateWithTone={handleTranslateWithTone}
         onShowOriginal={handleShowOriginal}
         onSelectLanguage={handleSelectLanguage}
@@ -1135,6 +1153,8 @@ export default memo(withGlobal<OwnProps>(
       canBuyPremium: !message.isEphemeral && !isCurrentUserPremium && !selectIsPremiumPurchaseBlocked(global),
       canScheduleUntilOnline: selectCanScheduleUntilOnline(global, message.chatId),
       canTranslate: !message.isEphemeral && canTranslate,
+      canUseAiTools: !message.isEphemeral && !isScheduled && Boolean(message.content.text?.text)
+        && !selectIsMessageProtected(global, message),
       canShowOriginal: !message.isEphemeral && hasTranslation && !isChatTranslated,
       canSelectLanguage: !message.isEphemeral && hasTranslation && !isChatTranslated,
       isMessageTranslated: hasTranslation,

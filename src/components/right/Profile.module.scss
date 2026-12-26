@@ -242,6 +242,13 @@
     gap: 0.0625rem;
   }
 
+  &.mediaList,
+  &.gifList {
+    grid-auto-rows: auto;
+    grid-template-columns: repeat(var(--media-columns), 1fr);
+    gap: 0.125rem;
+  }
+
   &.storiesArchiveList,
   &.storiesList,
   &.mediaList,
@@ -344,6 +351,16 @@
       text-align: center;
     }
   }
+}
+
+.mediaMonth {
+  grid-column: 1 / -1;
+
+  margin: 0;
+  padding: 0.75rem 1rem 0.5rem;
+
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
 }
 
 .contentCategoriesPanel {

@@ -12,9 +12,13 @@ import { selectCommunityPanelId } from '../../../global/selectors';
 import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_TOUCH_ENV } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
+import { getChatListSelection, setChatListSelection } from '../../../util/chatListSelection';
+import { getUpdateVersion, installDesktopUpdate } from '../../../util/desktopUpdate';
 
 import useSelector from '../../../hooks/data/useSelector';
 import useInterval from '../../../hooks/schedulers/useInterval';
+import useAppLayout from '../../../hooks/useAppLayout';
+import useDerivedState from '../../../hooks/useDerivedState';
 import useForumPanelRender from '../../../hooks/useForumPanelRender';
 import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
@@ -23,6 +27,9 @@ import useShowTransitionDeprecated from '../../../hooks/useShowTransitionDepreca
 import Button from '../../ui/Button';
 import Transition from '../../ui/Transition';
 import NewChatButton from '../NewChatButton';
+import PhoneCalls from '../phone/PhoneCalls';
+import PhoneSelectionBar from '../phone/PhoneSelectionBar';
+import PhoneTabBar from '../phone/PhoneTabBar';
 import LeftSearch from '../search/LeftSearch.async';
 import ChatFolders from './ChatFolders';
 import CommunityPanel from './community/CommunityPanel';
@@ -74,6 +81,7 @@ const LeftMain = ({
   const { openLeftColumnContent } = getActions();
   const [isNewChatButtonShown, setIsNewChatButtonShown] = useState(IS_TOUCH_ENV);
   const [tauriUpdate, setTauriUpdate] = useState<Update>();
+  const desktopUpdateVersion = useDerivedState(getUpdateVersion);
   const [isTauriUpdateDownloading, setIsTauriUpdateDownloading] = useState(false);
 
   const {
@@ -95,7 +103,25 @@ const LeftMain = ({
   const {
     shouldRender: shouldRenderUpdateButton,
     transitionClassNames: updateButtonClassNames,
-  } = useShowTransitionDeprecated(isAppUpdateAvailable || Boolean(tauriUpdate));
+  } = useShowTransitionDeprecated(isAppUpdateAvailable || Boolean(tauriUpdate || desktopUpdateVersion));
+
+  const { isPhoneUi } = useAppLayout();
+  const [isMissedCallsOnly, setIsMissedCallsOnly] = useState(false);
+  // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps -- a signal has to be listed
+  const isSelecting = useDerivedState(() => Boolean(getChatListSelection()), [getChatListSelection]);
+  const withTabBar = isPhoneUi && content !== LeftColumnContent.GlobalSearch
+    && !isForumPanelOpen && !isCommunityPanelOpen;
+
+  // The picking of chats ends with the screen where it started
+  useEffect(() => (
+    withTabBar && content === LeftColumnContent.ChatList ? () => setChatListSelection(undefined) : undefined
+  ), [withTabBar, content]);
+
+  const handleScrollToTop = useLastCallback(() => {
+    document.querySelector('#LeftColumn-main > .Transition > .Transition_slide-active')
+      ?.querySelector('.chat-list.Transition_slide-active, .chat-list:not(.Transition_slide)')
+      ?.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   const isMouseInsideRef = useRef(false);
 
@@ -127,7 +153,9 @@ const LeftMain = ({
   });
 
   const handleUpdateClick = useLastCallback(async () => {
-    if (tauriUpdate) {
+    if (desktopUpdateVersion) {
+      await installDesktopUpdate();
+    } else if (tauriUpdate) {
       try {
         setIsTauriUpdateDownloading(true);
         await tauriUpdate.downloadAndInstall();
@@ -206,6 +234,8 @@ const LeftMain = ({
         shouldSkipTransition={shouldSkipTransition}
         isClosingSearch={isClosingSearch}
         isFoldersSidebarShown={isFoldersSidebarShown}
+        isMissedCallsOnly={isMissedCallsOnly}
+        onMissedCallsOnlyChange={setIsMissedCallsOnly}
       />
       <Transition
         name={shouldSkipTransition ? 'none' : 'zoomFade'}
@@ -237,6 +267,8 @@ const LeftMain = ({
               );
             case LeftColumnContent.Contacts:
               return <ContactList filter={contactsFilter} isActive={isActive} onReset={onReset} />;
+            case LeftColumnContent.Calls:
+              return <PhoneCalls isActive={isActive} isMissedOnly={isMissedCallsOnly} onReset={onReset} />;
             default:
               return undefined;
           }
@@ -250,7 +282,9 @@ const LeftMain = ({
           onClick={handleUpdateClick}
           isLoading={isTauriUpdateDownloading}
         >
-          {lang('UpdateTelegram')}
+          {desktopUpdateVersion
+            ? lang('DesktopUpdateRestart', { version: desktopUpdateVersion })
+            : lang('UpdateTelegram')}
         </Button>
       )}
       {shouldRenderCommunityPanel && (
@@ -277,6 +311,9 @@ const LeftMain = ({
         onNewGroup={handleSelectNewGroup}
         isAccountFrozen={isAccountFrozen}
       />
+      {withTabBar && (isSelecting ? <PhoneSelectionBar /> : (
+        <PhoneTabBar active={content} onScrollToTop={handleScrollToTop} />
+      ))}
     </div>
   );
 };

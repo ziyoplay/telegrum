@@ -1,0 +1,19 @@
+.root {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.625rem;
+
+  color: #ffffff;
+
+  background-image: linear-gradient(145deg, #5fdc8c 0%, #22b45f 55%, #0f9a6b 100%);
+  box-shadow: 0 0.125rem 0.5rem rgb(34 180 95 / 25%);
+}
+
+.icon {
+  font-size: 1.125rem;
+}

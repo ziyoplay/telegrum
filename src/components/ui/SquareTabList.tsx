@@ -2,6 +2,7 @@ import type { ElementRef, TeactNode } from '../../lib/teact/teact';
 import { memo, useRef } from '../../lib/teact/teact';
 
 import type { ApiMessageEntityCustomEmoji } from '../../api/types';
+import type { FolderLabel } from '../../types';
 import type { IconName } from '../../types/icons';
 import type { MenuItemContextAction } from './ListItem';
 
@@ -27,6 +28,7 @@ export type TabWithProperties = {
   emoticon?: string | ApiMessageEntityCustomEmoji;
   customEmojiDocumentId?: string;
   noTitleAnimations?: boolean;
+  label?: FolderLabel;
   testId?: string;
 };
 

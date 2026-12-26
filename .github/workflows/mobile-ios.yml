@@ -1,0 +1,184 @@
+# Builds the iPhone app without a signature. Sideloadly signs it with the Apple ID of its owner
+name: iPhone app
+
+on:
+  push:
+    branches: ['mobile-*']
+    # Mac minutes count ten times
+    paths-ignore: ['.github/**', 'mobile/android/**', 'mobile/smoke.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The update for installed apps. Its owner puts it in the release `mobile` of telegrum-releases, see mobile/README.md
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+      - run: npm ci
+      - run: npm run build:production
+        env:
+          BASE_URL: http://localhost/
+          APP_NAME: Telegrum
+          APP_TITLE: Telegrum
+          TELEGRAM_API_ID: '0'
+          TELEGRAM_API_HASH: runtime
+      - working-directory: mobile
+        run: npm ci && npm test && node prepare.mjs --without-credentials && node makeUpdate.mjs "$RUNNER_TEMP/update"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: update
+          path: ${{ runner.temp }}/update
+          compression-level: 0
+      - name: Wait until it is published
+        # The simulator checks a real update, and waiting here is ten times cheaper than on the Mac
+        timeout-minutes: 40
+        run: |
+          VERSION=$(node -p "require('./desktop/package.json').version")
+          until curl -fsL https://github.com/ziyoplay/telegrum-releases/releases/download/mobile/mobile.json | grep -F "\"$VERSION\""; do sleep 20; done
+
+  ios:
+    needs: update
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+      - run: npm ci
+      - run: npm run build:production
+        env:
+          BASE_URL: http://localhost/
+          APP_NAME: Telegrum
+          APP_TITLE: Telegrum
+          TELEGRAM_API_ID: '0'
+          TELEGRAM_API_HASH: runtime
+      - name: Prepare the app
+        working-directory: mobile
+        # The API keys are added to the finished file, so they never get to GitHub
+        run: |
+          npm ci
+          npm test
+          node prepare.mjs --without-credentials
+          npx cap sync ios
+      - name: Build for the iPhone
+        working-directory: mobile/ios/App
+        run: |
+          VERSION=$(node -p "require('../../../desktop/package.json').version")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build | tail -40
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/App.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry "Telegrum-$VERSION-unsigned.ipa" Payload
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: ${{ runner.temp }}/ipa/*.ipa
+          compression-level: 0
+      - name: Open the app in a simulator
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/simulator" \
+            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO build | tail -5
+          APP="$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/App.app"
+          # Not a real key: enough to connect to Telegram and to show the sign-in page
+          # An old version, so the app updates itself from GitHub and opens the published one
+          sed -i '' "s/\"$(node -p "require('../../../desktop/package.json').version")\"/\"0.0.1\"/" "$APP/public/telegrum-mobile.js"
+          # The page prints where it lies on the screen, then opens the keyboard and prints that again
+          cat > "$APP/public/credentials.js" <<'JS'
+          window.telegrumCredentials = { apiId: 1, apiHash: '00000000000000000000000000000000' };
+          const report = (step) => {
+            const probe = document.body.appendChild(document.createElement('div'));
+            probe.style.cssText = 'position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+            const { paddingTop, paddingBottom } = getComputedStyle(probe);
+            probe.remove();
+            console.log(`LAYOUT ${step} screen=${screen.height} page=${innerHeight} visible=${visualViewport.height} `
+              + `scroll=${scrollY} top=${paddingTop} bottom=${paddingBottom} `
+              + `color=${document.querySelector('meta[name=theme-color]').content}`);
+          };
+          setTimeout(() => report('start'), 20000);
+          setTimeout(() => document.querySelector('#sign-in-phone-number, input')?.focus(), 30000);
+          setTimeout(() => report('keyboard'), 36000);
+          setTimeout(() => document.activeElement.blur(), 50000);
+          setTimeout(() => { document.querySelector('meta[name=theme-color]').content = '#212121'; }, 52000);
+          setTimeout(() => report('end'), 56000);
+          // iOS shows a video over the whole screen when it starts by itself without `playsInline`
+          setTimeout(async () => {
+            const data = 'AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANhbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAC7gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAox0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAC7gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAu4AAAAAAABAAAAAAIEbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAeABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABr21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAW9zdGJsAAAAu3N0c2QAAAAAAAAAAQAAAKthdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFExhdmM2My4xLjEwMiBsaWJ4MjY0AAAAAAAAAAAAAAAAGP//AAAAMWF2Y0MBQsAK/+EAGGdCwAqmERCbARAAAAMAEAAAAwCg8SJhGAEABmjIQg8sgAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAAH1AAAAAAAAABhzdHRzAAAAAAAAAAEAAAAPAAAIAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAAPAAAAAQAAAFBzdHN6AAAAAAAAAAAAAAAPAAAAIwAAAAoAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAACwAAAAsAAAALAAAAFHN0Y28AAAAAAAAAAQAAA5EAAABhdWR0YQAAAFltZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAACxpbHN0AAAAJKl0b28AAAAcZGF0YQAAAAEAAAAATGF2ZjYzLjEuMTAyAAAACGZyZWUAAADEbWRhdAAAAB9liIICPiMUAAUk44AAkcxwABbWvvvrrrrrrrrrrrrwAAAABkGaHAR8IwAAAAdBmioBHwjAAAAAB0GaOwEfCMAAAAAHQZpJAEfCMAAAAAdBmllAR8IwAAAAB0GaaYBHwjAAAAAHQZp5wEfCMAAAAAdBmoiAEfCMAAAAB0GamJAR8IwAAAAHQZqooBHwjAAAAAdBmriwEfCMAAAAB0GayMAR8IwAAAAHQZrY0BDwjAAAAAdBmujgP8Iw';
+            const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'video/mp4' }));
+            for (const playsInline of [true, false]) {
+              const video = document.createElement('video');
+              let isFullscreen = false;
+              video.addEventListener('webkitbeginfullscreen', () => { isFullscreen = true; });
+              Object.assign(video, { preload: 'auto', src: url, muted: true, autoplay: true, playsInline });
+              video.style.display = 'none';
+              document.head.appendChild(video);
+              video.load();
+              await new Promise((resolve) => { setTimeout(resolve, 2500); });
+              console.log(`VIDEO playsInline=${playsInline} played=${video.currentTime > 0} fullscreen=${isFullscreen}`);
+              video.remove();
+            }
+          }, 70000);
+          JS
+          cat >> "$APP/public/credentials.js" <<'JS'
+          const log = async (step) => {
+            const build = await (await fetch('./build.json')).json();
+            const { path } = await Capacitor.Plugins.WebView.getServerBasePath();
+            console.log(`UPDATE ${step} build=${build.version} folder=${path.split('/').slice(-2).join('/')} `
+              + `tries=${localStorage.getItem('updateTries')} ready=${localStorage.getItem('updateReady')}`);
+          };
+          setTimeout(() => log('start'), 3000);
+          setTimeout(() => {
+            if (sessionStorage.getItem('updated') || localStorage.getItem('updateReady')) return;
+            const started = Date.now();
+            window.telegrumMobile.checkUpdate().then(async (version) => {
+              await log(`downloaded ${version} in ${Date.now() - started} ms`);
+              sessionStorage.setItem('updated', '1');
+              await window.telegrumMobile.installUpdate();
+            }).catch((err) => console.log(`UPDATE failed ${err.message}`));
+          }, 85000);
+          JS
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          DEVICE=$(xcrun simctl list devices available -j | node -e "
+            const { devices } = JSON.parse(require('fs').readFileSync(0));
+            console.log(Object.values(devices).flat().filter((d) => d.name.startsWith('iPhone')).pop().udid)")
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl launch --console-pty "$DEVICE" uz.telegrum.mobile > "$RUNNER_TEMP/console.txt" 2>&1 &
+          for step in start keyboard end; do sleep 23; xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screen-$step.png"; done
+          sleep 90
+          # The kept version must open again after a full stop
+          xcrun simctl terminate "$DEVICE" uz.telegrum.mobile
+          xcrun simctl launch --console-pty "$DEVICE" uz.telegrum.mobile > "$RUNNER_TEMP/console-2.txt" 2>&1 &
+          sleep 25
+          xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screen-updated.png"
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator
+          path: |
+            ${{ runner.temp }}/screen-*.png
+            ${{ runner.temp }}/console*.txt

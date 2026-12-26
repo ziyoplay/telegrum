@@ -6,9 +6,12 @@ import { ApiMediaFormat } from '../../api/types';
 
 import { selectTabState } from '../../global/selectors';
 import { IS_OPFS_SUPPORTED, IS_SERVICE_WORKER_SUPPORTED, MAX_BUFFER_SIZE } from '../../util/browser/windowEnvironment';
+import { initDesktopDownloads, trackMediaDownload } from '../../util/desktopDownloads';
+import { initDesktopUpdate } from '../../util/desktopUpdate';
 import download from '../../util/download';
 import generateUniqueId from '../../util/generateUniqueId';
 import * as mediaLoader from '../../util/mediaLoader';
+import { initTelegrumAi } from '../../util/telegrumAi';
 
 import useLastCallback from '../../hooks/useLastCallback';
 import useRunDebounced from '../../hooks/useRunDebounced';
@@ -28,6 +31,12 @@ const DownloadManager = ({
   activeDownloads,
 }: StateProps) => {
   const { cancelMediaHashDownloads, showNotification } = getActions();
+
+  useEffect(() => {
+    initDesktopDownloads();
+    initDesktopUpdate();
+    void initTelegrumAi();
+  }, []);
 
   const runDebounced = useRunDebounced(GLOBAL_UPDATE_DEBOUNCE, true);
 
@@ -62,6 +71,7 @@ const DownloadManager = ({
       const mediaData = mediaLoader.getFromMemory(mediaHash);
 
       if (mediaData) {
+        trackMediaDownload(mediaHash, mediaData);
         download(mediaData, filename, releaseOnSave);
         handleMediaDownloaded(mediaHash);
         return;
@@ -95,6 +105,7 @@ const DownloadManager = ({
             });
           }, { once: true });
         } else if (result) {
+          trackMediaDownload(mediaHash, result);
           download(result, filename, releaseOnSave);
         }
 

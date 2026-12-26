@@ -1,0 +1,46 @@
+.root {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 1rem;
+}
+
+.button {
+  cursor: var(--custom-cursor, pointer);
+
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  height: 3.75rem;
+  border: none;
+  border-radius: 1rem;
+
+  color: var(--color-primary);
+
+  background-color: var(--color-island, var(--color-background));
+
+  corner-shape: squircle;
+
+  &:active {
+    opacity: 0.6;
+  }
+}
+
+.icon {
+  font-size: 1.5rem;
+}
+
+.title {
+  overflow: hidden;
+
+  max-width: 100%;
+  padding: 0 0.25rem;
+
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

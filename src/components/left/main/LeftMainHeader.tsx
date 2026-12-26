@@ -37,6 +37,7 @@ import Button from '../../ui/Button';
 import SearchInput from '../../ui/SearchInput';
 import ShowTransition from '../../ui/ShowTransition';
 import ConnectionStatusOverlay from '../ConnectionStatusOverlay';
+import PhoneHeader from '../phone/PhoneHeader';
 import StatusButton from './StatusButton';
 
 import './LeftMainHeader.scss';
@@ -48,6 +49,8 @@ type OwnProps = {
   isClosingSearch?: boolean;
   shouldSkipTransition?: boolean;
   isFoldersSidebarShown?: boolean;
+  isMissedCallsOnly?: boolean;
+  onMissedCallsOnlyChange?: (isMissedCallsOnly: boolean) => void;
   onSearchQuery: (query: string) => void;
   onReset: NoneToVoidFunction;
 };
@@ -94,6 +97,8 @@ const LeftMainHeader = ({
   canSetPasscode,
   isFoldersSidebarShown,
   isForumPanelOpen,
+  isMissedCallsOnly,
+  onMissedCallsOnlyChange,
   onSearchQuery,
   onReset,
 }: OwnProps & StateProps) => {
@@ -108,7 +113,7 @@ const LeftMainHeader = ({
   } = getActions();
 
   const lang = useLang();
-  const { isMobile } = useAppLayout();
+  const { isMobile, isPhoneUi } = useAppLayout();
 
   const areContactsVisible = content === LeftColumnContent.Contacts;
   const hasMenu = content === LeftColumnContent.ChatList;
@@ -242,6 +247,89 @@ const LeftMainHeader = ({
     );
   }, [globalSearchChatId, selectedSearchDate]);
 
+  const searchInput = (
+    <SearchInput
+      inputId="telegram-search-input"
+      resultsItemSelector=".LeftSearch .ListItem-button"
+      className={buildClassName(
+        (globalSearchChatId || searchDate) ? 'with-picker-item' : undefined,
+        shouldHideSearch && 'SearchInput--hidden',
+        hasMenu && isFoldersSidebarShown && !IS_WITH_WINDOW_BUTTONS && 'SearchInput--no-left-margin',
+      )}
+      value={isClosingSearch ? undefined : (contactsFilter || searchQuery)}
+      // On phones Contacts is a tab, so the keyboard must not open with it
+      focused={isSearchFocused && !(isPhoneUi && content === LeftColumnContent.Contacts)}
+      isLoading={isLoading || connectionStatusPosition === 'minimized'}
+      spinnerColor={connectionStatusPosition === 'minimized' ? 'yellow' : undefined}
+      spinnerBackgroundColor={connectionStatusPosition === 'minimized' && theme === 'light' ? 'light' : undefined}
+      placeholder={searchInputPlaceholder}
+      autoComplete="off"
+      canClose={Boolean(globalSearchChatId || searchDate)}
+      onChange={onSearchQuery}
+      onReset={onReset}
+      onFocus={handleSearchFocus}
+      onSpinnerClick={connectionStatusPosition === 'minimized' ? toggleConnectionStatus : undefined}
+      onEnter={handleSearchEnter}
+    >
+      {searchContent}
+      {!isPhoneUi && <StoryToggler canShow={withStoryToggler} />}
+    </SearchInput>
+  );
+
+  const statusAndLock = (
+    <>
+      {isCurrentUserPremium && <StatusButton />}
+      {hasPasscode && (
+        <Button
+          round
+          ripple={!isMobile}
+          size="smaller"
+          color="translucent"
+          ariaLabel={lockScreenLabel}
+          onClick={handleLockScreen}
+          className={buildClassName(!isCurrentUserPremium && 'extra-spacing')}
+          iconName="unlock"
+        />
+      )}
+    </>
+  );
+
+  if (isPhoneUi) {
+    return (
+      <div className="LeftMainHeader">
+        <PhoneHeader
+          content={content}
+          statusText={connectionStatusPosition === 'none' ? undefined : connectionStatusText}
+          isMissedCallsOnly={isMissedCallsOnly}
+          onMissedCallsOnlyChange={onMissedCallsOnlyChange}
+        >
+          {content === LeftColumnContent.ChatList && (
+            <>
+              <StoryToggler canShow={withStoryToggler} />
+              {statusAndLock}
+            </>
+          )}
+        </PhoneHeader>
+        {content !== LeftColumnContent.Calls && (
+          <div id="LeftMainHeader" className="left-header">
+            {searchInput}
+            {content === LeftColumnContent.GlobalSearch && (
+              <Button
+                round
+                size="smaller"
+                color="translucent"
+                className="phone-search-close"
+                iconName="close"
+                ariaLabel={lang('AriaLabelBackChatList')}
+                onClick={onReset}
+              />
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="LeftMainHeader">
       <div
@@ -257,46 +345,8 @@ const LeftMainHeader = ({
             isSearchButton && 'forum-search-button',
           )}
         />
-        <SearchInput
-          inputId="telegram-search-input"
-          resultsItemSelector=".LeftSearch .ListItem-button"
-          className={buildClassName(
-            (globalSearchChatId || searchDate) ? 'with-picker-item' : undefined,
-            shouldHideSearch && 'SearchInput--hidden',
-            hasMenu && isFoldersSidebarShown && !IS_WITH_WINDOW_BUTTONS && 'SearchInput--no-left-margin',
-          )}
-          value={isClosingSearch ? undefined : (contactsFilter || searchQuery)}
-          focused={isSearchFocused}
-          isLoading={isLoading || connectionStatusPosition === 'minimized'}
-          spinnerColor={connectionStatusPosition === 'minimized' ? 'yellow' : undefined}
-          spinnerBackgroundColor={connectionStatusPosition === 'minimized' && theme === 'light' ? 'light' : undefined}
-          placeholder={searchInputPlaceholder}
-          autoComplete="off"
-          canClose={Boolean(globalSearchChatId || searchDate)}
-          onChange={onSearchQuery}
-          onReset={onReset}
-          onFocus={handleSearchFocus}
-          onSpinnerClick={connectionStatusPosition === 'minimized' ? toggleConnectionStatus : undefined}
-          onEnter={handleSearchEnter}
-        >
-          {searchContent}
-          <StoryToggler
-            canShow={withStoryToggler}
-          />
-        </SearchInput>
-        {isCurrentUserPremium && <StatusButton />}
-        {hasPasscode && (
-          <Button
-            round
-            ripple={!isMobile}
-            size="smaller"
-            color="translucent"
-            ariaLabel={lockScreenLabel}
-            onClick={handleLockScreen}
-            className={buildClassName(!isCurrentUserPremium && 'extra-spacing')}
-            iconName="unlock"
-          />
-        )}
+        {searchInput}
+        {statusAndLock}
         <ShowTransition
           isOpen={connectionStatusPosition === 'overlay'}
           isCustom

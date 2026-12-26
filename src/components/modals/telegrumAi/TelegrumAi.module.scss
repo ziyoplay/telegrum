@@ -1,0 +1,154 @@
+.source {
+  overflow-y: auto;
+  max-height: 9rem;
+  padding: 0.75rem 1rem;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.tool {
+  cursor: var(--custom-cursor, pointer);
+
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: 1rem;
+
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+
+  background-color: var(--color-background);
+
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+
+  &:hover {
+    background-color: rgb(var(--color-green-rgb), 0.16);
+  }
+}
+
+.toolIcon {
+  font-size: 1.125rem;
+  color: var(--color-text-green);
+}
+
+.toolActive,
+.toolActive:hover {
+  color: #ffffff;
+  background-image: linear-gradient(145deg, #3fcb77 0%, #1fa85a 100%);
+
+  .toolIcon {
+    color: inherit;
+  }
+}
+
+.options {
+  margin-top: 0.75rem;
+}
+
+.key :global(.form-control) {
+  -webkit-text-security: disc;
+}
+
+.wideButton {
+  margin-bottom: 0.75rem;
+}
+
+.consent,
+.failure {
+  padding: 1rem;
+  animation: appear 200ms ease-out;
+}
+
+.consentHeader {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.consentTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.consentText {
+  margin-block: 0.75rem;
+  line-height: 1.375;
+}
+
+.failureDetails {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.result {
+  position: relative;
+  padding: 0.75rem 1rem;
+  padding-inline-end: 3rem;
+}
+
+.copy {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+}
+
+.replies {
+  display: flex;
+  flex-direction: column;
+  animation: appear 200ms ease-out;
+}
+
+.reply {
+  cursor: var(--custom-cursor, pointer);
+
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+
+  padding: 0.75rem 1rem;
+  border: 0;
+
+  font: inherit;
+  color: var(--color-text);
+  text-align: start;
+
+  background: none;
+
+  &:hover {
+    background-color: var(--color-item-hover);
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+}
+
+.replyText {
+  overflow-wrap: anywhere;
+}
+
+.engine {
+  margin-top: 0.5rem;
+}
+
+.footer {
+  padding: 0 1rem 1rem;
+}
+
+@keyframes appear {
+  from {
+    transform: translateY(0.5rem);
+    opacity: 0;
+  }
+}

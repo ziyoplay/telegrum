@@ -113,6 +113,7 @@ import {
   updateUsers,
 } from '../../reducers';
 import { updateGroupCall } from '../../reducers/calls';
+import { replaceSettings } from '../../reducers/settings';
 import { updateTabState } from '../../reducers/tabs';
 import {
   replaceThreadLocalStateParam,
@@ -1660,6 +1661,11 @@ addActionHandler('deleteChatFolder', async (global, actions, payload): Promise<v
 
   if (folder) {
     await callApi('deleteChatFolder', id);
+
+    // Telegram gives the id to a new folder later, which must not take the tag over
+    global = getGlobal();
+    global = replaceSettings(global, { folderLabels: omit(global.settings.byKey.folderLabels || {}, [id]) });
+    setGlobal(global);
   }
 });
 

@@ -35,6 +35,7 @@ import { useFolderManagerForChatsCount } from '../../hooks/useFolderManager';
 import useLang from '../../hooks/useLang';
 import useLastCallback from '../../hooks/useLastCallback';
 
+import Icon from '../common/icons/Icon';
 import Button from '../ui/Button';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import DropdownMenu from '../ui/DropdownMenu';
@@ -186,7 +187,7 @@ const RightHeader = ({
   } = getActions();
 
   const [isDeleteDialogOpen, openDeleteDialog, closeDeleteDialog] = useFlag();
-  const { isMobile } = useAppLayout();
+  const { isMobile, isPhoneUi } = useAppLayout();
 
   const {
     sortType: giftsSortType,
@@ -685,7 +686,7 @@ const RightHeader = ({
         ariaLabel={isBackButton ? lang('Back') : lang('Close')}
         testId="right-column-close"
       >
-        <div className={buttonClassName} />
+        {isPhoneUi && isBackButton ? <Icon name="previous" /> : <div className={buttonClassName} />}
       </Button>
       <Transition
         name={(shouldSkipTransition || shouldSkipHistoryAnimations) ? 'none' : 'slideFade'}

@@ -19,6 +19,7 @@ import {
 import { selectSharedSettings } from '../../global/selectors/sharedState';
 import { IS_TOUCH_ENV } from '../../util/browser/windowEnvironment';
 import captureEscKeyListener from '../../util/captureEscKeyListener';
+import { getIsPhoneTab } from '../../util/phoneTabs';
 import { resolveTransitionName } from '../../util/resolveTransitionName';
 import { captureControlledSwipe } from '../../util/swipeController';
 import { isComposerHasSelection } from '../middle/composer/helpers/selection';
@@ -158,7 +159,7 @@ function LeftColumn({
       break;
   }
 
-  const { isMobile } = useAppLayout();
+  const { isMobile, isPhoneUi } = useAppLayout();
   const isInSettingsWindow = contentType === ContentType.Settings && !isMobile;
   const shownContentType = isInSettingsWindow ? ContentType.Main : contentType;
 
@@ -422,7 +423,7 @@ function LeftColumn({
       }
     }
 
-    if (contentKey === LeftColumnContent.ChatList && isFirstChatFolderActive) {
+    if (contentKey === LeftColumnContent.ChatList && isFirstChatFolderActive && !isPhoneUi) {
       openLeftColumnContent({ contentKey: LeftColumnContent.GlobalSearch });
 
       return;
@@ -545,6 +546,17 @@ function LeftColumn({
     }
   }, [foldersDispatch, nextFoldersAction]);
 
+  // Tabs of the phone layout switch at once, as in Telegram for iPhone
+  const isRootTab = isPhoneUi && getIsPhoneTab(contentKey, settingsScreen);
+  const wasRootTab = usePrevious(isRootTab);
+
+  const handleSwipeRight = useLastCallback(() => {
+    if (isRootTab) return false;
+
+    handleReset();
+    return true;
+  });
+
   const prevSettingsScreenRef = useStateRef(usePrevious(contentType === ContentType.Settings ? settingsScreen : -1));
 
   useEffect(() => {
@@ -555,7 +567,7 @@ function LeftColumn({
     return captureControlledSwipe(ref.current!, {
       excludedClosestSelector: '.ProfileInfo, .color-picker, .hue-picker, .TabList, .no-swipe-back',
       selectorToPreventScroll: '#Settings .custom-scroll',
-      onSwipeRightStart: handleReset,
+      onSwipeRightStart: handleSwipeRight,
       onCancel: () => {
         openLeftColumnContent({ contentKey: LeftColumnContent.Settings });
         openSettingsScreen({ screen: prevSettingsScreenRef.current! });
@@ -645,7 +657,8 @@ function LeftColumn({
     <>
       <Transition
         ref={ref}
-        name={resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
+        name={isRootTab && wasRootTab
+          ? 'none' : resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
         renderCount={RENDER_COUNT}
         activeKey={shownContentType}
         shouldCleanup

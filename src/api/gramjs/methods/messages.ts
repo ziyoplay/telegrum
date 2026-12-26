@@ -2038,6 +2038,34 @@ export async function searchMessagesInChat({
   };
 }
 
+export async function fetchRecentCalls({ offsetId, isMissedOnly, limit }: {
+  offsetId?: number;
+  isMissedOnly?: boolean;
+  limit: number;
+}) {
+  const result = await invokeRequest(new GramJs.messages.Search({
+    peer: new GramJs.InputPeerEmpty(),
+    filter: new GramJs.InputMessagesFilterPhoneCalls({ missed: isMissedOnly || undefined }),
+    q: DEFAULT_PRIMITIVES.STRING,
+    minDate: DEFAULT_PRIMITIVES.INT,
+    maxDate: DEFAULT_PRIMITIVES.INT,
+    maxId: DEFAULT_PRIMITIVES.INT,
+    minId: DEFAULT_PRIMITIVES.INT,
+    hash: DEFAULT_PRIMITIVES.BIGINT,
+    offsetId: offsetId ?? DEFAULT_PRIMITIVES.INT,
+    addOffset: DEFAULT_PRIMITIVES.INT,
+    limit,
+  }));
+
+  if (!result || result instanceof GramJs.messages.MessagesNotModified) return undefined;
+
+  return {
+    messages: result.messages.map(buildApiMessage).filter(Boolean),
+    // Deleted messages are dropped above, so the next page starts from the raw list
+    nextOffsetId: result.messages.length === limit ? result.messages[result.messages.length - 1].id : undefined,
+  };
+}
+
 export async function searchMessagesGlobal({
   query, offsetRate = 0, offsetPeer, offsetId, limit, type = 'text', minDate, maxDate, context = 'all',
 }: {

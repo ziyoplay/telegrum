@@ -44,7 +44,7 @@ const SETTINGS_LINKS = new Map<string, SettingsLink>([
 
   ['notifications', [SettingsScreens.Notifications]],
   ['notifications/private-chats', [SettingsScreens.Notifications, 'AutodownloadPrivateChats']],
-  ['notifications/private-chats/show', [SettingsScreens.Notifications, 'NotificationsForPrivateChats']],
+  ['notifications/private-chats/show', [SettingsScreens.Notifications, 'AutodownloadPrivateChats']],
   ['notifications/groups', [SettingsScreens.Notifications, 'FilterGroups']],
   ['notifications/groups/show', [SettingsScreens.Notifications, 'NotificationsForGroups']],
   ['notifications/channels', [SettingsScreens.Notifications, 'FilterChannels']],

@@ -14,13 +14,20 @@ test('serves the app and nothing outside it', async (t) => {
   fs.writeFileSync(path.join(base, 'secret.txt'), 'secret');
   const port = 17844;
   const server = createServer(root, port);
-  await new Promise((resolve) => { server.listen(port, '127.0.0.1', resolve); });
-  t.after(() => { server.close(); fs.rmSync(base, { recursive: true }); });
+  await new Promise((resolve) => {
+    server.listen(port, '127.0.0.1', resolve);
+  });
+  t.after(() => {
+    server.close();
+    fs.rmSync(base, { recursive: true });
+  });
 
   const get = (url, host = `localhost:${port}`) => new Promise((resolve, reject) => {
     http.get({ host: '127.0.0.1', port, path: url, headers: { host }, agent: false }, (res) => {
       let body = '';
-      res.on('data', (chunk) => { body += chunk; }).on('end', () => resolve([res.statusCode, body]));
+      res.on('data', (chunk) => {
+        body += chunk;
+      }).on('end', () => resolve([res.statusCode, body]));
     }).on('error', reject);
   });
 

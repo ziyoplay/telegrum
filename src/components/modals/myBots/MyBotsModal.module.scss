@@ -1,8 +1,20 @@
 .modal {
   :global(.Management) {
     position: relative;
-    height: min(75dvh, 40rem);
+    height: 100%;
   }
+}
+
+// Both pages have one height, so the window does not jump while they slide
+.transition {
+  overflow: hidden;
+  height: min(75dvh, 40rem);
+}
+
+.list {
+  overflow-y: auto;
+  height: 100%;
+  padding: 0 1rem 1rem;
 }
 
 .loading {
@@ -13,7 +25,7 @@
   height: 8rem;
 }
 
-.detail {
+.content {
   padding-bottom: 0;
 }
 

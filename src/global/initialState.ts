@@ -78,7 +78,7 @@ export const INITIAL_PERFORMANCE_STATE_MIN: PerformanceType = {
   textStreaming: false,
 };
 
-export const SHARED_STATE_CACHE_VERSION = 8;
+export const SHARED_STATE_CACHE_VERSION = 9;
 
 const PREFERS_REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -116,6 +116,8 @@ export const INITIAL_SHARED_STATE: SharedState = {
     shouldAllowHttpTransport: true,
     shouldWarnAboutFiles: true,
     shouldKeepLockScreenBackground: true,
+    // Local speech recognition while recording is too heavy for most computers, so it is turned on in Settings
+    isLiveVoiceTextDisabled: true,
   },
   isInitial: true,
 };

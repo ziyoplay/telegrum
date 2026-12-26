@@ -146,6 +146,7 @@ import { getMessageKey } from '../../../util/keys/messageKey';
 import { getTranslationCacheKey, parseTranslationCacheKey } from '../../../util/keys/translationKey';
 import { getServerTime } from '../../../util/serverTime';
 import stopEvent from '../../../util/stopEvent';
+import { parseChecklistText } from '../../../util/telegrumChecklist/format';
 import { getRichQuoteTexts } from '../../../util/text/richQuote';
 import { isElementInViewport } from '../../../util/visibility/isElementInViewport';
 import { getStickerDimensions, REM } from '../../common/helpers/mediaDimensions';
@@ -223,6 +224,7 @@ import RoundVideo from './RoundVideo';
 import Sticker from './Sticker';
 import Story from './Story';
 import StoryMention from './StoryMention';
+import TelegrumChecklist from './TelegrumChecklist';
 import TodoList from './TodoList';
 import Video from './Video';
 import WebPage from './WebPage';
@@ -1208,6 +1210,18 @@ const Message = ({
           observeIntersectionForLoading={observeIntersectionForLoading}
           observeIntersectionForPlaying={observeIntersectionForPlaying}
           threadId={threadId}
+        />
+      );
+    }
+
+    const checklist = !forcedText && !isTypingDraft && parseChecklistText(textMessage.content.text);
+    if (checklist) {
+      return (
+        <TelegrumChecklist
+          message={textMessage}
+          checklist={checklist}
+          threadId={threadId}
+          isDisabled={isInSelectMode || isPinnedList || isQuickPreview || isAccountFrozen}
         />
       );
     }

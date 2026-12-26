@@ -19,6 +19,12 @@
       --offset-y: calc(100% + 1rem);
 
       z-index: var(--z-header-menu);
+
+      // The open keyboard leaves less room than the menu needs
+      @media (max-width: 600px) {
+        overflow-y: auto;
+        max-height: calc(100dvh - 5rem);
+      }
     }
   }
 

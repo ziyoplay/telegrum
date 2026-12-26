@@ -489,7 +489,9 @@ const Modal = ({
   });
 
   const handleDialogPointerDown = useLastCallback((event: React.PointerEvent<HTMLDialogElement>) => {
-    isPressOutsideRef.current = event.target === event.currentTarget;
+    // An option has focus only while its list is open, and that press closes just the list
+    isPressOutsideRef.current = event.target === event.currentTarget
+      && targetDocument.activeElement?.tagName !== 'OPTION';
   });
 
   const handleDialogPointerUp = useLastCallback((event: React.PointerEvent<HTMLDialogElement>) => {

@@ -17,6 +17,7 @@ import Island, { IslandTitle } from '../../gili/layout/Island';
 import Row, { RowDividerInset, RowIcon } from '../../gili/layout/Row';
 import Checkbox from '../../ui/Checkbox';
 import RangeSlider from '../../ui/RangeSlider';
+import DownloadSettings from './DownloadSettings';
 
 type OwnProps = {
   isActive?: boolean;
@@ -144,13 +145,14 @@ const SettingsDataStorage = ({
       {isSpeechToTextAvailable && (
         <Island>
           <Row
-            before={<RowIcon name="microphone" color="purple" />}
+            before={<RowIcon name="microphone-outline" />}
             title={lang('SpeechToText')}
             dividerInset={RowDividerInset.IconCompact}
             onClick={() => openSettingsScreen({ screen: SettingsScreens.Speech })}
           />
         </Island>
       )}
+      <DownloadSettings />
       {renderAutoDownloadBlock(
         lang('AutoDownloadPhotosTitle'),
         'Photo',
