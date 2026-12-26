@@ -73,14 +73,14 @@ const checks = {
     const version = await evaluate('window.telegrumMobile.checkUpdate()');
     assert.ok(version);
     await evaluate('void window.telegrumMobile.installUpdate()');
-    const isUpdated = `fetch('./build.json').then((response) => response.json()).then((build) => build.version === '${version}')`;
     await pause(20000);
     adb('shell', 'am', 'force-stop', APP);
     adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
     const evaluateUpdated = await waitFor(connect, 'the web view');
-    // The setting of the updated page is read, not the one of the update that is still waiting
+    const getFolder = 'Capacitor.Plugins.WebView.getServerBasePath().then(({ path }) => path)';
+    assert.match(await waitFor(() => evaluateUpdated(getFolder), 'the page'), new RegExp(`/${version}$`));
+    // One try: the new version was opened by itself and not once more by the old one
     assert.equal(await evaluateUpdated('localStorage.getItem("updateTries")'), `${version} 1`);
-    assert.ok(await waitFor(() => evaluateUpdated(isUpdated), 'the new version'));
     screenshot('updated');
   },
   async 'saves a file unchanged and finds it again'(evaluate) {
