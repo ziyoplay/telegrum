@@ -5511,5 +5511,7 @@
 "ReleaseNote070Jelly" = "On the phone, hold the bottom bar and slide your finger: a glass drop follows it. Buttons stretch after the finger and spring back like jelly.";
 "ReleaseNote071Smooth" = "On the phone, the glass bottom bar moves more smoothly, and the lists glide in when you switch tabs.";
 "ReleaseNote071Calls" = "On the phone, Calls and Contacts now match the look of the chosen design, including the top of Calls.";
+"ReleaseNote072Switch" = "On the computer, the old chat now glides away and the new one glides in when you switch chats.";
+"ReleaseNote072Resize" = "On the computer, the edge of the chat list follows the mouse smoothly and no longer freezes. Double-click it to return to the usual width.";
 "ReleaseNote067Phone" = "On phones, Telegrum now looks and works like Telegram for iPhone: tabs at the bottom, a Calls screen, new settings, chat and list screens.";
 "ReleaseNote067Gestures" = "Swipe right to go back from a chat. Swipe a chat in the list to read, pin, mute, delete or archive it.";

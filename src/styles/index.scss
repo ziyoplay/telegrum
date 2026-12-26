@@ -113,12 +113,6 @@ body.cursor-grabbing {
   cursor: grabbing !important;
 }
 
-body.cursor-ew-resize {
-  --custom-cursor: ew-resize;
-
-  cursor: ew-resize !important;
-}
-
 [data-file-hover-open-active] {
   animation: file-hover-open-opacity 250ms ease-in-out 250ms 2 alternate;
 }

@@ -39,6 +39,7 @@ const ANIMATED_ELEMENT_SELECTOR = `${OWN_MESSAGE_SELECTOR}, ${OWN_MESSAGE_SELECT
 const BUFFER_SCREENS = 2;
 const BUFFER_EDGE_FRACTION = 0.1;
 const GRADIENT_SIZE = 100;
+const WIDTH_STEP_DEVICE_PX = 256;
 const MEDIA_TOP_INSET_DEVICE_PX = 0.5;
 
 // Mirrors the `.has-shadow` box-shadow the transparent bubbles no longer render
@@ -568,7 +569,10 @@ export default function useBubbleCanvas(
     scheduleDraw,
   ]);
 
-  useResizeObserver(containerRef, scheduleMeasure, !isEnabled);
+  useResizeObserver(containerRef, () => {
+    // A new width resizes the tracked content as well, which `handleElementResize` measures in the same frame
+    if (containerRef.current!.clientHeight !== stateRef.current.viewportHeight) scheduleMeasure();
+  }, !isEnabled);
 
   return { scheduleMeasure, updateOnScroll };
 }
@@ -617,11 +621,12 @@ function getBufferHeight(state: CanvasState) {
 function syncCanvasSize(canvas: HTMLCanvasElement, state: CanvasState) {
   const dpr = window.devicePixelRatio || 1;
   const bufferHeight = getBufferHeight(state);
-  const width = Math.max(1, Math.round(state.contentWidth * dpr));
+  // Reallocating the canvases on every frame of a column resize is slow, so their width grows in steps
+  const width = Math.max(1, Math.ceil((state.contentWidth * dpr) / WIDTH_STEP_DEVICE_PX)) * WIDTH_STEP_DEVICE_PX;
   const height = Math.max(1, Math.round(bufferHeight * dpr));
   if (canvas.width !== width) canvas.width = width;
   if (canvas.height !== height) canvas.height = height;
-  canvas.style.width = `${state.contentWidth}px`;
+  canvas.style.width = `${width / dpr}px`;
   canvas.style.height = `${bufferHeight}px`;
 }
 
@@ -657,7 +662,7 @@ function renderShadowLayer(canvas: HTMLCanvasElement, state: CanvasState, colors
 
   const dpr = window.devicePixelRatio || 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, state.contentWidth, getBufferHeight(state));
+  ctx.clearRect(0, 0, canvas.width / dpr, getBufferHeight(state));
   ctx.shadowColor = state.shadowColor;
   // Shadow offset and blur ignore the transform, so they are given in device pixels
   ctx.shadowOffsetY = SHADOW_OFFSET_Y_PX * dpr;
@@ -724,11 +729,11 @@ function drawBubbles(canvas: HTMLCanvasElement, state: CanvasState, scrollTop: n
   const dpr = window.devicePixelRatio || 1;
   const bufferHeight = getBufferHeight(state);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, state.contentWidth, bufferHeight);
+  ctx.clearRect(0, 0, canvas.width / dpr, bufferHeight);
   if (!state.path) return;
 
   if (state.shadowCanvas && colors) {
-    ctx.drawImage(state.shadowCanvas, 0, 0, state.contentWidth, bufferHeight);
+    ctx.drawImage(state.shadowCanvas, 0, 0, canvas.width / dpr, bufferHeight);
   }
 
   const gradientFill = colors && buildGradientFill(ctx, state, scrollTop, colors);

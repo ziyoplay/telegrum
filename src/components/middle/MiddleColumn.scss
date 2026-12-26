@@ -300,4 +300,12 @@
   left: -0.25rem;
 
   width: 0.5rem;
+
+  // Covers the columns to keep the cursor, and to spare them the hover states of a passing pointer
+  &.is-dragged {
+    z-index: var(--z-resize-grip);
+    right: 0;
+    left: -100vw;
+    width: auto;
+  }
 }
