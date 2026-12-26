@@ -6,7 +6,10 @@ const path = require('path');
 
 const PUBLIC = path.join(__dirname, '../public');
 const COLORS = {
-  violet: ['#8b5cf6', '#5b21b6'], emerald: ['#34d399', '#047857'], sunset: ['#fb923c', '#db2777'], midnight: ['#475569', '#0f172a'],
+  violet: ['#8b5cf6', '#5b21b6'],
+  emerald: ['#34d399', '#047857'],
+  sunset: ['#fb923c', '#db2777'],
+  midnight: ['#475569', '#0f172a'],
 };
 const svg = ([from, to], { radius = 26, scale = 1, badge = '' } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="120" height="120" rx="${radius}" fill="url(#g)"/><g transform="translate(60 60) scale(${scale}) translate(-60 -60)"><path fill="#fff" d="M36 26h48a14 14 0 0 1 14 14v32a14 14 0 0 1-14 14H60L42 100V86h-6a14 14 0 0 1-14-14V40a14 14 0 0 1 14-14z"/><path fill="${to}" d="M42 41h36v10H65v25H55V51H42z"/></g>${badge}</svg>`;
 
@@ -32,7 +35,9 @@ const svg = ([from, to], { radius = 26, scale = 1, badge = '' } = {}) => `<svg x
   await browser.close();
   fs.writeFileSync(path.join(PUBLIC, 'icon-maskable-dev.svg'), svg(main, { radius: 0, scale: 0.75 }));
   fs.writeFileSync(path.join(PUBLIC, 'favicon.svg'), svg(main));
-  fs.writeFileSync(path.join(PUBLIC, 'favicon-unread.svg'), svg(main, { badge: '<circle cx="98" cy="22" r="20" fill="#f72a0f"/>' }));
+  fs.writeFileSync(path.join(PUBLIC, 'favicon-unread.svg'), svg(main, {
+    badge: '<circle cx="98" cy="22" r="20" fill="#f72a0f"/>',
+  }));
   for (const file of ['telegram-logo.svg', 'telegram-logo-filled.svg']) {
     fs.writeFileSync(path.join(__dirname, '../src/assets', file), svg(main));
   }

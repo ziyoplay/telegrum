@@ -11,10 +11,14 @@ function parseCredentials(apiId, apiHash) {
 
 function readConfig(file) {
   try {
-    const { apiId, apiHash, appIcon } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const {
+      apiId, apiHash, appIcon, downloadFolder, shouldAskDownloadFolder,
+    } = JSON.parse(fs.readFileSync(file, 'utf8'));
     return {
       ...parseCredentials(apiId, apiHash),
       appIcon: APP_ICONS.includes(appIcon) ? appIcon : APP_ICONS[0],
+      downloadFolder: typeof downloadFolder === 'string' ? downloadFolder : undefined,
+      shouldAskDownloadFolder: Boolean(shouldAskDownloadFolder),
     };
   } catch {
     // Missing or damaged file: the setup window asks again

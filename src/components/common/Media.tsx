@@ -37,6 +37,7 @@ type OwnProps = {
   mediaIndex?: number;
   idPrefix?: string;
   className?: string;
+  columnStart?: number;
   isProtected?: boolean;
   canAutoPlay?: boolean;
   observeIntersection?: ObserveFn;
@@ -49,6 +50,7 @@ const Media = ({
   mediaIndex,
   idPrefix = 'shared-media',
   className,
+  columnStart,
   isProtected,
   canAutoPlay,
   observeIntersection,
@@ -96,6 +98,7 @@ const Media = ({
       ref={ref}
       id={`${idPrefix}${getMessageHtmlId(message.id, mediaIndex)}`}
       className={buildClassName('Media scroll-item', className, contextMenuAnchor && 'has-menu-open')}
+      style={columnStart ? `grid-column-start: ${columnStart}` : undefined}
       onClick={onClick ? handleClick : undefined}
       onMouseDown={handleBeforeContextMenu}
       onMouseOver={!IS_TOUCH_ENV ? markMouseOver : undefined}

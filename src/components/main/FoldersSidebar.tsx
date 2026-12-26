@@ -191,6 +191,7 @@ const FoldersSidebar = ({
             clickArg={i}
             contextActions={tab.contextActions}
             contextRootElementSelector="#FoldersSidebar"
+            label={tab.label}
             icon={tab.emoticon}
             className={styles.tab}
           />

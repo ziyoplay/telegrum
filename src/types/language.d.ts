@@ -3743,6 +3743,7 @@ export interface LangPair {
   'VideoPlayerPictureInPicture': undefined;
   'AriaReplaceAttachment': undefined;
   'AriaDeleteGiftDetails': undefined;
+  'AriaToggleSidebar': undefined;
   'GroupTitleEmptyError': undefined;
   'ContactFirstNameRequired': undefined;
   'BotNameRequired': undefined;
@@ -3969,6 +3970,181 @@ export interface LangPair {
   'AdsInfoNewsLaunchTitle': undefined;
   'AdsInfoNewsLaunchText': undefined;
   'AdsInfoNewsLaunchButton': undefined;
+  'DesktopDownloadDone': undefined;
+  'DesktopDownloadOpen': undefined;
+  'DesktopDownloadShow': undefined;
+  'DesktopDownloadFailed': undefined;
+  'DesktopDownloadMissing': undefined;
+  'DesktopDownloadsTitle': undefined;
+  'DesktopDownloadFolder': undefined;
+  'DesktopDownloadAsk': undefined;
+  'DesktopDownloadAskInfo': undefined;
+  'NotificationsGeneralTitle': undefined;
+  'NotificationsDesktop': undefined;
+  'NotificationsPreviewName': undefined;
+  'NotificationsPreviewText': undefined;
+  'NotificationsPreviewSample': undefined;
+  'NotificationsPreviewInfo': undefined;
+  'NotificationsFromChats': undefined;
+  'NotificationsOn': undefined;
+  'NotificationsOff': undefined;
+  'NotificationsPreviewsTitle': undefined;
+  'NotificationsEventsTitle': undefined;
+  'PrivacySecurityTitle': undefined;
+  'PrivacySessionsInfo': undefined;
+  'PremiumFormattingRemoved': undefined;
+  'PremiumFormattingHasMedia': undefined;
+  'SettingsDesign': undefined;
+  'SettingsDesignDesktop': undefined;
+  'SettingsDesignStandard': undefined;
+  'SettingsDesignClassic': undefined;
+  'SettingsDesignAurora': undefined;
+  'SettingsDesignNeon': undefined;
+  'SettingsDesignCards': undefined;
+  'SettingsDesignMinimal': undefined;
+  'SettingsDesignInfo': undefined;
+  'FolderLabelTitle': undefined;
+  'FolderLabelPlaceholder': undefined;
+  'FolderLabelInfo': undefined;
+  'TelegrumFeatureDownloads': undefined;
+  'TelegrumFeatureDownloadsText': undefined;
+  'DesktopUpdateCheck': undefined;
+  'DesktopUpdateChecking': undefined;
+  'DesktopUpdateNone': undefined;
+  'DesktopUpdateCheckFailed': undefined;
+  'MobileUpdateReinstall': undefined;
+  'DesktopUpdateFailed': undefined;
+  'SettingsHideAds': undefined;
+  'SettingsHideAdsInfo': undefined;
+  'SettingsHideAdsPremiumInfo': undefined;
+  'TelegrumAiTools': undefined;
+  'TelegrumAiFix': undefined;
+  'TelegrumAiRephrase': undefined;
+  'TelegrumAiShorten': undefined;
+  'TelegrumAiExpand': undefined;
+  'TelegrumAiTranslate': undefined;
+  'TelegrumAiStyle': undefined;
+  'TelegrumAiBusiness': undefined;
+  'TelegrumAiFriendly': undefined;
+  'TelegrumAiOfficial': undefined;
+  'TelegrumAiHumorous': undefined;
+  'TelegrumAiRomantic': undefined;
+  'TelegrumAiCustom': undefined;
+  'TelegrumAiSummary': undefined;
+  'TelegrumAiReplies': undefined;
+  'TelegrumAiTranslateChat': undefined;
+  'TelegrumAiRepliesInfo': undefined;
+  'TelegrumAiSummaryCount': undefined;
+  'TelegrumAiLanguage': undefined;
+  'TelegrumAiResult': undefined;
+  'TelegrumAiApply': undefined;
+  'TelegrumAiInsert': undefined;
+  'TelegrumAiApplied': undefined;
+  'TelegrumAiRun': undefined;
+  'TelegrumAiRunAgain': undefined;
+  'TelegrumAiCustomPrompt': undefined;
+  'TelegrumAiConsentTitle': undefined;
+  'TelegrumAiConsentRemember': undefined;
+  'TelegrumAiConsentAllow': undefined;
+  'TelegrumAiTranslateChatUnavailable': undefined;
+  'TelegrumAiSettings': undefined;
+  'TelegrumAiProvider': undefined;
+  'TelegrumAiProviderInfo': undefined;
+  'TelegrumAiProviderOllama': undefined;
+  'TelegrumAiProviderCustom': undefined;
+  'TelegrumAiAddress': undefined;
+  'TelegrumAiKey': undefined;
+  'TelegrumAiKeySaved': undefined;
+  'TelegrumAiConnect': undefined;
+  'TelegrumAiCheck': undefined;
+  'TelegrumAiModel': undefined;
+  'TelegrumAiModelChoose': undefined;
+  'TelegrumAiDisconnect': undefined;
+  'TelegrumAiDisconnected': undefined;
+  'TelegrumAiDesktopOnly': undefined;
+  'TelegrumAiInstructions': undefined;
+  'TelegrumAiInstructionsPlaceholder': undefined;
+  'TelegrumAiInstructionsInfo': undefined;
+  'TelegrumAiErrorAddress': undefined;
+  'TelegrumAiErrorAuth': undefined;
+  'TelegrumAiErrorStorage': undefined;
+  'TelegrumAiErrorSettings': undefined;
+  'TelegrumAiErrorLimit': undefined;
+  'TelegrumAiErrorNetwork': undefined;
+  'TelegrumAiErrorRefusal': undefined;
+  'TelegrumAiErrorCutoff': undefined;
+  'TelegrumAiErrorProvider': undefined;
+  'TelegrumAiErrorTelegramLimit': undefined;
+  'TelegrumAiErrorTelegram': undefined;
+  'TelegrumAiErrorNoText': undefined;
+  'FormattingExpandableQuote': undefined;
+  'MessagePreviewTitle': undefined;
+  'MessagePreviewRegular': undefined;
+  'MessagePreviewRich': undefined;
+  'MessagePreviewSimplified': undefined;
+  'ChecklistMenuItem': undefined;
+  'ChecklistNew': undefined;
+  'ChecklistEdit': undefined;
+  'ChecklistDescription': undefined;
+  'ChecklistAssignee': undefined;
+  'ChecklistNoAssignee': undefined;
+  'ChecklistDeadline': undefined;
+  'ChecklistNoDeadline': undefined;
+  'ChecklistShared': undefined;
+  'ChecklistPersonal': undefined;
+  'ChecklistAllowOthers': undefined;
+  'ChecklistInfo': undefined;
+  'ChecklistSharedInfo': undefined;
+  'ChecklistOthersInfo': undefined;
+  'ChecklistPending': undefined;
+  'ChecklistEditExpired': undefined;
+  'ChecklistContinue': undefined;
+  'ChecklistTooLong': undefined;
+  'ChecklistRemind': undefined;
+  'ChecklistReminderInfo': undefined;
+  'ChecklistReminderSet': undefined;
+  'TelegrumFeatureAi': undefined;
+  'TelegrumFeatureAiText': undefined;
+  'TelegrumFeatureFormatting': undefined;
+  'TelegrumFeatureFormattingText': undefined;
+  'TelegrumFeatureChecklists': undefined;
+  'TelegrumFeatureChecklistsText': undefined;
+  'ReleaseNotesTitle': undefined;
+  'ReleaseNote066Priority': undefined;
+  'ReleaseNote066Log': undefined;
+  'ReleaseNote066Stories': undefined;
+  'ReleaseNote065Phone': undefined;
+  'ReleaseNote065Design': undefined;
+  'ReleaseNote064Window': undefined;
+  'ReleaseNote063Open': undefined;
+  'ReleaseNote063Folder': undefined;
+  'ReleaseNote062Lists': undefined;
+  'ReleaseNote062Enter': undefined;
+  'ReleaseNote061Emoji': undefined;
+  'ReleaseNote060Ai': undefined;
+  'ReleaseNote060Formatting': undefined;
+  'ReleaseNote060Checklists': undefined;
+  'ReleaseNote064Status': undefined;
+  'PhoneRead': undefined;
+  'PhoneUnread': undefined;
+  'PhonePin': undefined;
+  'PhoneUnpin': undefined;
+  'PhoneCallsMissed': undefined;
+  'PhoneNoCalls': undefined;
+  'PhoneRecentCalls': undefined;
+  'PhoneDeleteChatsTitle': undefined;
+  'PhoneDeleteChatsText': undefined;
+  'ReleaseNote068Update': undefined;
+  'ReleaseNote069Designs': undefined;
+  'ReleaseNote069Settings': undefined;
+  'ReleaseNote070Glass': undefined;
+  'ReleaseNote070Jelly': undefined;
+  'ReleaseNote071Smooth': undefined;
+  'ReleaseNote071Calls': undefined;
+  'ReleaseNote072Switch': undefined;
+  'ReleaseNote072Resize': undefined;
+  'ReleaseNote067Phone': undefined;
+  'ReleaseNote067Gestures': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6720,6 +6896,34 @@ export interface LangPairWithVariables<V = LangVariable> {
   'AdsInfoNewsPrivateText': {
     'link': V;
   };
+  'DesktopDownloadPath': {
+    'path': V;
+  };
+  'FolderLabelColor': {
+    'number': V;
+  };
+  'DesktopUpdateRestart': {
+    'version': V;
+  };
+  'DesktopUpdateProgress': {
+    'percent': V;
+  };
+  'TelegrumAiEngineTelegram': {
+    'host': V;
+  };
+  'TelegrumAiEngineProvider': {
+    'host': V;
+  };
+  'TelegrumAiConsentText': {
+    'host': V;
+  };
+  'TelegrumAiConsentTranslation': {
+    'chat': V;
+    'host': V;
+  };
+  'ReleaseNotesText': {
+    'version': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -7564,6 +7768,18 @@ export interface LangPairPluralWithVariables<V = LangVariable> {
   'ShortHoursAgo': {
     'count': V;
   };
+  'NotificationsExceptions': {
+    'state': V;
+    'count': V;
+  };
+  'TelegrumAiConsentChat': {
+    'count': V;
+    'chat': V;
+    'host': V;
+  };
+  'TelegrumAiRevoke': {
+    'count': V;
+  };
 }
 
 export interface LangKeyGroups {
@@ -8293,7 +8509,9 @@ export interface LangKeyGroups {
   'version': {
     keys:
       | 'TelegrumVersion'
-      | 'TelegramVersion';
+      | 'TelegramVersion'
+      | 'DesktopUpdateRestart'
+      | 'ReleaseNotesText';
     variables: 'version';
   };
   'terms': {
@@ -8349,7 +8567,8 @@ export interface LangKeyGroups {
       | 'WalletStakeYearlyText'
       | 'WalletStakingRateValue'
       | 'StarTransactionCommission'
-      | 'SpeechLanguageDownloading';
+      | 'SpeechLanguageDownloading'
+      | 'DesktopUpdateProgress';
     variables: 'percent';
   };
   'receiver': {
@@ -8394,7 +8613,8 @@ export interface LangKeyGroups {
   'number': {
     keys:
       | 'GiftInfoCollectible'
-      | 'GiftSavedNumber';
+      | 'GiftSavedNumber'
+      | 'FolderLabelColor';
     variables: 'number';
   };
   'name,number': {
@@ -9305,6 +9525,23 @@ export interface LangKeyGroups {
       | 'SpeechDownloadingLanguage';
     variables: 'language' | 'percent';
   };
+  'path': {
+    keys:
+      | 'DesktopDownloadPath';
+    variables: 'path';
+  };
+  'host': {
+    keys:
+      | 'TelegrumAiEngineTelegram'
+      | 'TelegrumAiEngineProvider'
+      | 'TelegrumAiConsentText';
+    variables: 'host';
+  };
+  'chat,host': {
+    keys:
+      | 'TelegrumAiConsentTranslation';
+    variables: 'chat' | 'host';
+  };
 }
 
 export interface LangPluralKeyGroups {
@@ -9511,7 +9748,8 @@ export interface LangPluralKeyGroups {
       | 'SeenByUsers'
       | 'PageTitleNotifications'
       | 'ShortMinutesAgo'
-      | 'ShortHoursAgo';
+      | 'ShortHoursAgo'
+      | 'TelegrumAiRevoke';
     variables: 'count';
   };
   'index': {
@@ -9708,6 +9946,16 @@ export interface LangPluralKeyGroups {
       | 'BoostingStarsGiveawayHowItWorksText'
       | 'BoostingStarsGiveawayHowItWorksTextEnd';
     variables: 'chat' | 'count';
+  };
+  'count,state': {
+    keys:
+      | 'NotificationsExceptions';
+    variables: 'count' | 'state';
+  };
+  'chat,count,host': {
+    keys:
+      | 'TelegrumAiConsentChat';
+    variables: 'chat' | 'count' | 'host';
   };
 }
 

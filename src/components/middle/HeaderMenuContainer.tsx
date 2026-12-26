@@ -233,6 +233,7 @@ const HeaderMenuContainer = ({
     openUrl,
     toggleManagement,
     togglePeerTranslations,
+    openTelegrumAiModal,
     blockUser,
     unblockUser,
     openBotInviteModal,
@@ -484,6 +485,16 @@ const HeaderMenuContainer = ({
 
   const handleEnableTranslations = useLastCallback(() => {
     togglePeerTranslations({ chatId, isEnabled: true });
+    closeMenu();
+  });
+
+  const handleAiSummary = useLastCallback(() => {
+    openTelegrumAiModal({ chatId, threadId, chatTool: 'summary' });
+    closeMenu();
+  });
+
+  const handleAiChatTranslation = useLastCallback(() => {
+    openTelegrumAiModal({ chatId, threadId, chatTool: 'translateChat' });
     closeMenu();
   });
 
@@ -905,6 +916,14 @@ const HeaderMenuContainer = ({
             >
               {lang('AiMessageEditorTranslate')}
             </MenuItem>
+          )}
+          {!withForumActions && (
+            <>
+              <MenuItem icon="my-notes" onClick={handleAiSummary}>{lang('TelegrumAiSummary')}</MenuItem>
+              {!canTranslate && (
+                <MenuItem icon="language" onClick={handleAiChatTranslation}>{lang('TelegrumAiTranslateChat')}</MenuItem>
+              )}
+            </>
           )}
           {canReportChat && (
             <MenuItem

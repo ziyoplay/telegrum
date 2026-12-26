@@ -6,7 +6,7 @@ import {
   MOBILE_SCREEN_LANDSCAPE_MAX_WIDTH,
   MOBILE_SCREEN_MAX_WIDTH,
 } from '../config';
-import { IS_IOS } from '../util/browser/windowEnvironment';
+import { IS_IOS, IS_MOBILE } from '../util/browser/windowEnvironment';
 import { createCallbackManager } from '../util/callbacks';
 import { updateSizes } from '../util/windowSize';
 import useForceUpdate from './useForceUpdate';
@@ -25,6 +25,11 @@ export function getIsMobile() {
   return isMobile;
 }
 
+/** The look and controls of Telegram for iPhone, used on phones only and not in narrow windows of a computer */
+export function getIsPhoneUi() {
+  return isMobile && IS_MOBILE;
+}
+
 export function getIsTablet() {
   return isTablet;
 }
@@ -38,6 +43,7 @@ function handleMediaQueryChange() {
   isTablet = !isMobile && (mediaQueryCache.get('tablet')?.matches || false);
   isLandscape = mediaQueryCache.get('landscape')?.matches || false;
   isTouchScreen = mediaQueryCache.get('touch')?.matches || false;
+  document.documentElement.classList.toggle('phone-ui', getIsPhoneUi());
   updateSizes();
   callbacks.runCallbacks();
 }
@@ -78,6 +84,7 @@ export default function useAppLayout() {
 
   return {
     isMobile,
+    isPhoneUi: getIsPhoneUi(),
     isTablet,
     isLandscape,
     isDesktop: !isMobile && !isTablet,

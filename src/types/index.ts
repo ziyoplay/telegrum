@@ -161,13 +161,24 @@ export type LangCode = (
 
 export type TimeFormat = '24h' | '12h';
 
+export type AppDesign = 'desktop' | 'classic' | 'aurora' | 'neon' | 'cards' | 'minimal';
+
+export type FolderLabel = {
+  text: string;
+  color: number;
+};
+
 export interface AccountSettings {
+  // Tags of chat folders, kept on this computer by folder id
+  folderLabels?: Record<number, FolderLabel>;
   hasWebNotifications: boolean;
   hasPushNotifications: boolean;
   shouldShowPushPreviewsWhenLocked: boolean;
   hasContactJoinedNotifications?: boolean;
   shouldNotifyAboutPinnedMessages: boolean;
   notificationSoundVolume: number;
+  isNotificationNameHidden?: boolean;
+  isNotificationTextHidden?: boolean;
   canAutoLoadPhotoFromContacts: boolean;
   canAutoLoadPhotoInPrivateChats: boolean;
   canAutoLoadPhotoInGroups: boolean;
@@ -346,6 +357,7 @@ export enum LeftColumnContent {
   NewGroupStep1,
   NewGroupStep2,
   News,
+  Calls,
 }
 
 export enum GlobalSearchContent {
@@ -899,6 +911,8 @@ export type ChatRequestedTranslations = {
   toLanguage?: string;
   manualMessages?: Record<number, string>;
   tone?: TranslationTone;
+  // Translated by the AI provider the user connected, not by Telegram
+  isByAiProvider?: true;
 };
 
 export type SimilarBotsInfo = {

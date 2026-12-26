@@ -16,7 +16,7 @@ type PictureInPictureSession = {
 
 const VIEWPORT_HEIGHT_PERCENT = 0.01;
 const MIRRORED_ATTRIBUTES = ['class', 'style', 'lang', 'dir'];
-const MAIN_DOCUMENT_CLASSES = ['has-open-dialog', 'in-background', 'cursor-grabbing', 'cursor-ew-resize'];
+const MAIN_DOCUMENT_CLASSES = ['has-open-dialog', 'in-background', 'cursor-grabbing'];
 const STYLESHEET_SELECTOR = 'style, link[rel~="stylesheet"], link[rel="preload"][as="font"]';
 
 let activeSession: PictureInPictureSession | undefined;

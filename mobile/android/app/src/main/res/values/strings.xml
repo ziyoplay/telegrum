@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Telegrum</string>
+    <string name="title_activity_main">Telegrum</string>
+    <string name="package_name">uz.telegrum.mobile</string>
+    <string name="custom_url_scheme">uz.telegrum.mobile</string>
+    <string name="connection_channel">Ulanish</string>
+    <string name="connection_title">Telegrum ulangan</string>
+    <string name="connection_text">Yangi xabarlar shu orqali keladi</string>
+</resources>

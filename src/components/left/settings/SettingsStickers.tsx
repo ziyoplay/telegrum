@@ -25,7 +25,7 @@ import ReactionStaticEmoji from '../../common/reactions/ReactionStaticEmoji';
 import StickerSetCard from '../../common/StickerSetCard';
 import Island, { IslandDescription, IslandTitle } from '../../gili/layout/Island';
 import Row, { RowDividerInset, RowIcon } from '../../gili/layout/Row';
-import Checkbox from '../../ui/Checkbox';
+import SettingsSwitch from './SettingsSwitch';
 
 const DEFAULT_REACTION_SIZE = 1.5 * REM;
 
@@ -94,10 +94,10 @@ const SettingsStickers = ({
   return (
     <div className="settings-content custom-scroll">
       <Island>
-        <Checkbox
+        <SettingsSwitch
           label={lang('SuggestStickers')}
           checked={shouldSuggestStickers}
-          onCheck={handleSuggestStickersChange}
+          onChange={handleSuggestStickersChange}
         />
         <Row
           before={<RowIcon name="smile" />}
@@ -130,10 +130,10 @@ const SettingsStickers = ({
         {lang('InstalledStickersDynamicPackOrder')}
       </IslandTitle>
       <Island>
-        <Checkbox
+        <SettingsSwitch
           label={lang('InstalledStickersDynamicPackOrder')}
           checked={shouldUpdateStickerSetOrder}
-          onCheck={handleSuggestStickerSetOrderChange}
+          onChange={handleSuggestStickerSetOrderChange}
         />
       </Island>
       <IslandDescription dir="auto">

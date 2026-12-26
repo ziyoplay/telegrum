@@ -1,0 +1,100 @@
+.chat-swipe-actions {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+
+  overflow: hidden;
+  display: flex;
+
+  width: 0;
+
+  &.on-right {
+    right: 0;
+  }
+
+  &.on-left {
+    left: 0;
+  }
+
+  // Follows the row, which slides with the same timing
+  &.is-animated {
+    /* stylelint-disable-next-line plugin/no-low-performance-animation-properties */
+    transition: width 0.3s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  // A full swipe leaves only the action that it runs
+  &.is-full.on-right .chat-swipe-action:not(:last-child),
+  &.is-full.on-left .chat-swipe-action:not(:first-child) {
+    flex-grow: 0;
+  }
+}
+
+.chat-swipe-action {
+  cursor: var(--custom-cursor, pointer);
+  user-select: none;
+
+  overflow: hidden;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  color: #fff;
+
+  transition: flex-grow 0.2s;
+
+  .icon {
+    font-size: 1.75rem;
+  }
+
+  &.action-read,
+  &.action-archive {
+    background-color: #bcbcc3;
+
+    html.theme-dark & {
+      background-color: #666;
+    }
+  }
+
+  &.action-unread {
+    background-color: #08f;
+
+    html.theme-dark & {
+      background-color: #666;
+    }
+  }
+
+  &.action-pin {
+    background-color: #00c900;
+
+    html.theme-dark & {
+      background-color: #08a723;
+    }
+  }
+
+  &.action-mute {
+    background-color: #f09a37;
+
+    html.theme-dark & {
+      background-color: #cd7800;
+    }
+  }
+
+  &.action-delete {
+    background-color: #ff3824;
+
+    html.theme-dark & {
+      background-color: #c70c0c;
+    }
+  }
+}
+
+.chat-swipe-title {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}

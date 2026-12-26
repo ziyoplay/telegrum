@@ -46,6 +46,7 @@ interface OwnProps {
   secondaryIcon?: IconName;
   secondaryIconClassName?: string;
   rightElement?: TeactNode;
+  outerElement?: TeactNode;
   buttonClassName?: string;
   className?: string;
   style?: string;
@@ -85,6 +86,7 @@ const ListItem = ({
   secondaryIcon,
   secondaryIconClassName,
   rightElement,
+  outerElement,
   className,
   style,
   children,
@@ -224,6 +226,7 @@ const ListItem = ({
         )}
         {rightElement}
       </ButtonElementTag>
+      {outerElement}
       {contextActions && contextMenu.isActive && (
         <RowContextMenu {...contextMenu.menuProps} bubbleClassName={menuBubbleClassName} />
       )}

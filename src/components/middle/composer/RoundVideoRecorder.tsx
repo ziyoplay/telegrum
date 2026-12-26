@@ -136,6 +136,7 @@ const RoundVideoRecorder = ({
         />
         <video
           ref={videoRef}
+          playsInline
           className={buildClassName(styles.video, isFrozen && styles.hidden)}
         />
         <div ref={playbackLayerRef} className={styles.playbackLayer} />

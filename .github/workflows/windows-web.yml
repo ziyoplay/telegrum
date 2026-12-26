@@ -1,0 +1,34 @@
+name: Windows app, web part
+
+# Builds what `desktop` packs. The installer holds the API keys, so its owner makes it: see desktop/README.md
+on:
+  push:
+    branches: ['update-*']
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:production
+        env:
+          BASE_URL: http://localhost:17843/
+          APP_NAME: Telegrum
+          APP_TITLE: Telegrum
+          TELEGRAM_API_ID: '0'
+          TELEGRAM_API_HASH: runtime
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            dist
+            !dist/**/*.map

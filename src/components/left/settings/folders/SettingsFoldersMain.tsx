@@ -4,7 +4,7 @@ import {
 import { getActions, withGlobal } from '../../../../global';
 
 import type { ApiChatFolder } from '../../../../api/types';
-import type { FoldersPosition } from '../../../../types';
+import type { FolderLabel as FolderLabelType, FoldersPosition } from '../../../../types';
 
 import {
   ALL_FOLDER_ID, FOLDERS_POSITION_LEFT, FOLDERS_POSITION_TOP, STICKER_SIZE_FOLDER_SETTINGS,
@@ -27,6 +27,7 @@ import { getPeerColorClass } from '../../../../hooks/usePeerColor';
 import usePreviousDeprecated from '../../../../hooks/usePreviousDeprecated';
 
 import AnimatedIconWithPreview from '../../../common/AnimatedIconWithPreview';
+import FolderLabel from '../../../common/FolderLabel';
 import Icon from '../../../common/icons/Icon';
 import Island, { IslandOutside, IslandTitle } from '../../../gili/layout/Island';
 import Row, { RowDividerInset } from '../../../gili/layout/Row';
@@ -57,6 +58,7 @@ type StateProps = {
   isPremium?: boolean;
   areTagsEnabled?: boolean;
   foldersPosition: FoldersPosition;
+  folderLabels?: Record<number, FolderLabelType>;
 };
 
 type SortState = {
@@ -77,6 +79,7 @@ const SettingsFoldersMain = ({
   maxFolders,
   areTagsEnabled,
   foldersPosition,
+  folderLabels,
   isMobile,
   onCreateFolder,
   onEditFolder,
@@ -323,6 +326,9 @@ const SettingsFoldersMain = ({
                         entities: folder.title.entities,
                         noCustomEmojiPlayback: folder.noTitleAnimations,
                       })}
+                      {folderLabels?.[folder.id] && (
+                        <FolderLabel label={folderLabels[folder.id]} className={styles.label} />
+                      )}
                       {isBlocked && <Icon name="lock-filled" className="settings-folders-blocked-icon" />}
                     </>
                   )}
@@ -467,6 +473,7 @@ export default memo(withGlobal<OwnProps>(
       recommendedChatFolders,
       maxFolders: selectCurrentLimit(global, 'dialogFilters'),
       areTagsEnabled,
+      folderLabels: global.settings.byKey.folderLabels,
       foldersPosition: global.sharedState.settings.foldersPosition,
     };
   },

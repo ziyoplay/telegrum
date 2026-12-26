@@ -1,7 +1,7 @@
 {
   "name": "telegrum",
   "productName": "Telegrum",
-  "version": "0.3.0",
+  "version": "0.7.2",
   "description": "Telegrum, an unofficial client that uses the Telegram API",
   "author": "Telegrum",
   "license": "GPL-3.0-or-later",
@@ -9,7 +9,10 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "package": "electron-builder --win nsis --x64"
+    "package": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -19,13 +22,14 @@
     "appId": "uz.telegrum.desktop",
     "artifactName": "Telegrum-Setup-${version}.${ext}",
     "directories": { "output": "release" },
-    "files": ["*.cjs", "setup.html", "!makeIcons.cjs", "!*.test.cjs"],
+    "files": ["*.cjs", "setup.html", "credentials.json", "!makeIcons.cjs", "!*.test.cjs"],
     "extraResources": [
       { "from": "../dist", "to": "dist", "filter": ["**/*", "!**/*.map"] },
+      { "from": "app-update.yml", "to": "app-update.yml" },
       { "from": "../LICENSE", "to": "LICENSE.txt" }
     ],
     "win": { "icon": "icon.ico" },
-    "publish": null,
+    "publish": { "provider": "github", "owner": "ziyoplay", "repo": "telegrum-releases" },
     "nsis": {
       "oneClick": false,
       "perMachine": false,

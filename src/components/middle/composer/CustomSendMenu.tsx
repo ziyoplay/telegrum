@@ -33,6 +33,7 @@ export type OwnProps = {
   onSendSilent?: NoneToVoidFunction;
   onSendSchedule?: NoneToVoidFunction;
   onSendWhenOnline?: NoneToVoidFunction;
+  onPreview?: NoneToVoidFunction;
   onRemoveEffect?: NoneToVoidFunction;
   onSendAsWritten?: NoneToVoidFunction;
   onTurnOffAiStyle?: NoneToVoidFunction;
@@ -63,6 +64,7 @@ const CustomSendMenu = ({
   onSendSilent,
   onSendSchedule,
   onSendWhenOnline,
+  onPreview,
   onRemoveEffect,
   onSendAsWritten,
   onTurnOffAiStyle,
@@ -174,6 +176,7 @@ const CustomSendMenu = ({
             {lang('ScheduleSendWhenOnline')}
           </MenuItem>
         )}
+        {onPreview && <MenuItem icon="eye" onClick={onPreview}>{lang('MessagePreviewTitle')}</MenuItem>}
         {withEffects && hasCurrentEffect && (
           <MenuItem icon="delete" onClick={onRemoveEffect}>
             {lang('RemoveEffect')}

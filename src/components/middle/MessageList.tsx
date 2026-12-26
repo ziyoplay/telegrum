@@ -1184,9 +1184,11 @@ const MessageList = ({
           const maxDistance = isFewMessagesScroll && isScrollToBottom
             ? FEW_MESSAGES_SCROLL_RISE
             : undefined;
+          // The ad below the last message is a part of the bottom, stopping above it would scroll the list back
+          const bottomElement = container.querySelector<HTMLDivElement>('.SponsoredMessage') || lastItemElement;
           animateScroll({
             container,
-            element: isScrollToBottom ? lastItemElement : firstUnreadElement,
+            element: isScrollToBottom ? bottomElement : firstUnreadElement,
             position: isScrollToBottom ? 'end' : 'start',
             margin: BOTTOM_FOCUS_MARGIN + (isScrollToBottom ? bottomReserve : topReserve),
             topReserve,

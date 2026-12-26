@@ -139,6 +139,7 @@ import type { RegularLangKey } from '../../types/language';
 import type { WebAppMediaKind } from '../../types/webapp';
 import type { SearchResultKey } from '../../util/keys/searchResultKey';
 import type { RegularLangFnParameters } from '../../util/localization';
+import type { TelegrumAiChatTool, TelegrumAiTextTool } from '../../util/telegrumAi/prompts';
 import type { ProfileCollectionKey } from '../selectors/payments';
 import type { CallbackAction } from './actions';
 
@@ -295,6 +296,8 @@ export type TabState = {
   shouldCloseRightColumn?: boolean;
   chatInfo: {
     isOpen: boolean;
+    // Shown at the side of the chat instead of a window over it
+    isInSidebar?: boolean;
     profileTab?: ProfileTabType;
     forceScrollProfileTab?: boolean;
     isOwnProfile?: boolean;
@@ -815,6 +818,10 @@ export type TabState = {
   };
 
   isTelegrumFeaturesModalOpen?: true;
+  releaseNotesModal?: {
+    // All known notes are shown without it
+    sinceVersion?: string;
+  };
 
   sharePreparedMessageModal?: {
     webAppKey: string;
@@ -954,7 +961,29 @@ export type TabState = {
     error?: 'unsupported' | 'failed';
   };
 
+  telegrumAiModal?: {
+    chatId: string;
+    threadId: ThreadId;
+    content?: AiEditorContent;
+    textTool?: TelegrumAiTextTool;
+    chatTool?: TelegrumAiChatTool;
+    // The text comes from the message input, so the result replaces it
+    isFromInput?: boolean;
+  };
+
+  isTelegrumAiSettingsModalOpen?: true;
+
+  checklistModal?: {
+    messageList: MessageList;
+    messageId?: number;
+  };
+
+  messagePreviewModal?: {
+    richMessage: ApiInputRichMessage;
+  };
+
   aiMessageEditorPendingResult?: {
+    isUndo?: true;
     content: AiEditorContent;
     chatId: string;
     threadId: ThreadId;

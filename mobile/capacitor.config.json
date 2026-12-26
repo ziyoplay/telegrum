@@ -1,0 +1,8 @@
+{
+  "appId": "uz.telegrum.mobile",
+  "appName": "Telegrum",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable" }
+  }
+}

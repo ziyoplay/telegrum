@@ -41,6 +41,7 @@ addActionHandler('init', (global, actions, payload): ActionReturnType => {
   if (global.lastIsChatInfoShown) {
     initialTabState.chatInfo = {
       isOpen: true,
+      isInSidebar: true,
     };
   }
 

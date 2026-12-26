@@ -5,6 +5,7 @@ import type { ApiUser } from '../../../api/types';
 import type { TabState } from '../../../global/types';
 
 import { getMainUsername, getUserFullName } from '../../../global/helpers';
+import buildClassName from '../../../util/buildClassName';
 
 import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
@@ -13,6 +14,7 @@ import Avatar from '../../common/Avatar';
 import ManageBot from '../../right/management/ManageBot';
 import Button from '../../ui/Button';
 import Spinner from '../../ui/Spinner';
+import Transition from '../../ui/Transition';
 import Island, { IslandDescription } from '@gili/layout/Island';
 import Row, { RowDividerInset, RowIcon } from '@gili/layout/Row';
 import Modal, { ModalCloseButton, ModalHeader, ModalHeaderAction, ModalTitle } from '@gili/modal/Modal';
@@ -75,50 +77,58 @@ const MyBotsModal = ({ modal, isOpen, usersById }: OwnProps & StateProps) => {
       width="slim"
       height="regular"
       dialogClassName={styles.modal}
-      noScrollable={Boolean(selectedBot)}
-      noContentInlinePadding={Boolean(selectedBot)}
-      contentClassName={selectedBot && styles.detail}
+      noScrollable
+      noContentInlinePadding
+      contentClassName={styles.content}
       onClose={handleClose}
       onEsc={selectedBot && handleBack}
     >
-      {selectedBot ? (
-        <ManageBot key={selectedBot.id} userId={selectedBot.id} isActive={isOpen} onClose={handleBack} />
-      ) : (
-        <>
-          <Island>
-            <Row
-              before={<RowIcon name="add" />}
-              title={lang('CreateBotTitle')}
-              tone="primary"
-              dividerInset={RowDividerInset.IconRegular}
-              ripple
-              onClick={() => startBotCreation()}
-            />
-          </Island>
-          {!botIds && <div className={styles.loading}><Spinner color="gray" /></div>}
-          {botIds?.length === 0 && <IslandDescription>{lang('MyBotsEmpty')}</IslandDescription>}
-          {Boolean(botIds?.length) && (
+      <Transition
+        name="slideFade"
+        activeKey={selectedBot ? 1 : 0}
+        className={styles.transition}
+        shouldCleanup
+        cleanupExceptionKey={0}
+      >
+        {selectedBot ? (
+          <ManageBot key={selectedBot.id} userId={selectedBot.id} isActive={isOpen} onClose={handleBack} />
+        ) : (
+          <div className={buildClassName(styles.list, 'custom-scroll')}>
             <Island>
-              {botIds.map((id) => {
-                const bot = usersById[id];
-                if (!bot) return undefined;
-
-                return (
-                  <Row
-                    key={id}
-                    before={<Avatar className={styles.avatar} peer={bot} size="small" />}
-                    title={getUserFullName(lang, bot)}
-                    subtitle={`@${getMainUsername(bot)}`}
-                    dividerInset={RowDividerInset.WideRegular}
-                    ripple
-                    onClick={() => openMyBotsModal({ botId: id })}
-                  />
-                );
-              })}
+              <Row
+                before={<RowIcon name="add" />}
+                title={lang('CreateBotTitle')}
+                tone="primary"
+                dividerInset={RowDividerInset.IconRegular}
+                ripple
+                onClick={() => startBotCreation()}
+              />
             </Island>
-          )}
-        </>
-      )}
+            {!botIds && <div className={styles.loading}><Spinner color="gray" /></div>}
+            {botIds?.length === 0 && <IslandDescription>{lang('MyBotsEmpty')}</IslandDescription>}
+            {Boolean(botIds?.length) && (
+              <Island>
+                {botIds.map((id) => {
+                  const bot = usersById[id];
+                  if (!bot) return undefined;
+
+                  return (
+                    <Row
+                      key={id}
+                      before={<Avatar className={styles.avatar} peer={bot} size="small" />}
+                      title={getUserFullName(lang, bot)}
+                      subtitle={`@${getMainUsername(bot)}`}
+                      dividerInset={RowDividerInset.WideRegular}
+                      ripple
+                      onClick={() => openMyBotsModal({ botId: id })}
+                    />
+                  );
+                })}
+              </Island>
+            )}
+          </div>
+        )}
+      </Transition>
     </Modal>
   );
 };

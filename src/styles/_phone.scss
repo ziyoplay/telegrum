@@ -1,0 +1,545 @@
+// The phone layout follows Telegram for iPhone. Desktop windows, also narrow ones, never get the `phone-ui` class
+@use "sass:map";
+@use "icons" as icons;
+@use "mixins";
+
+html.phone-ui {
+  --phone-separator: rgba(60, 60, 67, 0.2);
+  --phone-chevron: #bab9be;
+  --phone-tab-bar-space: 6rem;
+  // Of the lens under the finger in the tab bar
+  --phone-lens-shadow:
+    0 0 0 0.0625rem rgba(0, 0, 0, 0.1),
+    0 0.375rem 1.25rem rgba(0, 0, 0, 0.18),
+    inset 0 0.1875rem 0.375rem rgba(0, 0, 0, 0.07),
+    inset 0 -0.1875rem 0.5rem rgba(0, 0, 0, 0.1),
+    inset 0 0 0.875rem rgba(0, 0, 0, 0.05);
+  // The lens itself
+  --phone-drop: #f6f6f8;
+  --phone-drop-light: white;
+  // A spring that swings over its end and back
+  --phone-jelly: cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    // stylelint-disable-next-line @stylistic/scss/max-line-length
+    --phone-jelly: linear(0, 0.094, 0.307, 0.553, 0.776, 0.947, 1.057, 1.113, 1.126, 1.112, 1.085, 1.054, 1.026, 1.005, 0.992, 0.985, 0.984, 0.986, 0.99, 0.994, 0.997, 1, 1.001, 1.002, 1);
+  }
+
+  &.theme-dark {
+    --phone-lens-shadow:
+      0 0.25rem 1rem rgba(0, 0, 0, 0.5),
+      inset 0 0.125rem 0.375rem rgba(255, 255, 255, 0.28),
+      inset 0 -0.125rem 0.5rem rgba(255, 255, 255, 0.08),
+      inset 0 0 0.75rem rgba(255, 255, 255, 0.1);
+    --phone-drop: #242427;
+    --phone-drop-light: #3a3a3e;
+    --phone-separator: rgba(84, 84, 88, 0.55);
+    --phone-chevron: rgba(255, 255, 255, 0.28);
+  }
+
+  // #region Liquid glass
+
+  body:not(.no-glass-effect) {
+    --glass-tint: 52%;
+    --glass-filter: blur(0.875rem) saturate(190%);
+    --color-glass-highlight: rgba(255, 255, 255, 0.95);
+    --color-glass-rim: rgba(255, 255, 255, 0.45);
+
+    @include mixins.glass-light-shadows;
+  }
+
+  &.theme-dark body:not(.no-glass-effect) {
+    --glass-tint: 48%;
+    --color-glass-highlight: rgba(255, 255, 255, 0.3);
+    --color-glass-reflection: rgba(255, 255, 255, 0.14);
+    --color-glass-rim: rgba(255, 255, 255, 0.1);
+
+    @include mixins.glass-light-shadows;
+  }
+
+  body:not(.no-context-menu-animations) .Menu .bubble.open {
+    --animation-start-scale: 0.5;
+
+    transition: opacity 0.12s ease-out, transform 0.7s var(--phone-jelly) !important;
+  }
+
+  body:not(.no-page-transitions) .TabList [class*="TabList-module__activeIndicator"] {
+    transition: clip-path 0.7s var(--phone-jelly);
+  }
+
+  .Switch {
+    width: 3.875rem;
+    height: 1.75rem;
+  }
+
+  .Switch [class*="Switch-module__track"],
+  .Switcher .widget {
+    width: 3.875rem;
+    height: 1.75rem;
+    border-radius: 0.875rem;
+
+    background-color: rgba(120, 120, 128, 0.24);
+
+    transition: background-color 0.25s;
+  }
+
+  .Switch [class*="Switch-module__thumb"],
+  .Switcher .widget::after {
+    top: 0.125rem;
+    left: 0.125rem;
+    transform: translateX(0.125rem);
+
+    width: 2.3125rem;
+    height: 1.5rem;
+    border: none;
+    border-radius: 0.75rem;
+
+    background-color: white;
+    box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.12);
+
+    transition: transform 0.6s var(--phone-jelly), scale 0.45s var(--phone-jelly), background-color 0.2s;
+  }
+
+  .Switcher .widget::after {
+    transform: none;
+  }
+
+  .Switch input:checked + [class*="Switch-module__track"],
+  .Switcher input:checked + .widget {
+    background-color: #34c759;
+  }
+
+  .Switch input:checked + * > [class*="Switch-module__thumb"] {
+    transform: translateX(1.4375rem);
+  }
+
+  .Switcher input:checked + .widget::after {
+    transform: translateX(1.3125rem);
+  }
+
+  // Under the finger the thumb is a drop of glass, larger than the track
+  .Switch input:active + * > [class*="Switch-module__thumb"],
+  .Switcher .widget:active::after {
+    scale: 1.35 1.5;
+    background-color: rgba(255, 255, 255, 0.35);
+    box-shadow: var(--phone-lens-shadow);
+  }
+
+  // #endregion
+
+  // #region Screens move as in the system navigation: the one under goes slower
+
+  #LeftColumn {
+    // As in `phoneSwipeBack.ts`
+    transform: translate3d(-30%, 0, 0);
+    clip-path: inset(0 calc(70% + 1px) 0 0);
+
+    &::after {
+      display: block;
+    }
+  }
+
+  #Main.left-column-open #LeftColumn {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+
+  #Main.left-column-animating #LeftColumn {
+    /* stylelint-disable-next-line plugin/no-low-performance-animation-properties */
+    transition: transform var(--layer-transition), clip-path var(--layer-transition);
+  }
+
+  #Main.history-animation-disabled #LeftColumn,
+  body.no-page-transitions #LeftColumn {
+    transition: none;
+  }
+
+  // #endregion
+
+  // #region List screens
+
+  .LeftMainHeader {
+    flex-shrink: 0;
+    padding-top: 0.25rem;
+  }
+
+  #LeftMainHeader {
+    height: 3rem;
+    padding: 0.25rem 1rem 0.5rem;
+
+    .SearchInput {
+      height: 2.25rem;
+      margin: 0;
+      border-radius: 1.125rem;
+    }
+
+    .phone-search-close {
+      flex-shrink: 0;
+      width: 2.25rem;
+      height: 2.25rem;
+      margin-inline-start: 0.5rem;
+    }
+  }
+
+  #LeftColumn-main {
+    --color-background: var(--phone-list-background);
+
+    background-color: var(--color-background);
+
+    // Avatars stay under the tab bar
+    > .Transition {
+      isolation: isolate;
+    }
+
+    // The lists are see-through in some designs, and the new tab has to cover the old one
+    > [class*="Transition-phoneTab"] > .Transition_slide-to {
+      background-color: var(--color-background);
+    }
+
+    .chat-list:not(.forum-panel-open) {
+      padding-bottom: var(--phone-tab-bar-space);
+      padding-inline: 0;
+    }
+
+    .btn-update {
+      bottom: var(--phone-tab-bar-space);
+    }
+
+    // The button of a new chat is in the title row
+    > .NewChatButton {
+      pointer-events: none;
+
+      top: 0.5rem;
+      right: 1rem;
+      bottom: auto;
+      transform: none;
+
+      opacity: 0;
+
+      transition: opacity 0.2s;
+
+      &.revealed {
+        pointer-events: auto;
+        opacity: 1;
+      }
+
+      > .Button {
+        --color-background: var(--phone-surface);
+
+        @include mixins.glass-surface;
+
+        width: 2.75rem;
+        height: 2.75rem;
+        color: var(--color-text);
+
+        .icon {
+          font-size: 1.5rem;
+        }
+      }
+
+      .Menu .bubble {
+        --color-background: var(--phone-surface);
+
+        top: 3.25rem;
+      }
+    }
+  }
+
+  // #endregion
+
+  // #region Chat rows
+
+  .Chat {
+
+    &::after {
+      inset-inline-start: 4.875rem;
+    }
+    .ListItem-button {
+      height: 4.5rem;
+      padding: 0.375rem 0.75rem 0.375rem 0.625rem;
+      background-color: var(--color-background);
+    }
+
+    &:not(.forum):not(.community) .Avatar {
+      --radius: 1.875rem;
+
+      margin-inline-end: 0.625rem;
+    }
+
+    .info {
+      align-self: stretch;
+      justify-content: flex-start;
+    }
+
+    .title h3 {
+      font-size: 1rem;
+      line-height: 1.3125rem;
+    }
+
+    .LastMessageMeta {
+      font-size: 0.875rem;
+    }
+
+    .last-message,
+    .typing-status {
+      font-size: 0.9375rem;
+      line-height: 1.1875rem;
+    }
+
+    .subtitle {
+      align-items: flex-start;
+    }
+
+    // The text takes two lines
+    .last-message .last-message-summary {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+    }
+
+    &.is-selecting .ListItem-button {
+      padding-inline-start: 0.875rem;
+    }
+  }
+
+  .chat-pick {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-inline-end: 0.75rem;
+    border: 2px solid var(--phone-chevron);
+    border-radius: 50%;
+
+    font-size: 1rem;
+    color: white;
+
+    animation: phone-pick-appear 0.2s ease-out;
+
+    &.is-picked {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary);
+    }
+  }
+
+  // #endregion
+
+  // #region Headers of inner screens
+
+  .left-header .icon-arrow-left::before {
+    content: map.get(icons.$icons-map, "previous");
+  }
+
+  .left-header {
+    position: relative;
+
+    h3:not(.fullName) {
+      position: absolute;
+      inset-inline: 3.5rem;
+
+      overflow: hidden;
+
+      margin: 0;
+
+      font-size: 1.0625rem;
+      font-weight: var(--font-weight-semibold);
+      text-align: center;
+      text-overflow: ellipsis;
+    }
+
+    .settings-main-header {
+      justify-content: flex-end;
+
+      h3 {
+        inset-inline: 7.5rem;
+      }
+    }
+  }
+
+  .RightHeader {
+    .title {
+      pointer-events: none;
+
+      position: absolute;
+      inset-inline: 3rem;
+
+      overflow: hidden;
+
+      margin: 0;
+
+      font-size: 1.0625rem;
+      font-weight: var(--font-weight-semibold);
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header .title {
+      position: static;
+    }
+  }
+
+  // #endregion
+
+  // #region Chat header
+
+  .MiddleHeader.with-phone-avatar {
+    --phone-header-button: 2.75rem;
+
+    padding-inline: 0.5rem;
+    border-radius: 0;
+
+    // Instead of one bar there are three: back, title and avatar
+    box-shadow: none;
+
+    &::before {
+      display: none;
+    }
+
+    > .Transition > .Transition_slide {
+      gap: 0.5rem;
+    }
+
+    .back-button {
+      @include mixins.glass-surface;
+
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+
+      min-width: var(--phone-header-button);
+      height: var(--phone-header-button);
+      margin: 0;
+      border-radius: 1.375rem;
+
+      .Button {
+        width: var(--phone-header-button);
+        height: var(--phone-header-button);
+      }
+
+      .unread-count {
+        position: static;
+
+        min-width: 1.25rem;
+        height: 1.25rem;
+        margin-inline: -0.5rem 0.75rem;
+
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+      }
+    }
+
+    .chat-info-wrapper {
+      @include mixins.glass-surface;
+
+      position: relative;
+
+      flex: 0 1 auto;
+
+      margin: 0 auto;
+      padding: 0.1875rem 1rem;
+      border-radius: 1.375rem;
+    }
+
+    .ChatInfo {
+      height: 2.375rem;
+      text-align: center;
+
+      .Avatar {
+        display: none;
+      }
+
+      .title {
+        justify-content: center;
+      }
+
+      h3 {
+        font-size: 1rem;
+        line-height: 1.25rem;
+      }
+
+      .status,
+      .typing-status {
+        top: 0;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        text-align: center;
+      }
+    }
+
+    .header-tools {
+      margin-inline-start: 0.5rem;
+      background: none;
+    }
+  }
+
+  .phone-header-avatar {
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  // #endregion
+
+  // #region Message field
+
+  // The attachment button, the field and the send button lie on the chat apart from each other. With more buttons
+  // at the start, as in chats with bots, or with an expanded field all of them stay in one bar
+  .Composer.is-chat-composer:has(.AttachMenu--button):not(:has(
+    > .rich-input-expanded, > .send-as-button, > .main-button.voice-recording, .bot-menu, .bot-commands
+  )) {
+    --phone-field-inset: 3.25rem;
+
+    // The field has the glass
+    box-shadow: none;
+
+    &::after {
+      inset-inline: var(--phone-field-inset);
+      border-radius: 1.375rem;
+    }
+
+    > .composer-wrapper {
+      box-shadow: none;
+    }
+
+    .AttachMenu--button,
+    > .Button.main-button.record {
+      @include mixins.glass-surface;
+
+      overflow: visible;
+      color: var(--color-text);
+      background: none;
+
+      .icon {
+        color: var(--color-text);
+      }
+    }
+
+    #message-input-text {
+      margin-inline-start: 1.125rem;
+    }
+
+    .message-input-wrapper .rich-editor-button {
+      right: 0;
+    }
+
+    .ComposerEmbeddedMessage,
+    .WebPagePreview {
+      flex-basis: calc(100% - 6.5rem);
+      margin-inline: 3.25rem;
+    }
+  }
+
+  // #endregion
+}
+
+@keyframes phone-pick-appear {
+  from {
+    transform: scale(0);
+    margin-inline-start: -2.125rem;
+  }
+}

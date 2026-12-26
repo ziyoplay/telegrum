@@ -142,10 +142,6 @@
     .ListItem-button {
       cursor: var(--custom-cursor, pointer);
 
-      body.cursor-ew-resize & {
-        cursor: var(--custom-cursor, ew-resize) !important;
-      }
-
       @media (hover: hover) {
         &:hover:where(:not(:has([data-nested-control]:hover))),
         &:focus-visible {

@@ -106,6 +106,7 @@ import {
 } from './threads';
 import { selectTopic, selectTopicFromMessage } from './topics';
 import {
+  selectAreAdsEnabled,
   selectBot, selectIsCurrentUserFrozen, selectIsUserChatProtected, selectUser, selectUserFullInfo, selectUserStatus,
 } from './users';
 
@@ -1447,6 +1448,8 @@ export function selectHasIpRevealingMedia<T extends GlobalState>(global: T, chat
 }
 
 export function selectSponsoredMessage<T extends GlobalState>(global: T, chatId: string) {
+  if (!selectAreAdsEnabled(global)) return undefined;
+
   const message = global.messages.sponsoredByChatId[chatId];
 
   return message && message.expiresAt >= Math.round(Date.now() / 1000) ? message : undefined;

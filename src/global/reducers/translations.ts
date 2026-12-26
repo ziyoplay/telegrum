@@ -142,6 +142,8 @@ export function updateRequestedChatTranslation<T extends GlobalState>(
           ...existingChat,
           toLanguage: toLanguageCode,
           tone: tone !== undefined ? tone : existingChat?.tone,
+          // Turning the translation off also ends the consent to send the messages of the chat
+          isByAiProvider: toLanguageCode ? existingChat?.isByAiProvider : undefined,
         },
       },
     },

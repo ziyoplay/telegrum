@@ -193,6 +193,62 @@
     }
   }
 
+  // The profile and other screens of the column open as a window over the chats, unless they are moved to the side
+  &.is-modal {
+    --right-column-content-width: min(28rem, 100vw - 2rem);
+
+    position: fixed;
+    // Over the left column, but under everything opened from the window
+    z-index: calc(var(--z-story-viewer) - 1);
+    transition: visibility 0s 0.15s;
+
+    .overlay-backdrop {
+      z-index: 0;
+      background: var(--color-default-shadow);
+      transition: opacity 0.15s ease;
+    }
+
+    #RightColumn {
+      // Opaque, as there is no wallpaper under the window
+      --right-column-glass-tint: 100%;
+      --color-island: var(--color-background);
+
+      inset: 0;
+      transform: translateY(0.75rem) scale(0.98);
+
+      height: min(48rem, 100% - 4rem);
+      margin: auto;
+      border: 1px solid var(--color-borders);
+      border-radius: 0.875rem;
+
+      opacity: 0;
+      background: var(--color-background-secondary);
+      box-shadow: 0 0.25rem 1.5rem var(--color-default-shadow);
+
+      transition: opacity 0.15s ease, transform 0.15s ease;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
+  &.is-modal-open {
+    pointer-events: auto;
+    visibility: visible;
+    transition: none;
+
+    .overlay-backdrop {
+      opacity: 1;
+    }
+
+    #RightColumn {
+      pointer-events: auto;
+      transform: none;
+      opacity: 1;
+    }
+  }
+
   @media (max-width: 1275px) {
     position: fixed;
   }

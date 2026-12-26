@@ -21,7 +21,8 @@ export function captureControlledSwipe(
     excludedClosestSelector?: string;
     selectorToPreventScroll?: string;
     onSwipeLeftStart?: NoneToVoidFunction;
-    onSwipeRightStart?: NoneToVoidFunction;
+    // Returning `false` leaves the gesture to others
+    onSwipeRightStart?: () => void | boolean;
     onCancel: NoneToVoidFunction;
   },
 ) {
@@ -34,7 +35,7 @@ export function captureControlledSwipe(
       if (direction === SwipeDirection.Left) {
         options.onSwipeLeftStart?.();
       } else if (direction === SwipeDirection.Right) {
-        options.onSwipeRightStart?.();
+        if (options.onSwipeRightStart?.() === false) return false;
       } else {
         return false;
       }
