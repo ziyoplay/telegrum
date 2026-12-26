@@ -20,7 +20,7 @@ import './Transition.scss';
 type AnimationName = (
   'none' | 'slide' | 'slideRtl' | 'slideFade' | 'zoomFade' | 'zoomBounceSemiFade' | 'slideLayers'
   | 'fade' | 'pushSlide' | 'reveal' | 'slideOptimized' | 'slideOptimizedRtl' | 'semiFade'
-  | 'slideVertical' | 'slideVerticalFade' | 'slideFadeAndroid' | 'settingsSlide'
+  | 'slideVertical' | 'slideVerticalFade' | 'slideFadeAndroid' | 'settingsSlide' | 'phoneTab'
 );
 export type ChildrenFn = (isActive: boolean, isFrom: boolean, currentKey: number, activeKey: number) => React.ReactNode;
 export type TransitionProps = {
@@ -68,7 +68,7 @@ export const TO_SLIDE_CLASS_NAME = CLASSES.to;
 
 const DISABLEABLE_ANIMATIONS = new Set<AnimationName>([
   'slide', 'slideRtl', 'slideFade', 'zoomFade', 'zoomBounceSemiFade', 'slideLayers', 'pushSlide', 'reveal',
-  'slideOptimized', 'slideOptimizedRtl', 'slideVertical', 'slideVerticalFade', 'settingsSlide',
+  'slideOptimized', 'slideOptimizedRtl', 'slideVertical', 'slideVerticalFade', 'settingsSlide', 'phoneTab',
 ]);
 
 function Transition({

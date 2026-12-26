@@ -53,11 +53,30 @@ final class MainViewController: UIViewController {
 
 private final class PageViewController: CAPBridgeViewController {
     override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
-        PageView(frame: frame, configuration: configuration)
+        configuration.preferences.allowFullFrameRate()
+        return PageView(frame: frame, configuration: configuration)
     }
 }
 
 private final class PageView: WKWebView {
     /// No bar with arrows and "Done" over the keyboard, it takes the place of messages
     override var inputAccessoryView: UIView? { nil }
+}
+
+private extension WKPreferences {
+    /// WebKit keeps pages near 60 frames a second on 120 Hz screens and has no public switch for it:
+    /// https://bugs.webkit.org/show_bug.cgi?id=294338. Where the private one is missing, nothing changes
+    func allowFullFrameRate() {
+        let list = NSSelectorFromString("_features")
+        let set = NSSelectorFromString("_setEnabled:forFeature:")
+        guard WKPreferences.responds(to: list), responds(to: set),
+              let features = WKPreferences.perform(list)?.takeUnretainedValue() as? [NSObject],
+              let feature = features.first(where: {
+                  $0.value(forKey: "key") as? String == "PreferPageRenderingUpdatesNear60FPSEnabled"
+              }),
+              let implementation = self.method(for: set) else { return }
+
+        typealias Setter = @convention(c) (NSObject, Selector, Bool, NSObject) -> Void
+        unsafeBitCast(implementation, to: Setter.self)(self, set, false, feature)
+    }
 }

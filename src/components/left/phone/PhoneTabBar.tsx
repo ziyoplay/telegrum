@@ -9,9 +9,11 @@ import { LeftColumnContent, SettingsScreens } from '../../../types';
 
 import buildClassName from '../../../util/buildClassName';
 import { clamp } from '../../../util/math';
+import { Bundles, loadBundle } from '../../../util/moduleLoader';
 import {
   attachTabLens, dragTabLens, releaseTabLens, setTabLensTarget,
 } from '../../../util/phoneTabLens';
+import { onIdle } from '../../../util/schedulers';
 
 import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
@@ -39,16 +41,19 @@ const PhoneTabBar = ({ active, onScrollToTop }: OwnProps) => {
   const lang = useLang();
   const activeIndex = TABS.findIndex(({ content }) => content === active);
   const barRef = useRef<HTMLDivElement>();
-  const tabsRef = useRef<HTMLDivElement>();
+  const markRef = useRef<HTMLDivElement>();
+  const dropRef = useRef<HTMLDivElement>();
   const liftedTabsRef = useRef<HTMLDivElement>();
-  const lensRef = useRef<HTMLDivElement>();
 
   useLayoutEffect(() => attachTabLens({
     bar: barRef.current!,
-    tabs: tabsRef.current!,
+    mark: markRef.current!,
+    drop: dropRef.current!,
     liftedTabs: liftedTabsRef.current!,
-    lens: lensRef.current!,
   }, TABS.length), []);
+
+  // Settings open without a loading screen
+  useEffect(() => onIdle(() => loadBundle(Bundles.Extra)), []);
 
   useLayoutEffect(() => {
     setTabLensTarget(activeIndex);
@@ -101,7 +106,8 @@ const PhoneTabBar = ({ active, onScrollToTop }: OwnProps) => {
       drag = undefined;
       if (e.type === 'pointerup') {
         releaseTabLens(index);
-        handleSelect(TABS[index].content);
+        // Rendering the next screen takes time, so the lens sets off first
+        requestAnimationFrame(() => setTimeout(() => handleSelect(TABS[index].content)));
       } else {
         releaseTabLens(getActiveIndex());
       }
@@ -129,7 +135,7 @@ const PhoneTabBar = ({ active, onScrollToTop }: OwnProps) => {
     return TABS.map(({ content, icon, titleKey }) => (
       <div
         key={content}
-        className={styles.tab}
+        className={buildClassName(styles.tab, content === active && styles.active)}
         role={isLifted ? undefined : 'tab'}
         tabIndex={isLifted ? undefined : 0}
         aria-selected={isLifted ? undefined : content === active}
@@ -146,12 +152,10 @@ const PhoneTabBar = ({ active, onScrollToTop }: OwnProps) => {
   return (
     <div className={styles.root}>
       <div ref={barRef} className={buildClassName(styles.bar, 'no-swipe-back')} role="tablist">
-        <div ref={lensRef} className={styles.lens}>
-          <div className={styles.glass} />
-        </div>
-        <div ref={tabsRef} className={styles.tabs}>{renderTabs()}</div>
-        <div ref={liftedTabsRef} className={buildClassName(styles.tabs, styles.lifted)} aria-hidden>
-          {renderTabs(true)}
+        <div ref={markRef} className={styles.mark} />
+        <div className={styles.tabs}>{renderTabs()}</div>
+        <div ref={dropRef} className={styles.drop} aria-hidden>
+          <div ref={liftedTabsRef} className={buildClassName(styles.tabs, styles.lifted)}>{renderTabs(true)}</div>
         </div>
       </div>
     </div>

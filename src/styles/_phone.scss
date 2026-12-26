@@ -14,6 +14,9 @@ html.phone-ui {
     inset 0 0.1875rem 0.375rem rgba(0, 0, 0, 0.07),
     inset 0 -0.1875rem 0.5rem rgba(0, 0, 0, 0.1),
     inset 0 0 0.875rem rgba(0, 0, 0, 0.05);
+  // The lens itself
+  --phone-drop: #f6f6f8;
+  --phone-drop-light: white;
   // A spring that swings over its end and back
   --phone-jelly: cubic-bezier(0.3, 1.5, 0.5, 1);
 
@@ -28,6 +31,8 @@ html.phone-ui {
       inset 0 0.125rem 0.375rem rgba(255, 255, 255, 0.28),
       inset 0 -0.125rem 0.5rem rgba(255, 255, 255, 0.08),
       inset 0 0 0.75rem rgba(255, 255, 255, 0.1);
+    --phone-drop: #242427;
+    --phone-drop-light: #3a3a3e;
     --phone-separator: rgba(84, 84, 88, 0.55);
     --phone-chevron: rgba(255, 255, 255, 0.28);
   }
@@ -184,6 +189,11 @@ html.phone-ui {
     // Avatars stay under the tab bar
     > .Transition {
       isolation: isolate;
+    }
+
+    // The lists are see-through in some designs, and the new tab has to cover the old one
+    > [class*="Transition-phoneTab"] > .Transition_slide-to {
+      background-color: var(--color-background);
     }
 
     .chat-list:not(.forum-panel-open) {

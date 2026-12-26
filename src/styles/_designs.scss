@@ -548,7 +548,9 @@ html:is(.design-minimal, .design-aurora, .design-neon) body {
       radial-gradient(24rem circle at 100% 45%, rgba(196, 92, 214, 0.45), transparent),
       radial-gradient(26rem circle at 0% 100%, rgba(64, 196, 214, 0.45), transparent);
 
-    .Chat:not(.selected, .has-menu-open) .ListItem-button {
+    .Chat:not(.selected, .has-menu-open) .ListItem-button,
+    .contact-list-item .ListItem-button,
+    [class*="PhoneCalls-module__row"] {
       background-color: color-mix(in srgb, var(--color-background) 50%, transparent);
     }
   }
@@ -556,19 +558,26 @@ html:is(.design-minimal, .design-aurora, .design-neon) body {
   html.design-aurora body #LeftColumn .chat-list {
     background: linear-gradient(var(--color-background), transparent 9rem), var(--design-backdrop);
 
-    .Chat:not(.selected, .has-menu-open) .ListItem-button {
+    .Chat:not(.selected, .has-menu-open) .ListItem-button,
+    .contact-list-item .ListItem-button,
+    [class*="PhoneCalls-module__row"] {
       background-color: color-mix(in srgb, var(--color-background) 50%, transparent);
     }
   }
 
   html:is(.design-cards, .design-neon) body #LeftColumn .chat-list {
-    background: var(--design-backdrop);
+    background: linear-gradient(var(--color-background), transparent 5rem), var(--design-backdrop);
 
-    .Chat::after {
+    :is(.Chat, .contact-list-item, [class*="PhoneCalls-module__row"])::after {
       content: none;
     }
 
-    .Chat .ListItem-button {
+    [class*="PhoneCalls-module__row"] {
+      margin: 0.375rem 0.5rem;
+      border-radius: 1.125rem;
+    }
+
+    :is(.Chat, .contact-list-item) .ListItem-button {
       width: calc(100% - 1rem);
       height: calc(100% - 0.375rem);
       margin: 0.1875rem 0.5rem;
@@ -577,7 +586,11 @@ html:is(.design-minimal, .design-aurora, .design-neon) body {
     }
   }
 
-  html.design-cards body #LeftColumn .chat-list .Chat:not(.selected, .has-menu-open) .ListItem-button {
+  html.design-cards body #LeftColumn .chat-list :is(
+    .Chat:not(.selected, .has-menu-open) .ListItem-button,
+    .contact-list-item .ListItem-button,
+    [class*="PhoneCalls-module__row"]
+  ) {
     background-color: var(--color-background);
   }
 
@@ -585,7 +598,11 @@ html:is(.design-minimal, .design-aurora, .design-neon) body {
     background-color: color-mix(in srgb, var(--color-primary) 5%, var(--color-background-secondary));
   }
 
-  html.design-neon body #LeftColumn .chat-list .Chat .ListItem-button {
+  html.design-neon body #LeftColumn .chat-list :is(
+    .Chat .ListItem-button,
+    .contact-list-item .ListItem-button,
+    [class*="PhoneCalls-module__row"]
+  ) {
     border-radius: 0.875rem !important;
     background-color: var(--design-panel);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent) !important;

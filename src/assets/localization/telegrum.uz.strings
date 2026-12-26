@@ -195,5 +195,7 @@
 "ReleaseNote069Settings" = "Sozlamalar sahifalari endi bir-birining ustiga silliq suriladi.";
 "ReleaseNote070Glass" = "Telefonda panellar, tugmalar va menyular endi iPhone’dagi Telegram kabi tiniq suyuq shishadan.";
 "ReleaseNote070Jelly" = "Telefonda pastki panelni bosib turib barmogʻingizni suring: shisha tomchi unga ergashadi. Tugmalar barmoq ortidan choʻzilib, jeledek qaytadi.";
+"ReleaseNote071Smooth" = "Telefonda pastki shisha panel silliqroq harakatlanadi, boʻlimlar almashganda roʻyxatlar yumshoq siljib chiqadi.";
+"ReleaseNote071Calls" = "Telefonda “Qoʻngʻiroqlar” va “Kontaktlar”, jumladan qoʻngʻiroqlarning tepasi ham, endi tanlangan dizaynga mos.";
 "ReleaseNote067Phone" = "Telefonda Telegrum endi iPhone’dagi Telegram kabi koʻrinadi va ishlaydi: pastda boʻlimlar, qoʻngʻiroqlar ekrani, yangi sozlamalar, chat va roʻyxat ekranlari.";
 "ReleaseNote067Gestures" = "Chatdan chiqish uchun oʻngga suring. Roʻyxatdagi chatni surib, uni oʻqilgan qiling, qadang, ovozini oʻchiring, oʻchiring yoki arxivlang.";

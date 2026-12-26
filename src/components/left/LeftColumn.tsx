@@ -19,7 +19,7 @@ import {
 import { selectSharedSettings } from '../../global/selectors/sharedState';
 import { IS_TOUCH_ENV } from '../../util/browser/windowEnvironment';
 import captureEscKeyListener from '../../util/captureEscKeyListener';
-import { getIsPhoneTab } from '../../util/phoneTabs';
+import { animatePhoneTab, getIsPhoneTab } from '../../util/phoneTabs';
 import { resolveTransitionName } from '../../util/resolveTransitionName';
 import { captureControlledSwipe } from '../../util/swipeController';
 import { isComposerHasSelection } from '../middle/composer/helpers/selection';
@@ -29,6 +29,7 @@ import useAppLayout from '../../hooks/useAppLayout';
 import useEffectWithPrevDeps from '../../hooks/useEffectWithPrevDeps';
 import useKeyboardShortcuts from '../../hooks/useKeyboardShortcuts';
 import useLastCallback from '../../hooks/useLastCallback';
+import useLayoutEffectWithPrevDeps from '../../hooks/useLayoutEffectWithPrevDeps';
 import usePrevious from '../../hooks/usePrevious';
 import { useStateRef } from '../../hooks/useStateRef';
 import useSyncEffect from '../../hooks/useSyncEffect';
@@ -546,9 +547,14 @@ function LeftColumn({
     }
   }, [foldersDispatch, nextFoldersAction]);
 
-  // Tabs of the phone layout switch at once, as in Telegram for iPhone
   const isRootTab = isPhoneUi && getIsPhoneTab(contentKey, settingsScreen);
-  const prevRootTab = usePrevious(isRootTab ? contentKey ?? LeftColumnContent.ChatList : undefined);
+  const rootTab = isRootTab ? contentKey ?? LeftColumnContent.ChatList : undefined;
+  const prevRootTab = usePrevious(rootTab);
+
+  useLayoutEffectWithPrevDeps(([prevTab]) => {
+    if (rootTab === undefined || prevTab === undefined || prevTab === rootTab || shouldSkipHistoryAnimations) return;
+    animatePhoneTab(ref.current!, prevTab, rootTab);
+  }, [rootTab, ref, shouldSkipHistoryAnimations]);
 
   const handleSwipeRight = useLastCallback(() => {
     if (isRootTab) return false;
@@ -642,7 +648,8 @@ function LeftColumn({
             foldersDispatch={foldersDispatch}
             onSearchQuery={handleSearchQuery}
             onReset={handleReset}
-            shouldSkipTransition={shouldSkipHistoryAnimations}
+            // Settings already fade into the whole screen
+            shouldSkipTransition={shouldSkipHistoryAnimations || prevRootTab === LeftColumnContent.Settings}
             isAppUpdateAvailable={isAppUpdateAvailable}
             isForumPanelOpen={isForumPanelOpen}
             onTopicSearch={handleTopicSearch}
@@ -657,8 +664,8 @@ function LeftColumn({
     <>
       <Transition
         ref={ref}
-        name={isRootTab && prevRootTab !== undefined
-          ? 'none' : resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
+        name={isRootTab && prevRootTab !== undefined && !shouldSkipHistoryAnimations
+          ? 'phoneTab' : resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
         renderCount={RENDER_COUNT}
         activeKey={shownContentType}
         shouldCleanup

@@ -32,31 +32,29 @@ export function rubberBand(distance: number, limit: number) {
   return limit * Math.tanh(distance / (limit * 3));
 }
 
-/** The jelly of a moving shape: how it is stretched along and across the movement */
-export function createJelly() {
-  const along = createSpring(1);
-  const across = createSpring(1);
-  let speed = 0;
-  let acceleration = 0;
+/** How a moving shape is stretched along and across the movement */
+export type Jelly = { along: Spring; across: Spring; speed: number; acceleration: number };
 
+export function createJelly(): Jelly {
   return {
-    along,
-    across,
-    step(velocity: number, deltaTime: number) {
-      const weight = 1 - 0.7 ** (deltaTime * 120);
-      const newSpeed = lerp(speed, Math.abs(velocity), weight);
-      acceleration = lerp(acceleration, (newSpeed - speed) / deltaTime, weight);
-      speed = newSpeed;
-
-      const force = clamp(acceleration / FULL_FLEX_ACCELERATION, -1, 1);
-      const { min, max } = FLEX_LIMITS;
-      const grow = 1 + Math.abs(force) * (max - 1);
-      const shrink = 1 - Math.abs(force) * (1 - min);
-      stepSpring(along, force > 0 ? grow : shrink, FLEX_RESPONSE, FLEX_DAMPING, deltaTime);
-      stepSpring(across, force > 0 ? shrink : grow, FLEX_RESPONSE, FLEX_DAMPING, deltaTime);
-    },
-    getIsSettled() {
-      return getIsSettled(along, 1, 0.001) && getIsSettled(across, 1, 0.001);
-    },
+    along: createSpring(1), across: createSpring(1), speed: 0, acceleration: 0,
   };
+}
+
+export function stepJelly(jelly: Jelly, velocity: number, deltaTime: number) {
+  const weight = 1 - 0.7 ** (deltaTime * 120);
+  const speed = lerp(jelly.speed, Math.abs(velocity), weight);
+  jelly.acceleration = lerp(jelly.acceleration, (speed - jelly.speed) / deltaTime, weight);
+  jelly.speed = speed;
+
+  const force = clamp(jelly.acceleration / FULL_FLEX_ACCELERATION, -1, 1);
+  const { min, max } = FLEX_LIMITS;
+  const grow = 1 + Math.abs(force) * (max - 1);
+  const shrink = 1 - Math.abs(force) * (1 - min);
+  stepSpring(jelly.along, force > 0 ? grow : shrink, FLEX_RESPONSE, FLEX_DAMPING, deltaTime);
+  stepSpring(jelly.across, force > 0 ? shrink : grow, FLEX_RESPONSE, FLEX_DAMPING, deltaTime);
+}
+
+export function getIsJellySettled({ along, across }: Jelly) {
+  return getIsSettled(along, 1, 0.001) && getIsSettled(across, 1, 0.001);
 }

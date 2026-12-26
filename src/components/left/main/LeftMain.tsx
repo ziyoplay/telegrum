@@ -14,6 +14,7 @@ import { IS_TOUCH_ENV } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
 import { getChatListSelection, setChatListSelection } from '../../../util/chatListSelection';
 import { getUpdateVersion, installDesktopUpdate } from '../../../util/desktopUpdate';
+import { getIsPhoneTab } from '../../../util/phoneTabs';
 
 import useSelector from '../../../hooks/data/useSelector';
 import useInterval from '../../../hooks/schedulers/useInterval';
@@ -22,6 +23,7 @@ import useDerivedState from '../../../hooks/useDerivedState';
 import useForumPanelRender from '../../../hooks/useForumPanelRender';
 import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
+import usePrevious from '../../../hooks/usePrevious';
 import useShowTransitionDeprecated from '../../../hooks/useShowTransitionDeprecated';
 
 import Button from '../../ui/Button';
@@ -106,6 +108,8 @@ const LeftMain = ({
   } = useShowTransitionDeprecated(isAppUpdateAvailable || Boolean(tauriUpdate || desktopUpdateVersion));
 
   const { isPhoneUi } = useAppLayout();
+  const prevContent = usePrevious(content);
+  const isPhoneTabSwitch = isPhoneUi && getIsPhoneTab(content) && getIsPhoneTab(prevContent);
   const [isMissedCallsOnly, setIsMissedCallsOnly] = useState(false);
   // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps -- a signal has to be listed
   const isSelecting = useDerivedState(() => Boolean(getChatListSelection()), [getChatListSelection]);
@@ -238,7 +242,7 @@ const LeftMain = ({
         onMissedCallsOnlyChange={setIsMissedCallsOnly}
       />
       <Transition
-        name={shouldSkipTransition ? 'none' : 'zoomFade'}
+        name={shouldSkipTransition ? 'none' : isPhoneTabSwitch ? 'phoneTab' : 'zoomFade'}
         renderCount={TRANSITION_RENDER_COUNT}
         activeKey={content}
         shouldCleanup

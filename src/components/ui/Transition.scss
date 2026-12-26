@@ -355,6 +355,20 @@
     }
   }
 
+  // The old tab stays under the new one until it is covered, so the screen does not blink
+  &-phoneTab,
+  &-phoneTabBackwards {
+    > .Transition_slide-from {
+      isolation: isolate;
+    }
+
+    > .Transition_slide-to {
+      z-index: 1;
+      background: var(--slide-background-color);
+      animation: fade-in-opacity 200ms ease-out;
+    }
+  }
+
   &-pushSlide {
     --slide-background-color: var(--color-background);
 

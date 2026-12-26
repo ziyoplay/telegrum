@@ -5509,5 +5509,7 @@
 "ReleaseNote069Settings" = "Pages in Settings slide over each other smoothly.";
 "ReleaseNote070Glass" = "On the phone, bars, buttons and menus are now clear liquid glass, like in Telegram for iPhone.";
 "ReleaseNote070Jelly" = "On the phone, hold the bottom bar and slide your finger: a glass drop follows it. Buttons stretch after the finger and spring back like jelly.";
+"ReleaseNote071Smooth" = "On the phone, the glass bottom bar moves more smoothly, and the lists glide in when you switch tabs.";
+"ReleaseNote071Calls" = "On the phone, Calls and Contacts now match the look of the chosen design, including the top of Calls.";
 "ReleaseNote067Phone" = "On phones, Telegrum now looks and works like Telegram for iPhone: tabs at the bottom, a Calls screen, new settings, chat and list screens.";
 "ReleaseNote067Gestures" = "Swipe right to go back from a chat. Swipe a chat in the list to read, pin, mute, delete or archive it.";
