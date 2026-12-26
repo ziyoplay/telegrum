@@ -20,8 +20,13 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import org.json.JSONException;
 
 @CapacitorPlugin(name = "TelegrumShell")
 public class ShellPlugin extends Plugin {
@@ -150,6 +155,38 @@ public class ShellPlugin extends Plugin {
     public void openDownloads(PluginCall call) {
         showDownloads();
         call.resolve();
+    }
+
+    /** Copies files and folders of the running web build, which lies in the APK or, after an update, in a folder */
+    @PluginMethod
+    public void copyApp(PluginCall call) {
+        String base = getBridge().getServerBasePath();
+        File target = new File(getContext().getFilesDir(), call.getString("folder", ""));
+        try {
+            for (Object entry : call.getArray("entries").toList()) {
+                copy(base + "/" + entry, new File(target, (String) entry), base.startsWith("/"));
+            }
+            call.resolve();
+        } catch (IOException | JSONException e) {
+            call.reject("Cannot copy the app", e);
+        }
+    }
+
+    private void copy(String from, File to, boolean isFile) throws IOException {
+        String[] children = isFile ? new File(from).list() : getContext().getAssets().list(from);
+        // The list of an asset that is a file is empty
+        if (children != null && children.length > 0) {
+            to.mkdirs();
+            for (String child : children) copy(from + "/" + child, new File(to, child), isFile);
+            return;
+        }
+        try (
+            InputStream in = isFile ? new FileInputStream(from) : getContext().getAssets().open(from);
+            OutputStream out = new FileOutputStream(to)
+        ) {
+            byte[] buffer = new byte[65536];
+            for (int length = in.read(buffer); length != -1; length = in.read(buffer)) out.write(buffer, 0, length);
+        }
     }
 
     private void showDownloads() {

@@ -68,6 +68,21 @@ const checks = {
   async 'has a service worker, so videos play while they load'(evaluate) {
     await waitFor(() => evaluate('Boolean(navigator.serviceWorker.controller)'), 'service worker');
   },
+  // The checked build calls itself 0.0.1, so it always finds a newer version
+  async 'updates itself from GitHub and keeps the new version'(evaluate) {
+    const version = await evaluate('window.telegrumMobile.checkUpdate()');
+    assert.ok(version);
+    await evaluate('void window.telegrumMobile.installUpdate()');
+    const isUpdated = `fetch('./build.json').then((response) => response.json()).then((build) => build.version === '${version}')`;
+    await pause(20000);
+    adb('shell', 'am', 'force-stop', APP);
+    adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
+    const evaluateUpdated = await waitFor(connect, 'the web view');
+    // The setting of the updated page is read, not the one of the update that is still waiting
+    assert.equal(await evaluateUpdated('localStorage.getItem("updateTries")'), `${version} 1`);
+    assert.ok(await waitFor(() => evaluateUpdated(isUpdated), 'the new version'));
+    screenshot('updated');
+  },
   async 'saves a file unchanged and finds it again'(evaluate) {
     const result = await evaluate(`new Promise((resolve) => {
       const bytes = new Uint8Array(2500000).map((_, i) => i % 251);

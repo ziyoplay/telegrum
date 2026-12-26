@@ -4010,6 +4010,7 @@ export interface LangPair {
   'DesktopUpdateChecking': undefined;
   'DesktopUpdateNone': undefined;
   'DesktopUpdateCheckFailed': undefined;
+  'MobileUpdateReinstall': undefined;
   'DesktopUpdateFailed': undefined;
   'SettingsHideAds': undefined;
   'SettingsHideAdsInfo': undefined;
@@ -4116,6 +4117,7 @@ export interface LangPair {
   'PhoneRecentCalls': undefined;
   'PhoneDeleteChatsTitle': undefined;
   'PhoneDeleteChatsText': undefined;
+  'ReleaseNote068Update': undefined;
   'ReleaseNote067Phone': undefined;
   'ReleaseNote067Gestures': undefined;
   'ReleaseNote066Priority': undefined;

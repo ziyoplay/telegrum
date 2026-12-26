@@ -42,7 +42,7 @@ const TelegrumVersions = () => {
       >
         {lang('ReleaseNotesTitle')}
       </Button>
-      {window.telegrum && (
+      {(window.telegrum || window.telegrumMobile) && (
         <Button
           isText
           size="smaller"
@@ -61,6 +61,7 @@ const TelegrumVersions = () => {
       <div role="status">
         {!updateVersion && updateStatus === 'current' && lang('DesktopUpdateNone')}
         {!updateVersion && updateStatus === 'failed' && lang('DesktopUpdateCheckFailed')}
+        {!updateVersion && updateStatus === 'reinstall' && lang('MobileUpdateReinstall')}
       </div>
     </div>
   );

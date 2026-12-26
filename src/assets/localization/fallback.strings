@@ -5371,6 +5371,7 @@
 "DesktopUpdateChecking" = "Checking GitHub…";
 "DesktopUpdateNone" = "No newer version is published on GitHub.";
 "DesktopUpdateCheckFailed" = "Couldn't get the update from GitHub. Check your connection and try again.";
+"MobileUpdateReinstall" = "The new version has to be installed from its file once more.";
 "DesktopUpdateFailed" = "The update could not be installed. Try again later.";
 "SettingsHideAds" = "Hide Ads";
 "SettingsHideAdsInfo" = "Telegram lets only Premium accounts turn ads off. This account has no Premium now.";
@@ -5501,5 +5502,6 @@
 "PhoneRecentCalls" = "Recent Calls";
 "PhoneDeleteChatsTitle" = "Delete Chats";
 "PhoneDeleteChatsText" = "The selected chats will be deleted for you, and you will leave the selected groups and channels. This can’t be undone.";
+"ReleaseNote068Update" = "On phones, Telegrum now downloads new versions from GitHub itself. You no longer install every version from a file.";
 "ReleaseNote067Phone" = "On phones, Telegrum now looks and works like Telegram for iPhone: tabs at the bottom, a Calls screen, new settings, chat and list screens.";
 "ReleaseNote067Gestures" = "Swipe right to go back from a chat. Swipe a chat in the list to read, pin, mute, delete or archive it.";

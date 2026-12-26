@@ -5,6 +5,7 @@ import { Share } from '@capacitor/share';
 
 import { getSafeName, parseBarColor, readChunks } from './files.mjs';
 import { installNotifications } from './notifications.mjs';
+import { startUpdates, updates } from './updates.mjs';
 
 const platform = Capacitor.getPlatform();
 const Shell = registerPlugin('TelegrumShell');
@@ -66,8 +67,11 @@ window.telegrumMobile = {
     await Shell.openDownloads();
     return true;
   },
+  ...(platform !== 'web' && updates),
 };
 delete window.telegrumCredentials;
+
+if (platform !== 'web') startUpdates();
 
 // A browser, where this code runs only in tests, has its own notifications
 const notificationsPromise = platform === 'web' ? Promise.resolve(() => undefined) : installNotifications(platform);

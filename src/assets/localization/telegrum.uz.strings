@@ -157,6 +157,7 @@
 "DesktopUpdateChecking" = "GitHub tekshirilmoqda…";
 "DesktopUpdateNone" = "GitHubda hozircha yangiroq versiya yoʻq.";
 "DesktopUpdateCheckFailed" = "GitHubdan yangilanishni olib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.";
+"MobileUpdateReinstall" = "Yangi versiyani bir marta fayldan qayta oʻrnatish kerak.";
 "DesktopUpdateFailed" = "Yangilanishni oʻrnatib boʻlmadi. Keyinroq urinib koʻring.";
 "SettingsHideAds" = "Reklamani yashirish";
 "SettingsHideAdsInfo" = "Telegram reklamani faqat Premium hisoblarga oʻchirishga ruxsat beradi. Bu hisobda hozir Premium yoʻq.";
@@ -187,5 +188,6 @@
 "PhoneRecentCalls" = "Soʻnggi qoʻngʻiroqlar";
 "PhoneDeleteChatsTitle" = "Chatlarni oʻchirish";
 "PhoneDeleteChatsText" = "Tanlangan chatlar sizda oʻchadi, tanlangan guruh va kanallardan chiqasiz. Buni qaytarib boʻlmaydi.";
+"ReleaseNote068Update" = "Telefonda Telegrum endi yangi versiyalarni GitHubdan oʻzi yuklab oladi. Har bir versiyani fayldan oʻrnatish shart emas.";
 "ReleaseNote067Phone" = "Telefonda Telegrum endi iPhone’dagi Telegram kabi koʻrinadi va ishlaydi: pastda boʻlimlar, qoʻngʻiroqlar ekrani, yangi sozlamalar, chat va roʻyxat ekranlari.";
 "ReleaseNote067Gestures" = "Chatdan chiqish uchun oʻngga suring. Roʻyxatdagi chatni surib, uni oʻqilgan qiling, qadang, ovozini oʻchiring, oʻchiring yoki arxivlang.";

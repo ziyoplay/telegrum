@@ -16,7 +16,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The update for installed apps. Its owner puts it in the release `mobile` of telegrum-releases, see mobile/README.md
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+      - run: npm ci
+      - run: npm run build:production
+        env:
+          BASE_URL: http://localhost/
+          APP_NAME: Telegrum
+          APP_TITLE: Telegrum
+          TELEGRAM_API_ID: '0'
+          TELEGRAM_API_HASH: runtime
+      - working-directory: mobile
+        run: npm ci && npm test && node prepare.mjs --without-credentials && node makeUpdate.mjs "$RUNNER_TEMP/update"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: update
+          path: ${{ runner.temp }}/update
+          compression-level: 0
+      - name: Wait until it is published
+        # The simulator checks a real update, and waiting here is ten times cheaper than on the Mac
+        timeout-minutes: 40
+        run: |
+          VERSION=$(node -p "require('./desktop/package.json').version")
+          until curl -fsL https://github.com/ziyoplay/telegrum-releases/releases/download/mobile/mobile.json | grep -F "\"$VERSION\""; do sleep 20; done
+
   ios:
+    needs: update
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -68,6 +104,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO build | tail -5
           APP="$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/App.app"
           # Not a real key: enough to connect to Telegram and to show the sign-in page
+          # An old version, so the app updates itself from GitHub and opens the published one
+          sed -i '' "s/\"$(node -p "require('../../../desktop/package.json').version")\"/\"0.0.1\"/" "$APP/public/telegrum-mobile.js"
           # The page prints where it lies on the screen, then opens the keyboard and prints that again
           cat > "$APP/public/credentials.js" <<'JS'
           window.telegrumCredentials = { apiId: 1, apiHash: '00000000000000000000000000000000' };
@@ -104,6 +142,24 @@ jobs:
             }
           }, 70000);
           JS
+          cat >> "$APP/public/credentials.js" <<'JS'
+          const log = async (step) => {
+            const build = await (await fetch('./build.json')).json();
+            const { path } = await Capacitor.Plugins.WebView.getServerBasePath();
+            console.log(`UPDATE ${step} build=${build.version} folder=${path.split('/').slice(-2).join('/')} `
+              + `tries=${localStorage.getItem('updateTries')} ready=${localStorage.getItem('updateReady')}`);
+          };
+          setTimeout(() => log('start'), 3000);
+          setTimeout(() => {
+            if (sessionStorage.getItem('updated') || localStorage.getItem('updateReady')) return;
+            const started = Date.now();
+            window.telegrumMobile.checkUpdate().then(async (version) => {
+              await log(`downloaded ${version} in ${Date.now() - started} ms`);
+              sessionStorage.setItem('updated', '1');
+              await window.telegrumMobile.installUpdate();
+            }).catch((err) => console.log(`UPDATE failed ${err.message}`));
+          }, 85000);
+          JS
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           DEVICE=$(xcrun simctl list devices available -j | node -e "
             const { devices } = JSON.parse(require('fs').readFileSync(0));
@@ -112,7 +168,12 @@ jobs:
           xcrun simctl install "$DEVICE" "$APP"
           xcrun simctl launch --console-pty "$DEVICE" uz.telegrum.mobile > "$RUNNER_TEMP/console.txt" 2>&1 &
           for step in start keyboard end; do sleep 23; xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screen-$step.png"; done
+          sleep 90
+          # The kept version must open again after a full stop
+          xcrun simctl terminate "$DEVICE" uz.telegrum.mobile
+          xcrun simctl launch --console-pty "$DEVICE" uz.telegrum.mobile > "$RUNNER_TEMP/console-2.txt" 2>&1 &
           sleep 25
+          xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/screen-updated.png"
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -120,4 +181,4 @@ jobs:
           name: simulator
           path: |
             ${{ runner.temp }}/screen-*.png
-            ${{ runner.temp }}/console.txt
+            ${{ runner.temp }}/console*.txt

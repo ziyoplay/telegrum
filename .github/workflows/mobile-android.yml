@@ -52,6 +52,8 @@ jobs:
           node prepare.mjs --without-credentials
           # Not a real key: enough to connect to Telegram and to show the sign-in page
           echo "window.telegrumCredentials = { apiId: 1, apiHash: '00000000000000000000000000000000' };" > www/credentials.js
+          # An old version, so the app has something to update to
+          sed -i "s/\"$(node -p "require('../desktop/package.json').version")\"/\"0.0.1\"/" www/telegrum-mobile.js
           npx cap sync android
           cd android && ./gradlew assembleDebug --console=plain -q
       - name: Start an emulator

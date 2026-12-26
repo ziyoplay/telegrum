@@ -112,7 +112,9 @@ interface TelegrumDownloadSettings {
 }
 
 // The apps for Android and iPhone, see `mobile/`
-interface TelegrumMobileBridge extends Pick<TelegrumBridge, 'openFile' | 'showInFolder' | 'onDownloadDone'> {
+interface TelegrumMobileBridge extends Pick<TelegrumBridge,
+  'openFile' | 'showInFolder' | 'onDownloadDone' | 'checkUpdate' | 'installUpdate' | 'onUpdateProgress'
+> {
   apiId?: number;
   apiHash?: string;
   platform: 'android' | 'ios';
