@@ -548,7 +548,7 @@ function LeftColumn({
 
   // Tabs of the phone layout switch at once, as in Telegram for iPhone
   const isRootTab = isPhoneUi && getIsPhoneTab(contentKey, settingsScreen);
-  const wasRootTab = usePrevious(isRootTab);
+  const prevRootTab = usePrevious(isRootTab ? contentKey ?? LeftColumnContent.ChatList : undefined);
 
   const handleSwipeRight = useLastCallback(() => {
     if (isRootTab) return false;
@@ -657,7 +657,7 @@ function LeftColumn({
     <>
       <Transition
         ref={ref}
-        name={isRootTab && wasRootTab
+        name={isRootTab && prevRootTab !== undefined
           ? 'none' : resolveTransitionName('layers', animationLevel, shouldSkipHistoryAnimations)}
         renderCount={RENDER_COUNT}
         activeKey={shownContentType}

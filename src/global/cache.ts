@@ -40,6 +40,7 @@ import { buildColor, serializeColor } from '../lib/color';
 import { toRawAddress } from '../lib/ton/address';
 import { areDeepEqual } from '../util/areDeepEqual';
 import { MAIN_IDB_STORE } from '../util/browser/idb';
+import { IS_MOBILE } from '../util/browser/windowEnvironment';
 import { isUserId } from '../util/entities/ids';
 import { getOrderedIds } from '../util/folderManager';
 import {
@@ -102,6 +103,7 @@ const SHARED_STATE_HEX_PATTERN_COLORS_CACHE_VERSION = 5;
 const SHARED_STATE_MED_GLASS_EFFECT_CACHE_VERSION = 7;
 const SHARED_STATE_DOCKED_LAYOUT_CACHE_VERSION = 8;
 const SHARED_STATE_LIVE_VOICE_TEXT_CACHE_VERSION = 9;
+const SHARED_STATE_PHONE_GLASS_CACHE_VERSION = 10;
 const updateCacheThrottled = throttle(() => onFullyIdle(() => updateCache()), UPDATE_THROTTLE, false);
 const updateCacheForced = () => updateCache(true);
 
@@ -404,6 +406,14 @@ export function migrateSharedCache(
     migrated = {
       ...migrated,
       settings: { ...migrated.settings, isLiveVoiceTextDisabled: true },
+    };
+  }
+
+  if (IS_MOBILE && cacheVersion < SHARED_STATE_PHONE_GLASS_CACHE_VERSION
+    && areDeepEqual(migrated.settings.performance, { ...INITIAL_PERFORMANCE_STATE_MED, glassEffect: false })) {
+    migrated = {
+      ...migrated,
+      settings: { ...migrated.settings, performance: INITIAL_PERFORMANCE_STATE_MED },
     };
   }
 

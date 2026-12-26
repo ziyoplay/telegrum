@@ -46,6 +46,7 @@ import { startCacheCleanup } from '../../util/cacheApi';
 import { waitForTransitionEnd } from '../../util/cssAnimationEndListeners';
 import { processDeepLink } from '../../util/deeplink';
 import { Bundles, loadBundle } from '../../util/moduleLoader';
+import { capturePhoneGlassPress } from '../../util/phoneGlassPress';
 import { capturePhoneSwipeBack } from '../../util/phoneSwipeBack';
 import { parseInitialLocationHash, parseLocationHash } from '../../util/routing';
 import { reconcileCanceledStoryUploads } from '../../util/storyUploadQueue';
@@ -534,6 +535,8 @@ const Main = ({
       addExtraClass(container, 'Transition_slide-active');
     }
   }, []);
+
+  useEffect(() => (isPhoneUi ? capturePhoneGlassPress() : undefined), [isPhoneUi]);
 
   useEffect(() => {
     if (!isPhoneUi) return undefined;

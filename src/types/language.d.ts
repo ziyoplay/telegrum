@@ -4137,6 +4137,8 @@ export interface LangPair {
   'ReleaseNote068Update': undefined;
   'ReleaseNote069Designs': undefined;
   'ReleaseNote069Settings': undefined;
+  'ReleaseNote070Glass': undefined;
+  'ReleaseNote070Jelly': undefined;
   'ReleaseNote067Phone': undefined;
   'ReleaseNote067Gestures': undefined;
 }

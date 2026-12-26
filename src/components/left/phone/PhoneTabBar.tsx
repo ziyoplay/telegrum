@@ -1,5 +1,5 @@
 import {
-  memo, useEffect, useState,
+  memo, useEffect, useLayoutEffect, useRef,
 } from '../../../lib/teact/teact';
 import { getActions } from '../../../global';
 
@@ -8,6 +8,10 @@ import type { RegularLangKey } from '../../../types/language';
 import { LeftColumnContent, SettingsScreens } from '../../../types';
 
 import buildClassName from '../../../util/buildClassName';
+import { clamp } from '../../../util/math';
+import {
+  attachTabLens, dragTabLens, releaseTabLens, setTabLensTarget,
+} from '../../../util/phoneTabLens';
 
 import useLang from '../../../hooks/useLang';
 import useLastCallback from '../../../hooks/useLastCallback';
@@ -29,20 +33,28 @@ const TABS: { content: LeftColumnContent; icon: IconName; titleKey: RegularLangK
   { content: LeftColumnContent.Settings, icon: 'settings-filled', titleKey: 'Settings' },
 ];
 
-// Every tab screen has a bar of its own, so the highlight starts from where the last bar left it
-let lastIndex = 2;
-
 const PhoneTabBar = ({ active, onScrollToTop }: OwnProps) => {
   const { openLeftColumnContent, openSettingsScreen } = getActions();
 
   const lang = useLang();
   const activeIndex = TABS.findIndex(({ content }) => content === active);
-  const [highlightedIndex, setHighlightedIndex] = useState(lastIndex);
+  const barRef = useRef<HTMLDivElement>();
+  const tabsRef = useRef<HTMLDivElement>();
+  const liftedTabsRef = useRef<HTMLDivElement>();
+  const lensRef = useRef<HTMLDivElement>();
 
-  useEffect(() => {
-    lastIndex = activeIndex;
-    setHighlightedIndex(activeIndex);
+  useLayoutEffect(() => attachTabLens({
+    bar: barRef.current!,
+    tabs: tabsRef.current!,
+    liftedTabs: liftedTabsRef.current!,
+    lens: lensRef.current!,
+  }, TABS.length), []);
+
+  useLayoutEffect(() => {
+    setTabLensTarget(activeIndex);
   }, [activeIndex]);
+
+  const getActiveIndex = useLastCallback(() => activeIndex);
 
   const handleSelect = useLastCallback((content: LeftColumnContent) => {
     if (content === active) {
@@ -57,29 +69,90 @@ const PhoneTabBar = ({ active, onScrollToTop }: OwnProps) => {
     }
   });
 
+  useEffect(() => {
+    const bar = barRef.current!;
+    let drag: { pointerId: number; startX: number; startIndex: number; tabWidth: number } | undefined;
+
+    function getOffset(e: PointerEvent) {
+      return drag!.startIndex + (e.clientX - drag!.startX) / drag!.tabWidth;
+    }
+
+    function handleDown(e: PointerEvent) {
+      if (drag || !e.isPrimary) return;
+
+      const { left, width } = bar.getBoundingClientRect();
+      const tabWidth = width / TABS.length;
+      const startIndex = clamp(Math.floor((e.clientX - left) / tabWidth), 0, TABS.length - 1);
+      drag = {
+        pointerId: e.pointerId, startX: e.clientX, startIndex, tabWidth,
+      };
+      bar.setPointerCapture(e.pointerId);
+      dragTabLens(startIndex);
+    }
+
+    function handleMove(e: PointerEvent) {
+      if (e.pointerId === drag?.pointerId) dragTabLens(getOffset(e));
+    }
+
+    function handleEnd(e: PointerEvent) {
+      if (e.pointerId !== drag?.pointerId) return;
+
+      const index = clamp(Math.round(getOffset(e)), 0, TABS.length - 1);
+      drag = undefined;
+      if (e.type === 'pointerup') {
+        releaseTabLens(index);
+        handleSelect(TABS[index].content);
+      } else {
+        releaseTabLens(getActiveIndex());
+      }
+    }
+
+    bar.addEventListener('pointerdown', handleDown);
+    bar.addEventListener('pointermove', handleMove);
+    bar.addEventListener('pointerup', handleEnd);
+    bar.addEventListener('pointercancel', handleEnd);
+
+    return () => {
+      bar.removeEventListener('pointerdown', handleDown);
+      bar.removeEventListener('pointermove', handleMove);
+      bar.removeEventListener('pointerup', handleEnd);
+      bar.removeEventListener('pointercancel', handleEnd);
+    };
+  }, []);
+
+  // Fingers are handled above, so only a click of a keyboard or a screen reader is left
+  const handleClick = useLastCallback((e: React.MouseEvent, content: LeftColumnContent) => {
+    if (!e.detail) handleSelect(content);
+  });
+
+  function renderTabs(isLifted?: boolean) {
+    return TABS.map(({ content, icon, titleKey }) => (
+      <div
+        key={content}
+        className={styles.tab}
+        role={isLifted ? undefined : 'tab'}
+        tabIndex={isLifted ? undefined : 0}
+        aria-selected={isLifted ? undefined : content === active}
+        data-testid={isLifted ? undefined : `phone-tab-${titleKey}`}
+        onClick={isLifted ? undefined : (e) => handleClick(e, content)}
+      >
+        <Icon name={icon} className={styles.icon} />
+        <span className={styles.title}>{lang(titleKey)}</span>
+        {content === LeftColumnContent.ChatList && <UnreadCounter />}
+      </div>
+    ));
+  }
+
   return (
     <div className={styles.root}>
-      <div
-        className={styles.bar}
-        role="tablist"
-        style={`--tab-index: ${highlightedIndex}; --tab-count: ${TABS.length}`}
-      >
-        <div className={styles.highlight} />
-        {TABS.map(({ content, icon, titleKey }) => (
-          <div
-            key={content}
-            className={buildClassName(styles.tab, content === active && styles.active)}
-            role="tab"
-            tabIndex={0}
-            aria-selected={content === active}
-            data-testid={`phone-tab-${titleKey}`}
-            onClick={() => handleSelect(content)}
-          >
-            <Icon name={icon} className={styles.icon} />
-            <span className={styles.title}>{lang(titleKey)}</span>
-            {content === LeftColumnContent.ChatList && <UnreadCounter />}
-          </div>
-        ))}
+      <div ref={barRef} className={buildClassName(styles.bar, 'no-swipe-back')} role="tablist">
+        <div ref={lensRef} className={styles.lens}>
+          <div className={styles.glass} />
+        </div>
+        <div ref={tabsRef} className={styles.tabs}>{renderTabs()}</div>
+        <div ref={liftedTabsRef} className={buildClassName(styles.tabs, styles.lifted)} aria-hidden>
+          {renderTabs(true)}
+        </div>
       </div>
     </div>
   );

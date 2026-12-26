@@ -21,37 +21,103 @@
 
 .bar {
   --color-background: var(--phone-surface);
-  --tab-width: calc((100% - 0.5rem) / var(--tab-count));
 
   pointer-events: auto;
+  touch-action: none;
 
   position: relative;
 
-  display: flex;
-
   height: 4rem;
-  padding: 0.25rem;
   border-radius: 2rem;
 
   @include mixins.glass-surface;
+
+  -webkit-tap-highlight-color: transparent;
 }
 
-.highlight {
+// `phoneTabLens` sets the size and the place of the lens and cuts the tabs along its edge
+.lens {
+  pointer-events: none;
+
   position: absolute;
-  top: 0.25rem;
-  bottom: 0.25rem;
-  left: 0.25rem;
-  transform: translateX(calc(var(--tab-index) * 100%));
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
 
-  width: var(--tab-width);
-  border-radius: 1.75rem;
+  border-radius: 2.25rem;
 
-  background-color: var(--color-interactive-element-hover);
+  // At rest it is only a mark under the open tab
+  &::before {
+    content: "";
 
-  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+    position: absolute;
+    inset: 0;
 
-  :global(body.no-page-transitions) & {
-    transition: none;
+    border-radius: inherit;
+
+    opacity: calc(1 - var(--lift, 0));
+    background-color: var(--color-interactive-element-hover);
+  }
+}
+
+.glass {
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+
+  opacity: var(--lift, 0);
+  background-color: color-mix(in srgb, var(--phone-surface) 6%, transparent);
+  box-shadow: var(--phone-lens-shadow);
+
+  @include mixins.with-glass {
+    backdrop-filter: blur(0.125rem) saturate(160%);
+  }
+
+  @include mixins.without-glass {
+    background-color: var(--color-background);
+  }
+
+  // The rim breaks the light into colors, as thick glass does
+  &::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    padding: 0.125rem;
+    border-radius: inherit;
+
+    background:
+      conic-gradient(
+        from 300deg,
+        rgba(255, 255, 255, 0.95),
+        rgba(120, 220, 255, 0.5) 12%,
+        rgba(255, 255, 255, 0.1) 25%,
+        rgba(255, 170, 220, 0.45) 40%,
+        rgba(255, 255, 255, 0.85) 52%,
+        rgba(255, 220, 150, 0.45) 63%,
+        rgba(255, 255, 255, 0.1) 78%,
+        rgba(255, 255, 255, 0.95)
+      );
+
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+}
+
+.tabs {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 0.25rem;
+}
+
+.lifted {
+  pointer-events: none;
+  color: var(--color-primary);
+
+  .tab {
+    color: inherit;
   }
 }
 
@@ -71,14 +137,6 @@
 
   color: var(--color-text);
 
-  transition: color 0.2s, transform 0.2s;
-
-  -webkit-tap-highlight-color: transparent;
-
-  &:active {
-    transform: scale(0.94);
-  }
-
   :global(.unread-count) {
     position: absolute;
     top: 0.125rem;
@@ -96,10 +154,6 @@
 
     background-color: #ff3b30;
   }
-}
-
-.active {
-  color: var(--color-primary);
 }
 
 .icon {

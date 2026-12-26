@@ -193,5 +193,7 @@
 "ReleaseNote068Update" = "Telefonda Telegrum endi yangi versiyalarni GitHubdan oʻzi yuklab oladi. Har bir versiyani fayldan oʻrnatish shart emas.";
 "ReleaseNote069Designs" = "Sozlamalar > Umumiy boʻlimida ikkita yangi dizayn bor: Shafaq va Neon. Shisha tiniqroq va yorqinroq boʻldi, Desktop, Kartalar va Minimal ham yangilandi.";
 "ReleaseNote069Settings" = "Sozlamalar sahifalari endi bir-birining ustiga silliq suriladi.";
+"ReleaseNote070Glass" = "Telefonda panellar, tugmalar va menyular endi iPhone’dagi Telegram kabi tiniq suyuq shishadan.";
+"ReleaseNote070Jelly" = "Telefonda pastki panelni bosib turib barmogʻingizni suring: shisha tomchi unga ergashadi. Tugmalar barmoq ortidan choʻzilib, jeledek qaytadi.";
 "ReleaseNote067Phone" = "Telefonda Telegrum endi iPhone’dagi Telegram kabi koʻrinadi va ishlaydi: pastda boʻlimlar, qoʻngʻiroqlar ekrani, yangi sozlamalar, chat va roʻyxat ekranlari.";
 "ReleaseNote067Gestures" = "Chatdan chiqish uchun oʻngga suring. Roʻyxatdagi chatni surib, uni oʻqilgan qiling, qadang, ovozini oʻchiring, oʻchiring yoki arxivlang.";

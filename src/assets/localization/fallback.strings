@@ -5507,5 +5507,7 @@
 "ReleaseNote068Update" = "On phones, Telegrum now downloads new versions from GitHub itself. You no longer install every version from a file.";
 "ReleaseNote069Designs" = "Two new app designs, Aurora and Neon, in Settings > General. Glass is more transparent and brighter, and Desktop, Cards and Minimal are redrawn.";
 "ReleaseNote069Settings" = "Pages in Settings slide over each other smoothly.";
+"ReleaseNote070Glass" = "On the phone, bars, buttons and menus are now clear liquid glass, like in Telegram for iPhone.";
+"ReleaseNote070Jelly" = "On the phone, hold the bottom bar and slide your finger: a glass drop follows it. Buttons stretch after the finger and spring back like jelly.";
 "ReleaseNote067Phone" = "On phones, Telegrum now looks and works like Telegram for iPhone: tabs at the bottom, a Calls screen, new settings, chat and list screens.";
 "ReleaseNote067Gestures" = "Swipe right to go back from a chat. Swipe a chat in the list to read, pin, mute, delete or archive it.";

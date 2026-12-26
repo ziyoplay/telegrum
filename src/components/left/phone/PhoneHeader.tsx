@@ -46,7 +46,13 @@ const PhoneHeader = ({
     <div className={buildClassName(styles.root, isHidden && styles.hidden)} data-testid="phone-header">
       <div className={styles.side}>
         {isChatList && (
-          <Button isText noForcedUpperCase className={styles.capsule} onClick={handleEditClick} testId="phone-edit">
+          <Button
+            isText
+            noForcedUpperCase
+            className={buildClassName(styles.capsule, 'phone-glass-press')}
+            onClick={handleEditClick}
+            testId="phone-edit"
+          >
             {lang(isSelecting ? 'Done' : 'Edit')}
           </Button>
         )}
@@ -78,7 +84,7 @@ const PhoneHeader = ({
         {content === LeftColumnContent.Contacts && (
           <Button
             round
-            className={styles.round}
+            className={buildClassName(styles.round, 'phone-glass-press')}
             color="translucent"
             iconName="add"
             ariaLabel={lang('CreateNewContact')}

@@ -6,6 +6,7 @@ import type { RegularLangKey } from '../../../types/language';
 
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { VTT_DESIGN } from '../../../util/animations/viewTransitionTypes';
+import { IS_MOBILE } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
 import { DEFAULT_DESIGN, DESIGNS, waitForDesign } from '../../../util/designs';
 
@@ -50,8 +51,8 @@ const DesignPicker = ({ design, performance }: StateProps) => {
     startViewTransition(VTT_DESIGN, () => {
       setSharedSettingOption({
         design: newDesign,
-        // The glass belongs to the look of the first version, the others are drawn for opaque surfaces
-        performance: { ...performance, glassEffect: newDesign === 'classic' },
+        // On computers only the glass design is drawn for it, on phones the system looks so
+        performance: { ...performance, glassEffect: newDesign === 'classic' || IS_MOBILE },
         wasAnimationLevelSetManually: true,
       }, { forceOnHeavyAnimation: true });
       return waitForDesign(newDesign);
