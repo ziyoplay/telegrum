@@ -181,6 +181,25 @@ html.phone-ui {
     }
   }
 
+  // The avatars of new stories stand before the title, the lower ones reach out of the box to its start
+  #StoryToggler {
+    position: relative;
+    inset: auto;
+    transform: none;
+
+    order: -1;
+
+    margin-inline-end: 0.5rem;
+
+    &:has(> :nth-child(2)) {
+      margin-inline-start: 1.0625rem;
+    }
+
+    &:has(> :nth-child(3)) {
+      margin-inline-start: 2.125rem;
+    }
+  }
+
   #LeftColumn-main {
     --color-background: var(--phone-list-background);
 

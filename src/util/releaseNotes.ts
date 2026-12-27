@@ -15,6 +15,7 @@ const DEFAULT_SEEN_VERSION = '0.6.1';
 
 /** What changed for the user, newest first. Every release adds its entry here */
 export const RELEASE_NOTES: ReleaseNotes[] = [
+  { version: '0.7.3', icon: 'phone', textKeys: ['ReleaseNote073Swipe', 'ReleaseNote073Stories'] },
   { version: '0.7.2', icon: 'animations', textKeys: ['ReleaseNote072Switch', 'ReleaseNote072Resize'] },
   { version: '0.7.1', icon: 'phone', textKeys: ['ReleaseNote071Smooth', 'ReleaseNote071Calls'] },
   { version: '0.7.0', icon: 'phone', textKeys: ['ReleaseNote070Glass', 'ReleaseNote070Jelly'] },

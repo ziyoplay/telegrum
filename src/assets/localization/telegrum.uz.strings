@@ -199,5 +199,7 @@
 "ReleaseNote071Calls" = "Telefonda “Qoʻngʻiroqlar” va “Kontaktlar”, jumladan qoʻngʻiroqlarning tepasi ham, endi tanlangan dizaynga mos.";
 "ReleaseNote072Switch" = "Kompyuterda boshqa chatga oʻtganda eski chat yumshoq siljib ketadi, yangisi oʻrniga kirib keladi.";
 "ReleaseNote072Resize" = "Kompyuterda chatlar panelining chekkasi sichqonchaga silliq ergashadi va qotmaydi. Ikki marta bosilsa, odatiy kengligiga qaytadi.";
+"ReleaseNote073Swipe" = "Telefonda chat ostidagi tugmalar yangilandi: chatni orqaga tortsangiz yopiladi, yana tortsangiz boshqa tomoni ochiladi.";
+"ReleaseNote073Stories" = "Telefonda hikoya avatarlari yana tepada, “Chatlar” sarlavhasi yonida.";
 "ReleaseNote067Phone" = "Telefonda Telegrum endi iPhone’dagi Telegram kabi koʻrinadi va ishlaydi: pastda boʻlimlar, qoʻngʻiroqlar ekrani, yangi sozlamalar, chat va roʻyxat ekranlari.";
 "ReleaseNote067Gestures" = "Chatdan chiqish uchun oʻngga suring. Roʻyxatdagi chatni surib, uni oʻqilgan qiling, qadang, ovozini oʻchiring, oʻchiring yoki arxivlang.";

@@ -305,7 +305,8 @@ const LeftMainHeader = ({
         >
           {content === LeftColumnContent.ChatList && (
             <>
-              <StoryToggler canShow={withStoryToggler} />
+              {/* The text of the status needs the place */}
+              {connectionStatusPosition === 'none' && <StoryToggler canShow={withStoryToggler} />}
               {statusAndLock}
             </>
           )}
