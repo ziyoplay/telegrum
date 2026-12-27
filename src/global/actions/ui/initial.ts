@@ -9,6 +9,7 @@ import {
   IS_ANDROID, IS_IOS, IS_LINUX,
   IS_MAC_OS, IS_SAFARI, IS_TOUCH_ENV, IS_WINDOWS, setScrollbarWidthProperty,
 } from '../../../util/browser/windowEnvironment';
+import { applyDesign } from '../../../util/designs';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
 import generateUniqueId from '../../../util/generateUniqueId';
 import { setTimeFormat } from '../../../util/localization';
@@ -208,7 +209,7 @@ addCallback((global: GlobalState) => {
   }, tabState.id);
 
   const {
-    messageTextSize, shouldUseSystemTheme, timeFormat, themes,
+    messageTextSize, shouldUseSystemTheme, timeFormat, themes, design,
   } = selectSharedSettings(global);
 
   const globalTheme = selectTheme(global);
@@ -229,6 +230,7 @@ addCallback((global: GlobalState) => {
     document.body.classList.add('initial');
     document.body.classList.add(IS_TOUCH_ENV ? 'is-touch-env' : 'is-pointer-env');
     applyPerformanceSettings(performanceType);
+    applyDesign(design);
 
     if (IS_IOS) {
       document.body.classList.add('is-ios');

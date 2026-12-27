@@ -16,6 +16,7 @@ import captureEscKeyListener from '../../../util/captureEscKeyListener';
 import { captureEvents, SwipeDirection } from '../../../util/captureEvents';
 import { resolveTransitionName } from '../../../util/resolveTransitionName';
 
+import useAppLayout from '../../../hooks/useAppLayout';
 import useFolderTabs from '../../../hooks/useFolderTabs';
 import useHistoryBack from '../../../hooks/useHistoryBack';
 import { useIntersectionObserver } from '../../../hooks/useIntersectionObserver';
@@ -54,6 +55,8 @@ type StateProps = {
 };
 
 const FIRST_FOLDER_INDEX = 0;
+// How far from the edge of the screen a swipe on a phone switches folders, as in Telegram for iPhone
+const FOLDER_SWIPE_EDGE_SHARE = 1 / 6;
 
 const ChatFolders = ({
   foldersDispatch,
@@ -79,6 +82,7 @@ const ChatFolders = ({
   const transitionRef = useRef<HTMLDivElement>();
 
   const lang = useLang();
+  const { isPhoneUi } = useAppLayout();
 
   const { isAtBeginning, handleScroll, updateScrollState } = useScrolledState();
 
@@ -155,7 +159,14 @@ const ChatFolders = ({
 
     return captureEvents(transitionRef.current!, {
       selectorToPreventScroll: '.chat-list',
-      onSwipe: (e, direction) => {
+      onSwipe: (e, direction, { dragOffsetX }) => {
+        // On phones a swipe elsewhere shows the actions of a chat
+        if (isPhoneUi) {
+          const startX = (e as TouchEvent).touches ? (e as unknown as { pageX: number }).pageX - dragOffsetX : 0;
+          const edge = window.innerWidth * FOLDER_SWIPE_EDGE_SHARE;
+          if (startX > edge && startX < window.innerWidth - edge) return false;
+        }
+
         if (direction === SwipeDirection.Left) {
           setActiveChatFolder(
             { activeChatFolder: Math.min(activeChatFolder + 1, folderTabs.length - 1) },
@@ -170,7 +181,7 @@ const ChatFolders = ({
         return false;
       },
     });
-  }, [activeChatFolder, folderTabs, isForumPanelOpen, setActiveChatFolder]);
+  }, [activeChatFolder, folderTabs, isForumPanelOpen, isPhoneUi, setActiveChatFolder]);
 
   const isNotInFirstFolderRef = useRef();
   isNotInFirstFolderRef.current = !isInFirstFolder;

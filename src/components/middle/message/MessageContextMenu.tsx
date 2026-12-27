@@ -148,6 +148,7 @@ type OwnProps = {
   onShowSeenBy?: NoneToVoidFunction;
   onShowReactors?: NoneToVoidFunction;
   onTranslate?: NoneToVoidFunction;
+  onAiTools?: NoneToVoidFunction;
   onTranslateWithTone?: (tone: TranslationTone) => void;
   onShowOriginal?: NoneToVoidFunction;
   onSelectLanguage?: NoneToVoidFunction;
@@ -261,6 +262,7 @@ const MessageContextMenu = ({
   onCopyMessages,
   onReactionPickerOpen,
   onTranslate,
+  onAiTools,
   onTranslateWithTone,
   onShowOriginal,
   onSelectLanguage,
@@ -528,6 +530,9 @@ const MessageContextMenu = ({
         )}
         {canTranslate && (
           <MenuItem icon="language" onClick={() => onTranslate?.()}>{lang('AiMessageEditorTranslate')}</MenuItem>
+        )}
+        {onAiTools && (
+          <MenuItem icon="ai" onClick={onAiTools}>{lang('TelegrumAiTools')}</MenuItem>
         )}
         {canShowOriginal && (
           <MenuItem icon="language" onClick={onShowOriginal}>

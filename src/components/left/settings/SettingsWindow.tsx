@@ -9,7 +9,7 @@ import Portal from '../../ui/Portal';
 
 import styles from './SettingsWindow.module.scss';
 
-const CLOSE_DURATION = 150;
+const CLOSE_DURATION = 200;
 
 type OwnProps = {
   isOpen: boolean;

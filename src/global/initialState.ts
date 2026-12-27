@@ -16,7 +16,7 @@ import {
   MACOS_DEFAULT_MESSAGE_TEXT_SIZE_PX,
   NOTIFICATION_MAX_VOLUME,
 } from '../config';
-import { IS_IOS, IS_MAC_OS } from '../util/browser/windowEnvironment';
+import { IS_IOS, IS_MAC_OS, IS_MOBILE } from '../util/browser/windowEnvironment';
 import { getDefaultPatternColor } from '../util/wallpaper';
 import { DEFAULT_APP_CONFIG } from '../limits';
 import { INITIAL_BROWSER_STATE } from './helpers/browser';
@@ -46,7 +46,8 @@ export const INITIAL_PERFORMANCE_STATE_MED: PerformanceType = {
   autoplayVideos: true,
   contextMenuAnimations: true,
   contextMenuBlur: true,
-  glassEffect: false,
+  // On computers the glass was slow, and on phones it is the look of the system
+  glassEffect: IS_MOBILE,
   loopAnimatedStickers: true,
   mediaViewerAnimations: true,
   messageComposerAnimations: true,
@@ -78,7 +79,7 @@ export const INITIAL_PERFORMANCE_STATE_MIN: PerformanceType = {
   textStreaming: false,
 };
 
-export const SHARED_STATE_CACHE_VERSION = 8;
+export const SHARED_STATE_CACHE_VERSION = 10;
 
 const PREFERS_REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -116,6 +117,8 @@ export const INITIAL_SHARED_STATE: SharedState = {
     shouldAllowHttpTransport: true,
     shouldWarnAboutFiles: true,
     shouldKeepLockScreenBackground: true,
+    // Local speech recognition while recording is too heavy for most computers, so it is turned on in Settings
+    isLiveVoiceTextDisabled: true,
   },
   isInitial: true,
 };

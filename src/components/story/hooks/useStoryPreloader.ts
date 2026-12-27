@@ -120,6 +120,8 @@ function preloadProgressive(url: string) {
   video.preload = 'auto';
   video.src = url;
   video.muted = true;
+  // Without it iOS plays the hidden video over the whole screen
+  video.playsInline = true;
   video.autoplay = true;
   video.disableRemotePlayback = true;
   video.style.display = 'none';

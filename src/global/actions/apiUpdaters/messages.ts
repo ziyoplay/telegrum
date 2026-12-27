@@ -24,6 +24,10 @@ import { buildSearchResultKey } from '../../../util/keys/searchResultKey';
 import { notifyAboutMessage } from '../../../util/notifications';
 import { onTickEnd } from '../../../util/schedulers';
 import { getServerTime } from '../../../util/serverTime';
+import { clearPendingChecklistChanges, getPendingChecklistChanges } from '../../../util/telegrumChecklist';
+import {
+  buildChecklistChangesText, diffChecklists, parseChecklistChanges, parseChecklistText,
+} from '../../../util/telegrumChecklist/format';
 import { callApi } from '../../../api/gramjs';
 import {
   addPaidReaction,
@@ -42,9 +46,11 @@ import {
   runForAllTabs,
   WINDOWED_MEDIA_SEARCH_TYPES,
 } from '../../helpers';
+import { getIsChatMuted } from '../../helpers/notifications';
 import { getMessageReplyInfo, getStoryReplyInfo } from '../../helpers/replies';
 import {
   addActionHandler,
+  getActions,
   getGlobal,
   setGlobal,
 } from '../../index';
@@ -111,6 +117,8 @@ import {
   selectIsServiceChatReady,
   selectIsViewportNewest,
   selectListedIds,
+  selectNotifyDefaults,
+  selectNotifyException,
   selectPerformanceSettingsValue,
   selectPinnedIds,
   selectScheduledIds,
@@ -469,6 +477,10 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
 
       setGlobal(global);
 
+      if (!isLocal && !message.isOutgoing && replyInfo?.replyToMsgId && parseChecklistChanges(message.content.text)) {
+        actions.applyReceivedChecklistChanges({ chatId, messageId: replyInfo.replyToMsgId });
+      }
+
       if (shouldBumpGuestBotTopPeer(global, newMessage)) {
         actions.bumpTopPeerRating({
           category: 'botsGuestChat',
@@ -678,6 +690,8 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
       global = updateWithLocalMedia(global, chatId, id, false, message);
 
       setGlobal(global);
+
+      if (hasContentChanged) handleChecklistEdit(global, currentMessage, message);
 
       break;
     }
@@ -1935,4 +1949,30 @@ function deleteScheduledMessages<T extends GlobalState>(
     global = deleteChatScheduledMessages(global, chatId, ids);
     setGlobal(global);
   }, ANIMATION_DELAY);
+}
+
+function handleChecklistEdit(global: GlobalState, oldMessage: ApiMessage, newMessage: Partial<ApiMessage>) {
+  const checklist = parseChecklistText(newMessage.content?.text);
+  const oldChecklist = checklist && parseChecklistText(oldMessage.content.text);
+  if (!oldChecklist) return;
+
+  const isOwnChange = oldMessage.isOutgoing || Boolean(getPendingChecklistChanges()[getMessageKey(oldMessage)]);
+  clearPendingChecklistChanges(oldMessage);
+  const changes = diffChecklists(oldChecklist, checklist);
+  const chat = selectChat(global, oldMessage.chatId);
+  if (isOwnChange || !changes.length || !chat) return;
+
+  const text = `📋 ${checklist.title}\n${buildChecklistChangesText(changes).text.split('\n').slice(0, -1).join('\n')}`;
+  if (!document.hasFocus()) {
+    void notifyAboutMessage({ chat, message: { ...oldMessage, content: { text: { text } } } });
+    return;
+  }
+  if (getIsChatMuted(chat, selectNotifyDefaults(global), selectNotifyException(global, chat.id))) return;
+  getActions().showNotification({
+    localId: `checklist_${getMessageKey(oldMessage)}`,
+    icon: 'task-list',
+    message: text,
+    action: { action: 'focusMessage', payload: { chatId: chat.id, messageId: oldMessage.id } },
+    tabId: getCurrentTabId(),
+  });
 }

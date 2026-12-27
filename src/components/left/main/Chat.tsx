@@ -21,6 +21,7 @@ import { ALL_FOLDER_ID, UNMUTE_TIMESTAMP } from '../../../config';
 import {
   getPeerColorKey,
   groupStatefulContent,
+  isChatArchived,
   isChatCommunity,
   isUserOnline,
 } from '../../../global/helpers';
@@ -45,14 +46,17 @@ import {
 import { selectDraft, selectThreadLocalStateParam, selectThreadReadState } from '../../../global/selectors/threads';
 import { IS_OPEN_IN_NEW_TAB_SUPPORTED } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
+import { getChatListSelection, toggleChatListSelection } from '../../../util/chatListSelection';
 import { formatCountdown } from '../../../util/dates/duration';
 import { isUserId } from '../../../util/entities/ids';
 import { getChatFolderIds } from '../../../util/folderManager';
 import { createLocationHash } from '../../../util/routing';
+import useChatSwipeActions from '../phone/useChatSwipeActions';
 
 import { useSelectorSignal, useShallowSelector } from '../../../hooks/data/useSelector';
 import useAppLayout from '../../../hooks/useAppLayout';
 import useChatContextActions from '../../../hooks/useChatContextActions';
+import useDerivedState from '../../../hooks/useDerivedState';
 import useEnsureMessage from '../../../hooks/useEnsureMessage';
 import { useFastClick } from '../../../hooks/useFastClick';
 import useFlag from '../../../hooks/useFlag';
@@ -75,6 +79,7 @@ import LastMessageMeta from '../../common/LastMessageMeta';
 import ListItem from '../../ui/ListItem';
 import ChatFolderModal from '../ChatFolderModal.async';
 import MuteChatModal from '../MuteChatModal.async';
+import ChatSwipeActions, { getChatSwipeActions } from '../phone/ChatSwipeActions';
 import ChatBadge from './ChatBadge';
 import ChatCallStatus from './ChatCallStatus';
 import ChatTags from './ChatTags';
@@ -202,7 +207,7 @@ const Chat = ({
     }
   });
 
-  const { isMobile } = useAppLayout();
+  const { isMobile, isPhoneUi } = useAppLayout();
   const [isDeleteModalOpen, openDeleteModal, closeDeleteModal] = useFlag();
   const [isMuteModalOpen, openMuteModal, closeMuteModal] = useFlag();
   const [isChatFolderModalOpen, openChatFolderModal, closeChatFolderModal] = useFlag();
@@ -322,7 +327,22 @@ const Chat = ({
     return true;
   });
 
+  const isMainListRow = isPhoneUi && !isPreview && !isSavedDialog && !isInCommunityPanel;
+  const isSelecting = useDerivedState(() => isMainListRow && Boolean(getChatListSelection()),
+    // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps -- a signal has to be listed
+    [isMainListRow, getChatListSelection]);
+  const isPicked = useDerivedState(() => (
+    isMainListRow && Boolean(getChatListSelection()?.includes(chatId))
+  // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps -- a signal has to be listed
+  ), [chatId, isMainListRow, getChatListSelection]);
+
   const handleClick = useLastCallback((e: React.MouseEvent) => {
+    if (isSelecting) {
+      e.preventDefault();
+      toggleChatListSelection(chatId);
+      return;
+    }
+
     if (e.altKey && !isSavedDialog && !isForum && !isPreview && !isCommunity) {
       e.preventDefault();
       openQuickPreview({ id: chatId });
@@ -403,6 +423,20 @@ const Chat = ({
     topicsReadStates,
   });
 
+  const swipeActions = useMemo(() => (
+    isMainListRow ? getChatSwipeActions(lang, contextActions, Boolean(chat && isChatArchived(chat))) : undefined
+  ), [isMainListRow, lang, contextActions, chat]);
+  const swipeSide = useChatSwipeActions({
+    ref,
+    isDisabled: !swipeActions || isSelecting,
+    leftCount: swipeActions?.left.length || 0,
+    rightCount: swipeActions?.right.length || 0,
+    onFullSwipe: (side) => {
+      if (side === 'left') swipeActions!.left[0].handler();
+      else swipeActions!.right.at(-1)!.handler();
+    },
+  });
+
   const isIntersecting = useIsIntersecting(ref, isForum || isCommunity ? observeIntersection : undefined);
 
   // Load the forum topics to display unread count badge
@@ -460,6 +494,7 @@ const Chat = ({
     isPreview && 'standalone',
     isCommunity && 'community',
     areTagsEnabled && withTags && 'chat-item-with-tags',
+    isSelecting && 'is-selecting',
     className,
   );
 
@@ -471,11 +506,17 @@ const Chat = ({
       href={href}
       style={offsetTop !== undefined ? `top: ${offsetTop}px` : undefined}
       ripple={!isForum && !isMobile}
-      contextActions={contextActions}
+      contextActions={isSelecting ? undefined : contextActions}
+      outerElement={swipeSide && <ChatSwipeActions side={swipeSide} actions={swipeActions?.[swipeSide]} />}
       withPortalForMenu
       onClick={handleClick}
       onFileHoverOpen={openChatEntry}
     >
+      {isSelecting && (
+        <div className={buildClassName('chat-pick', isPicked && 'is-picked')}>
+          {isPicked && <Icon name="check" />}
+        </div>
+      )}
       <div className={buildClassName('status', 'status-clickable')}>
         <div className="avatar-wrapper">
           <Avatar

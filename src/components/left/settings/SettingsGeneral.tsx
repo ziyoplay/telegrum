@@ -18,11 +18,12 @@ import useLastCallback from '../../../hooks/useLastCallback';
 
 import Island, { IslandTitle } from '../../gili/layout/Island';
 import Row, { RowDividerInset, RowIcon } from '../../gili/layout/Row';
-import Checkbox from '../../ui/Checkbox';
 import RadioGroup from '../../ui/RadioGroup';
 import RangeSlider from '../../ui/RangeSlider';
 import AppIconPicker from './AppIconPicker';
 import ChatThemesPicker from './ChatThemesPicker';
+import DesignPicker from './DesignPicker';
+import SettingsSwitch from './SettingsSwitch';
 
 type OwnProps = {
   isActive?: boolean;
@@ -130,12 +131,14 @@ const SettingsGeneral = ({
           onChange={handleMessageTextSizeChange}
         />
         <Row
-          before={<RowIcon name="appearance-filled" color="orange" />}
+          before={<RowIcon name="palette" />}
           title={lang('ChatBackground')}
           dividerInset={RowDividerInset.IconCompact}
           onClick={() => openSettingsScreen({ screen: SettingsScreens.GeneralChatBackground })}
         />
       </Island>
+
+      <DesignPicker />
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>{lang('ColorTheme')}</IslandTitle>
       <Island>
@@ -177,11 +180,11 @@ const SettingsGeneral = ({
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>{lang('SettingsKeyboard')}</IslandTitle>
       <Island>
-        <Checkbox
+        <SettingsSwitch
           label={lang('SettingsAutomaticTextReplacements')}
-          subLabel={lang('SettingsAutomaticTextReplacementsInfo')}
+          description={lang('SettingsAutomaticTextReplacementsInfo')}
           checked={shouldReplaceTextShortcuts}
-          onCheck={handleTextShortcutReplacementChange}
+          onChange={handleTextShortcutReplacementChange}
         />
       </Island>
     </div>

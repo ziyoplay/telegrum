@@ -67,10 +67,63 @@ interface TelegrumBridge {
   appIcons: string[];
   appIcon: string;
   setAppIcon: (icon: string) => void;
+  getDownloadSettings: () => Promise<TelegrumDownloadSettings>;
+  setShouldAskDownloadFolder: (shouldAsk: boolean) => Promise<TelegrumDownloadSettings>;
+  chooseDownloadFolder: () => Promise<TelegrumDownloadSettings>;
+  // Resolves to `false` when the file is not there anymore
+  showInFolder: (path: string) => Promise<boolean>;
+  // Programs, and files that no app opens, are shown in their folder instead
+  openFile: (path: string) => Promise<boolean>;
+  // Downloads the newer version, if there is one, and resolves to it when it is ready
+  checkUpdate: () => Promise<string | undefined>;
+  installUpdate: () => Promise<void>;
+  getAiSettings: () => Promise<TelegrumAiSettings | undefined>;
+  // The key is only written: it is stored encrypted and never comes back
+  saveAiSettings: (settings: {
+    provider: TelegrumAiProvider; baseUrl?: string; key?: string; model?: string;
+  }) => Promise<{ settings?: TelegrumAiSettings; error?: TelegrumAiError }>;
+  resetAi: () => Promise<void>;
+  fetchAiModels: () => Promise<{ models?: string[]; error?: TelegrumAiError; message?: string }>;
+  completeWithAi: (request: { system: string; text: string }) => Promise<{
+    text?: string; error?: TelegrumAiError; message?: string;
+  }>;
+  onUpdateProgress: (callback: (percent: number) => void) => void;
+  onDownloadDone: (
+    callback: (download: { url: string; state: 'completed' | 'cancelled' | 'interrupted'; path: string }) => void,
+  ) => void;
+}
+
+type TelegrumAiProvider = 'openai' | 'anthropic' | 'gemini' | 'groq' | 'openrouter' | 'ollama' | 'custom';
+
+type TelegrumAiError = 'address' | 'auth' | 'storage' | 'settings' | 'limit' | 'network' | 'refusal' | 'cutoff'
+  | 'provider';
+
+interface TelegrumAiSettings {
+  provider: TelegrumAiProvider;
+  baseUrl: string;
+  model?: string;
+  host: string;
+  hasKey: boolean;
+}
+
+interface TelegrumDownloadSettings {
+  folder: string;
+  shouldAsk: boolean;
+}
+
+// The apps for Android and iPhone, see `mobile/`
+interface TelegrumMobileBridge extends Pick<TelegrumBridge,
+  'openFile' | 'showInFolder' | 'onDownloadDone' | 'checkUpdate' | 'installUpdate' | 'onUpdateProgress'
+> {
+  apiId?: number;
+  apiHash?: string;
+  platform: 'android' | 'ios';
+  saveFile: (url: string, filename: string) => void;
 }
 
 interface Window {
   telegrum?: TelegrumBridge;
+  telegrumMobile?: TelegrumMobileBridge;
 }
 
 type AnyLiteral = Record<string, any>;

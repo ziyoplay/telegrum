@@ -57,7 +57,7 @@ export function checkIfPushSupported() {
 }
 
 function checkIfServiceWorkerNotificationsSupported() {
-  if (!IS_SERVICE_WORKER_SUPPORTED || IS_TAURI || !('Notification' in window)) return false;
+  if (!IS_SERVICE_WORKER_SUPPORTED || IS_TAURI || window.telegrumMobile || !('Notification' in window)) return false;
 
   if (!('showNotification' in ServiceWorkerRegistration.prototype)) {
     if (DEBUG) {
@@ -234,14 +234,15 @@ function getNotificationContent(chat: ApiChat, message: ApiMessage, reaction?: A
   }
 
   const { isScreenLocked } = global.passcode;
+  const { isNotificationNameHidden, isNotificationTextHidden } = selectSettingsKeys(global);
   const isSelf = chat.id === global.currentUserId;
 
   let body: string;
   if (
-    !isScreenLocked
+    !isScreenLocked && !isNotificationTextHidden
     && getShouldShowMessagePreview(chat, selectNotifyDefaults(global), getChatNotifyException(global, chat))
   ) {
-    const senderName = sender ? getMessageSenderName(lang, chat.id, sender) : undefined;
+    const senderName = sender && !isNotificationNameHidden ? getMessageSenderName(lang, chat.id, sender) : undefined;
     let summary = isActionMessage(message)
       ? jsxToHtml(<span><ActionMessageText message={message} asPreview /></span>)[0].textContent || ''
       : previewToPlainText(buildMessagePreview(message, {
@@ -265,7 +266,7 @@ function getNotificationContent(chat: ApiChat, message: ApiMessage, reaction?: A
     body = lang('NotificationMessageTextHidden');
   }
 
-  let title = isScreenLocked ? APP_NAME : getChatTitle(lang, chat, isSelf);
+  let title = isScreenLocked || isNotificationNameHidden ? APP_NAME : getChatTitle(lang, chat, isSelf);
 
   if (message.isSilent) {
     title += ' 🔕';
@@ -370,7 +371,8 @@ export async function notifyAboutMessage({
     await loadCustomEmoji(activeReaction.reaction.documentId);
   }
 
-  const icon = getGlobal().passcode.isScreenLocked ? undefined : await getAvatar(chat);
+  const icon = getGlobal().passcode.isScreenLocked || selectSettingsKeys(getGlobal()).isNotificationNameHidden
+    ? undefined : await getAvatar(chat);
 
   const {
     title,
@@ -408,6 +410,8 @@ export async function notifyAboutMessage({
       icon,
       badge: icon,
       tag: String(message.id),
+      // The phone plays its own sound, the desktop one plays below
+      silent: window.telegrumMobile && (isSilent || message.isSilent),
     };
 
     if ('vibrate' in navigator) {

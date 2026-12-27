@@ -93,6 +93,7 @@ export type OwnProps = {
   onRichInputCollapse?: NoneToVoidFunction;
   onRichInputExpand?: NoneToVoidFunction;
   onOpenAiEditor?: NoneToVoidFunction;
+  onPreview?: NoneToVoidFunction;
   onSuppressedFocus?: () => void;
   onMediaEdit?: RichEditorMediaEditHandler;
   onMediaFiles?: RichEditorMediaFilesHandler;
@@ -145,6 +146,7 @@ const MessageInput = ({
   onRichInputCollapse,
   onRichInputExpand,
   onOpenAiEditor,
+  onPreview,
   onSuppressedFocus,
   onMediaEdit,
   onMediaFiles,
@@ -678,6 +680,7 @@ const MessageInput = ({
         && target !== input
         && target.tagName !== 'INPUT'
         && target.tagName !== 'TEXTAREA'
+        && !target.closest('select')
         && !target.isContentEditable
         && !hasActiveHandler('Enter');
 
@@ -840,7 +843,12 @@ const MessageInput = ({
         </div>
       )}
       {isMainInput && canRenderRichEditor && (
-        <RichEditorToolbar editor={editor} isEnabled={isRichInputExpanded} onOpenAiEditor={onOpenAiEditor} />
+        <RichEditorToolbar
+          editor={editor}
+          isEnabled={isRichInputExpanded}
+          onOpenAiEditor={onOpenAiEditor}
+          onPreview={onPreview}
+        />
       )}
       {dateEditTarget?.type === 'date' && (
         <CalendarModal

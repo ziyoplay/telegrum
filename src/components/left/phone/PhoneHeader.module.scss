@@ -1,0 +1,110 @@
+@use "../../../styles/mixins";
+
+.root {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+
+  height: 3.25rem;
+  padding: 0 1rem;
+
+  // The row leaves when the search opens
+  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties */
+  transition: height 0.25s ease, opacity 0.15s ease;
+
+  :global(body.no-page-transitions) & {
+    transition: none;
+  }
+}
+
+.hidden {
+  pointer-events: none;
+  overflow: hidden;
+  height: 0;
+  opacity: 0;
+}
+
+.side {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 2.75rem;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.capsule.capsule,
+.round.round {
+  --color-background: var(--phone-surface);
+
+  @include mixins.glass-surface;
+
+  height: 2.75rem;
+  border-radius: 1.375rem;
+  color: var(--color-text);
+}
+
+.capsule.capsule {
+  width: auto;
+  padding: 0 1rem;
+  font-size: 1.0625rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.round.round {
+  width: 2.75rem;
+}
+
+.title {
+  display: flex;
+  flex-shrink: 1;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  font-size: 1.0625rem;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.titleText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.segments {
+  --color-background: var(--phone-surface);
+
+  @include mixins.glass-surface;
+
+  position: relative;
+
+  display: flex;
+
+  height: 2.75rem;
+  padding: 0.25rem;
+  border-radius: 1.375rem;
+}
+
+.segment {
+  cursor: var(--custom-cursor, pointer);
+
+  display: flex;
+  align-items: center;
+
+  padding: 0 1.125rem;
+  border-radius: 1.125rem;
+
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+
+  transition: background-color 0.2s;
+
+  &.active {
+    background-color: var(--color-interactive-element-hover);
+  }
+}

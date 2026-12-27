@@ -1,6 +1,6 @@
 import type { ApiLanguage } from '../../api/types';
 import type {
-  AnimationLevel, FoldersPosition, IThemeSettings, PerformanceType, Point, Size, ThemeKey, TimeFormat,
+  AnimationLevel, AppDesign, FoldersPosition, IThemeSettings, PerformanceType, Point, Size, ThemeKey, TimeFormat,
 } from '../../types';
 import type { KeyboardShortcutId } from '../../util/keyboardShortcuts/registry';
 import type { SpeechEngine } from '../../util/speech/types';
@@ -23,6 +23,8 @@ export interface SharedSettings {
   instantViewFontSizeAdjust: number;
   animationLevel: AnimationLevel;
   foldersPosition: FoldersPosition;
+  // Undefined is the default design
+  design?: AppDesign;
   // Set once the user picks an animation level or a performance option, so that migrations of the defaults keep it
   wasAnimationLevelSetManually?: boolean;
   messageSendKeyCombo: 'enter' | 'ctrl-enter';
@@ -55,4 +57,6 @@ export interface SharedSettings {
   isSpeechParagraphsDisabled?: boolean;
   lastSpeechLanguage?: string;
   isNewsFeedExpanded?: boolean;
+  // Undefined shows the default number of tiles in a row of shared photos and videos
+  sharedMediaColumns?: number;
 }

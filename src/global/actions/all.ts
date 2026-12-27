@@ -1,6 +1,7 @@
 import './api/initial';
 import './api/chats';
 import './api/messages';
+import './api/telegrumChecklists';
 import './api/symbols';
 import './api/globalSearch';
 import './api/middleSearch';
@@ -32,6 +33,7 @@ import './ui/globalSearch';
 import './ui/middleSearch';
 import './ui/account';
 import './ui/aiMessageEditor';
+import './ui/telegrum';
 import './ui/users';
 import './ui/settings';
 import './ui/misc';

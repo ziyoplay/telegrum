@@ -78,6 +78,7 @@ import usePrevDuringAnimation from '../../hooks/usePrevDuringAnimation';
 import usePreviousDeprecated from '../../hooks/usePreviousDeprecated';
 import { useResize } from '../../hooks/useResize';
 import useSyncEffect from '../../hooks/useSyncEffect';
+import useChatSwitchAnimation from './hooks/useChatSwitchAnimation';
 import usePinnedMessage from './hooks/usePinnedMessage';
 import useFluidBackgroundFilter from './message/hooks/useFluidBackgroundFilter';
 
@@ -357,6 +358,17 @@ function MiddleColumn({
     return () => observer.disconnect();
   }, [currentTransitionKey, renderingChatId, renderingThreadId, syncFooterSlide]);
 
+  const transitionName = resolveTransitionName(
+    'slide', animationLevel, shouldSkipHistoryAnimations || !withInterfaceAnimations,
+  );
+  const messageListKey = `${renderingChatId}-${renderingThreadId}-${renderingMessageListType}`;
+  useChatSwitchAnimation(
+    middleColumnRef,
+    renderingChatId && renderingChatId !== TMP_CHAT_ID ? messageListKey : undefined,
+    currentTransitionKey,
+    isMobile || transitionName === 'none',
+  );
+
   const { isReady, handleSlideTransitionStop } = useIsReady(
     !shouldSkipHistoryAnimations && withInterfaceAnimations,
     currentTransitionKey,
@@ -437,11 +449,9 @@ function MiddleColumn({
     }
   }, [shouldLoadFullChat, chatId, isReady, loadFullChat]);
 
-  const {
-    initResize, resetResize, handleMouseUp,
-  } = useResize(leftColumnRef, (n) => setLeftColumnWidth({
+  const { initResize, resetResize } = useResize(leftColumnRef, (n) => setLeftColumnWidth({
     leftColumnWidth: n,
-  }), resetLeftColumnWidth, leftColumnWidth, '--left-column-width');
+  }), resetLeftColumnWidth, leftColumnWidth, '--left-column-width', '.chat-list .Chat');
 
   const handleDragEnter = useLastCallback((e: React.DragEvent<HTMLDivElement>) => {
     window.clearTimeout(dropAreaHideTimeoutRef.current);
@@ -589,7 +599,6 @@ function MiddleColumn({
         <div
           className="resize-handle"
           onMouseDown={initResize}
-          onMouseUp={handleMouseUp}
           onDoubleClick={resetResize}
         />
       )}
@@ -622,11 +631,7 @@ function MiddleColumn({
               onFocusPinnedMessage={handleFocusPinnedMessage}
             />
             <Transition
-              name={resolveTransitionName(
-                'slide',
-                animationLevel,
-                shouldSkipHistoryAnimations || !withInterfaceAnimations,
-              )}
+              name={transitionName}
               activeKey={currentTransitionKey}
               shouldCleanup
               cleanupExceptionKey={cleanupExceptionKey}
@@ -634,7 +639,7 @@ function MiddleColumn({
               onStop={handleSlideTransitionStop}
             >
               <MessageList
-                key={`${renderingChatId}-${renderingThreadId}-${renderingMessageListType}`}
+                key={messageListKey}
                 chatId={renderingChatId!}
                 threadId={renderingThreadId!}
                 type={renderingMessageListType!}

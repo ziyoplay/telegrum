@@ -11,6 +11,8 @@
 @use "composer-primitives";
 @use "print";
 @use "docked-layout";
+@use "designs";
+@use "phone";
 
 html,
 body {
@@ -109,12 +111,6 @@ body.cursor-grabbing {
   --custom-cursor: grabbing;
 
   cursor: grabbing !important;
-}
-
-body.cursor-ew-resize {
-  --custom-cursor: ew-resize;
-
-  cursor: ew-resize !important;
 }
 
 [data-file-hover-open-active] {

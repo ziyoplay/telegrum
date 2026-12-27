@@ -46,10 +46,6 @@
     &:where(:not(.disabled, .static)) {
       cursor: var(--custom-cursor, pointer);
 
-      :global(body.cursor-ew-resize) & {
-        cursor: var(--custom-cursor, ew-resize);
-      }
-
       @media (hover: hover) {
         &:hover:where(:not(:has([data-nested-control]:hover))),
         &:focus-visible {

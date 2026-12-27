@@ -1,3 +1,6 @@
+// Sets the colors of phones in `themes.json` before the palettes are built
+import './phoneColors';
+
 import type { ApiPeerColors, ApiThemeSettings } from '../api/types';
 import type { IThemeSettings, ThemeKey } from '../types';
 

@@ -3,6 +3,7 @@ import { getActions, getGlobal } from '../global';
 
 import type { MenuItemContextAction } from '../components/ui/ListItem';
 import type { TabWithProperties } from '../components/ui/SquareTabList';
+import type { GlobalState } from '../global/types';
 import type { ObserveFn } from './useIntersectionObserver';
 import {
   type ApiChatFolder,
@@ -17,10 +18,13 @@ import { ALL_FOLDER_ID } from '../config';
 import { selectCanShareFolder } from '../global/selectors';
 import { MEMO_EMPTY_ARRAY } from '../util/memo';
 import { renderTextWithEntities } from '../components/common/helpers/renderTextWithEntities';
+import useSelector from './data/useSelector';
 import useAppLayout from './useAppLayout';
 import { useFolderManagerForUnreadChatsByFolder, useFolderManagerForUnreadCounters } from './useFolderManager';
 import useLang from './useLang';
 import useLastCallback from './useLastCallback';
+
+const selectFolderLabels = (global: GlobalState) => global.settings.byKey.folderLabels;
 
 type FolderNameOptions = {
   text: string;
@@ -80,6 +84,8 @@ const useFolderTabs = (params: Params) => {
     setSharedSettingOption,
     toggleChatFolderUnreadOnly,
   } = getActions();
+
+  const folderLabels = useSelector(selectFolderLabels);
 
   const allChatsFolder: ApiChatFolder = useMemo(() => {
     return {
@@ -256,12 +262,14 @@ const useFolderTabs = (params: Params) => {
         contextActions: contextActions.length ? contextActions : undefined,
         emoticon: noEmoticons ? undefined : folderIcon,
         noTitleAnimations: folder.noTitleAnimations,
+        label: folderLabels?.[id],
       } satisfies TabWithProperties;
     });
   }, [
     displayedFolders, maxFolders, folderCountersById, lang, chatFoldersById, maxChatLists, folderInvitesById,
     maxFolderInvites, folderUnreadChatsCountersById, isReadOnly, sidebarMode, isMobile, noEmoticons,
     observeIntersectionForPlaying, unreadOnlyFolderIds, onOpenFolder,
+    folderLabels,
   ]);
 
   return {

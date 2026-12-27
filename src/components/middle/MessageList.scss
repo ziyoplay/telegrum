@@ -115,6 +115,19 @@
     }
   }
 
+  // The previous chat over the one that replaces it, see `useChatSwitchAnimation`
+  &.is-leaving {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
   &.no-avatars .Message > .Avatar {
     display: none;
   }

@@ -1,0 +1,105 @@
+// `useChatSwipeActions` sets the width, the scale and the opacity
+.chat-swipe-actions {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: scale(0);
+
+  display: flex;
+
+  padding: 0 0.25rem;
+
+  &.on-right {
+    right: 0;
+    transform-origin: right center;
+  }
+
+  &.on-left {
+    left: 0;
+    transform-origin: left center;
+  }
+
+  // Follows the row, which slides with the same timing
+  &.is-animated {
+    /* stylelint-disable-next-line plugin/no-low-performance-animation-properties */
+    transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.3s, width 0.3s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  // A full swipe leaves only the action that it runs
+  &.is-full.on-right .chat-swipe-action:not(:last-child),
+  &.is-full.on-left .chat-swipe-action:not(:first-child) {
+    flex-grow: 0;
+    opacity: 0;
+  }
+}
+
+.chat-swipe-action {
+  --action-color: #8e8e93;
+
+  cursor: var(--custom-cursor, pointer);
+  user-select: none;
+
+  overflow: hidden;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  padding: 0 0.25rem;
+
+  transition: flex-grow 0.2s, opacity 0.15s;
+
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 2.5rem;
+    border-radius: 1.25rem;
+
+    font-size: 1.5rem;
+    color: #fff;
+
+    background: linear-gradient(rgba(255, 255, 255, 0.18), transparent) var(--action-color);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+
+    transition: filter 0.15s;
+  }
+
+  &:active .icon {
+    filter: brightness(0.85);
+  }
+
+  &.action-read,
+  &.action-unread {
+    --action-color: #08f;
+  }
+
+  &.action-pin {
+    --action-color: #34c759;
+  }
+
+  &.action-mute {
+    --action-color: #ff9500;
+  }
+
+  &.action-delete {
+    --action-color: #ff3b30;
+  }
+
+  &.action-archive {
+    --action-color: #8e8e93;
+  }
+}
+
+.chat-swipe-title {
+  margin-top: 0.125rem;
+
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  white-space: nowrap;
+}
